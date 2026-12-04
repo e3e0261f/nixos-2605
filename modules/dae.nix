@@ -114,9 +114,6 @@
             # !qname(geosite:cn) -> oc
             qname(geosite:cn) -> ali
 
-            # 2. 专门让 Albion 游戏与下载域名也走阿里 DNS（拿亚洲高速 CDN，下载不卡顿）
-            qname(suffix: albiononline.com, keyword: albion) -> ali
-
             # 3. 其余所有海外域名（包括 YouTube、Google、Discord 等）继续用你喜欢的开源 OpenNIC！
             fallback: oc
           }
@@ -158,16 +155,16 @@
           # ⭐️【第 0 級最高優先】：系統底層、遊戲與核心直連
           #
           l4proto(icmp) -> direct
+
+          # 1. Albion Online 統一走 dl（或 for1）節點池，移除 direct(must)
+          pname(Albion-Online, albion-online) -> dl
+          domain(suffix: albiononline.com) -> dl
+          domain(keyword: "albion.zone") -> dl
           
           # 确保给 Flatpak 的本地流量放行
           domain(keyword: dl.flathub.org) -> direct
           domain(keyword: hinet.net) -> direct
           
-          # pname(flatpak) -> for1
-          pname(Albion-Online, albion-online) -> dl
-          domain(suffix: albiononline.com) -> direct(must)
-          domain(keyword: "albion.zone") -> direct
-          # pname(cloudflared) -> direct(must)
           domain(keyword: "argotunnel.com") -> direct
           domain(keyword: "cloudflare.com") -> direct
           pname(gix, Counter-Strike) -> direct(must)

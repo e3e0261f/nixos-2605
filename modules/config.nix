@@ -1,0 +1,347 @@
+# /etc/nixos/modules/dev.nix
+# git clone https://gist.github.com/e3e0261f/951488c7b640b599b33c1aec6bc4399b
+# git clone https://github.com/e3e0261f/etc-nixos-2605.git
+{ config, pkgs, lib, ... }:
+
+{
+  environment.systemPackages = with pkgs; [
+    # a command install
+    # inputs.a-cli.packages.${pkgs.system}.default
+    # helix git dae fish kitty git-crypt
+  ];
+  imports =
+    [ # Include the results of the hardware scan.
+      ./nix-save.nix
+      ./keyd.nix
+      ./pipewire.nix
+      ./fonts.nix
+      ./login.nix
+      ./auth.nix
+      ./openssh.nix
+      ./hyprland.nix
+      ./shell.nix
+      ./helix.nix
+      ./fcitx5.nix
+      ./copyfile.nix
+      ./scripts.nix
+      ./tools.nix
+      ./wall-random.nix
+      ./quickshell.nix
+      ./kitty.nix
+      ./auth.nix
+      ./fuzzel.nix
+      ./mako.nix
+      ./alarm.nix
+      ./chrome.nix
+      ./dev.nix
+      ./discord.nix
+      ./fonts.nix
+      ./fish.nix
+      # ./openmega.nix
+      # =======================================================
+      # ⭐️ 軟體安裝分層控制中心（在新電腦上裝機時由上往下解封）
+      # =======================================================
+      ./apps/apps-dev.nix    # ⭐️ 第 2 步解封：編譯套件
+      # ./apps/apps-gui.nix    # ⭐️ 第 3 步解封：裝上瀏覽器與日常軟體
+      # ./apps/apps-heavy.nix  # ⭐️ 第 4 步解封：裝上 Steam、VSCode 與 4K 桌布
+      # ./apps/apps-sec.nix    # ⭐️ 第 5 步解封：後台慢慢拉取 40+ 滲透套件
+      # <home-manager/nixos>
+      # ./home.nix
+    ];
+  programs.nix-ld.enable = true;
+  programs.nix-ld.libraries = with pkgs; [
+    icu
+    stdenv.cc.cc
+    zlib
+  ];
+
+  # Zoxide 智慧路徑跳轉 (自動注入 Fish)
+  programs.zoxide = {
+    enable = true;
+    enableFishIntegration = true;
+  };
+
+  # 1. 挂载 585G 合并 SSD 存储池
+  fileSystems."/mnt/ssd" = {
+    device = "/dev/vg_ssd/lv_fast";
+    fsType = "xfs";
+    options = [ "defaults" "noatime" "nofail" "discard" ];
+  };
+
+  # 2. 自动给 rhys 用户分配 /mnt/ssd 读写权限
+  systemd.tmpfiles.rules = [
+    "d /mnt/ssd 0755 rhys users -"
+  ];
+
+  # 平时不想常驻挂载
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id.indexOf("org.freedesktop.udisks2.") === 0 && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+  # XDG
+  xdg.portal = {
+    enable = true;
+    extraPortals = [
+      pkgs.xdg-desktop-portal-hyprland
+      pkgs.kdePackages.xdg-desktop-portal-kde # 👈 修正这里
+    ];
+    configPackages = [ pkgs.hyprland ];
+    config.common.default = lib.mkForce [ "kde" ]; # 👈 保持使用 kde 后端
+    xdgOpenUsePortal = true;
+  };
+   
+  # 睡眠唤醒解耦
+  powerManagement = {
+    enable = true;
+    powerDownCommands = ''
+      /run/current-system/sw/bin/modprobe -r mt7925e || true
+    '';
+    resumeCommands = ''
+      /run/current-system/sw/bin/sleep 2
+      /run/current-system/sw/bin/modprobe mt7925e || true
+      /run/current-system/sw/bin/systemctl restart NetworkManager
+      /run/current-system/sw/bin/sleep 1
+      # ⭐️ 核心解藥：網卡重載完成後，立即命令 dae 重新掛載 eBPF 探針！
+      /run/current-system/sw/bin/systemctl stop dae || true
+      /run/current-system/sw/bin/systemctl start dae || true
+      # /run/current-system/sw/bin/systemctl start dae || true
+      # /etc/profiles/per-user/rhys/bin/caelestia shell -d || true
+    '';
+  };
+  
+  services.blueman.enable = true;
+  services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
+
+  # # 啟用智慧卡支援; 只要开启了它，一碰到 GPG 2.4+，它就只会让你的系统硬生生卡在那里 5 秒钟，除了制造高血压之外没有任何贡献。
+  # services.pcscd.enable = true;
+  # hardware.gpgSmartcards.enable = true;
+
+  # ⭐️ 啟用純記憶體壓縮 Swap (zram)
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50;
+  };
+
+  # 載入 BBR 核心模組
+  boot.kernelModules = [ "tcp_bbr" "uinput" ];
+
+  # TCP / 網路堆疊調優
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 10;
+    "net.core.default_qdisc" = "fq";
+    "net.ipv4.tcp_congestion_control" = "bbr";
+    "net.ipv4.tcp_fastopen" = 3;
+    "net.ipv4.tcp_slow_start_after_idle" = 0;
+    "net.ipv4.tcp_tw_reuse" = 1;
+    "net.ipv4.tcp_fin_timeout" = 15;
+    "net.core.rmem_max" = 16777216;
+    "net.core.wmem_max" = 16777216;
+    "net.ipv4.tcp_rmem" = "4096 87380 16777216";
+    "net.ipv4.tcp_wmem" = "4096 65536 16777216";
+  };
+
+  # home-manager.useGlobalPkgs = true;
+  # home-manager.useUserPackages = true;
+
+  # home-manager.users.rhys = {
+  #   home.username = "rhys";
+  #   home.homeDirectory = "/home/rhys";
+  #   home.stateVersion = "26.05";
+  # };
+  
+  environment.sessionVariables = {
+    XDG_DATA_DIRS = [
+      "/run/current-system/sw/share"
+      "/etc/profiles/per-user/rhys/share"
+      "/home/rhys/.nix-profile/share"
+      "/home/rhys/.local/share"
+      # "/var/lib/flatpak/exports/share"
+      # "$HOME/.local/share/flatpak/exports/share"
+    ];
+    LANGUAGE = "zh_TW:zh_CN:zh:en";
+    QT_QPA_PLATFORM = "wayland;xcb";
+    GDK_BACKEND = "wayland,x11,*";
+    ANKI_WAYLAND = "1";
+    DIRENV_LOG_FORMAT = "";
+    QS_ICON_THEME = "Papirus-Dark";
+  };
+  
+  # Fcitx5 輸入法
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.waylandFrontend = true;
+    fcitx5.addons = with pkgs; [
+      fcitx5-gtk
+      fcitx5-rime
+      qt6Packages.fcitx5-chinese-addons
+      fcitx5-nord
+      kdePackages.fcitx5-qt
+    ];
+  };
+  
+  # --- 7. 使用者與 Git 設定 ---
+  users.users."rhys" = {
+    isNormalUser = true;
+    description = "Rhys";
+    extraGroups = [ "networkmanager" "wheel" "storage" "video" "render" "audio" "adbusers" "input" "podman" "bluetooth" "libvirtd" "kvm" "ydotool" "uinput" "hid_sony"];
+    shell = pkgs.fish;
+  };
+  programs.fish.enable = true;
+  
+  services.udisks2.enable = true;
+  services.printing.enable = true;
+  services.gvfs.enable = true; 
+  
+  # --- 網路與系統服務 ---
+  networking.hostName = "nixos";
+  networking.networkmanager = {
+    enable = true;
+    insertNameservers = [ "223.5.5.5" ]; 
+    # connectionConfig = {
+    # "ipv4.route-metric" = 100;
+    # "ipv6.route-metric" = 100;
+    # };
+  };
+
+  #   # ⭐️ 强行给系统指定静态保底 DNS，确保 resolv.conf 永远有服务器可用
+  # networking.nameservers = [ "223.5.5.5" "1.1.1.1" ];
+
+  # oOPen FLack on my nixos
+  # nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  # HYprland 
+  programs = {
+  hyprland.enable = true;
+  hyprlock.enable = true;
+  hyprland.withUWSM = true;
+  hyprland.xwayland.enable = true;
+  };
+
+  boot.kernel.sysctl = {
+    "net.ipv4.ip_forward" = 1;
+    "iommu" = "pt";          # 開啟 IOMMU 直通，大幅減輕 swiotlb 負擔
+    "swiotlb" = 131072;    # 將彈跳緩衝區從 64MB 強制擴容至 256MB，徹底杜絕 buffer full！
+  };
+
+  # 1. 声卡底层驱动参数：禁用硬件休眠，指定 ALC1150 初始化模型
+  boot.extraModprobeConfig = ''
+    options snd_hda_intel power_save=0 power_save_controller=N
+    options snd_hda_codec_realtek model=alc1150
+  '';
+
+  # 开启容器基础支持
+  virtualisation.containers.enable = true;
+  virtualisation.podman = {
+    enable = true;
+    # 自动创建一个名为 docker 的软链接/兼容别名，这样你敲 docker 命令其实跑的是 podman
+    dockerCompat = true; 
+    defaultNetwork.settings.dns_enabled = true;
+  };
+  # 开启 libvirtd 和 KVM 虚拟化底层
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu = {
+      package = pkgs.qemu_kvm;
+      runAsRoot = true;
+      swtpm.enable = true;  # Win11 需要的 TPM
+    };
+  };
+
+    # 2. 开启并配置 Steam（这会自动处理绝大多数 FHS 兼容性问题）
+  programs.steam.enable = true;
+
+  # 蓝牙
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+    settings = {
+      General = {
+        Experimental = true;
+        ControllerMode = "dual";
+        JustWorksRepairing = "always";
+      };
+    };
+    input = {
+      General = {
+        ClassicBondedOnly = false;
+        UserspaceHID = true;
+      };
+    };
+  };
+
+  security.rtkit.enable = true;
+
+    # 1. 為 librime 加上 Lua 支援，否則白霜詞庫的 Lua 腳本會全部報錯
+  nixpkgs.overlays = [
+    (final: prev: {
+      librime = (prev.librime.override {
+        plugins = [ prev.librime-lua ];
+      }).overrideAttrs (old: {
+        buildInputs = (old.buildInputs or [ ]) ++ [ prev.luajit ];
+      });
+    })
+  ];
+
+  # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
+  boot.blacklistedKernelModules = [ "hid_playstation" ];
+    # 开启 uinput 支持，允许创建虚拟手柄
+  hardware.uinput.enable = true;
+  # 启用 input-remapper 服务（自带图形界面，方便映射左摇杆和开关快捷键）
+  services.input-remapper.enable = true;
+  # 这是 Linux 下最直观的进程级联网审计防火墙。只要任何未知程序（或其拉起的子进程）尝试连接外网，它会立刻弹窗/记录：进程路径、PID、命令行参数、目标 IP/域名、端口、协议，一眼就能揪出后台偷连行为。
+  services.opensnitch.enable = true;
+  # 🚀 开启 ydotool 后台极轻量守护进程（原生处理内核 input 权限）
+  programs.ydotool.enable = true;
+  # 开启 USB 设备重定向支持（对鼠标/键盘直通非常关键！）
+  virtualisation.spiceUSBRedirection.enable = true;
+  # FlatPak
+  services.flatpak.enable = true;
+  # 桌面管理器
+  services.displayManager.ly.enable = true;
+  # services.displayManager.lemurs.enable = true;
+  # 启用 COSMIC 登录管理器
+  # services.displayManager.cosmic-greeter.enable = true;
+  # 启用 COSMIC 桌面环境
+  # services.desktopManager.cosmic.enable = true;
+  # 这一行告诉 NixOS：“把用户家目录下的 ~/.local/bin 自动加入全局命令（PATH）”
+  environment.localBinInPath = true;
+  services.dbus.enable = true;
+  # 挂载 swap 文件
+  # swapDevices = [ { device = "/swapfile"; } ];
+  # 开启休眠支持
+  boot.resumeDevice = "/dev/nvme0n1p2"; # 这里的设备名要对应你挂载 / 的分区
+  boot.kernelParams = [ "resume=/dev/nvme0n1p2" ];
+  # --- 1. 核心與驅動 ---
+  services.gnome.gnome-keyring.enable = true;
+  # boot.kernelPackages = pkgs.linuxPackages_zen;
+  services.xserver.videoDrivers = [ "amdgpu" ];
+  # 全面禁止IPV6 
+  networking.enableIPv6 = false;
+  # 3. 启用 LVM 支持（确保开机自动激活卷组）
+  services.lvm.enable = true;
+  # YUbikey
+  services.yubikey-agent.enable = false;
+  # Android 端安装 LocalSend，打开即可 https://localsend.org/zh-TW/download?utm_source=chatgpt.com
+  programs.localsend.enable = true;
+  xdg.mime.enable = true; # 必须开启，这是系统处理“打开方式”的底层核心
+  #允许所有非自由软件
+  nixpkgs.config.allowUnfree = true;
+  # 自动休眠
+  services.hypridle.enable = true;
+  # ⭐️ 強制關閉 Wi-Fi 晶片省電
+  networking.networkmanager.wifi.powersave = false;
+  # UEfi token install error
+  boot.loader.systemd-boot.graceful = true;
+  # ⭐️ 為 Chromium 啟用 Widevine DRM 模組
+  nixpkgs.config.chromium.enableWideVine = true;
+  # ⭐️ 開啟遊戲全速效能調度
+  programs.gamemode.enable = true;
+  # TAgs for start list
+  system.nixos.tags = [ "AUdio-NEt" ];
+}

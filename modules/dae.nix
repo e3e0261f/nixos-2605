@@ -158,8 +158,8 @@
 
           # 1. Albion Online 統一走 dl（或 for1）節點池，移除 direct(must)
           pname(Albion-Online, albion-online) -> dl
-          domain(suffix: albiononline.com) -> dl
-          domain(keyword: "albion.zone") -> dl
+          # domain(suffix: albiononline.com) -> dl
+          # domain(keyword: "albion.zone") -> dl
           
           # 确保给 Flatpak 的本地流量放行
           domain(keyword: dl.flathub.org) -> direct

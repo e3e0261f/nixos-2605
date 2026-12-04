@@ -4,6 +4,7 @@ let
   ladspaDir = "${pkgs.ladspaPlugins}/lib/ladspa";
   # 📁 指向你的寶庫基礎路徑：
   irDir = "/home/rhys/DOwn/EAsyeffects-main/FokkevanSaane";
+  #/home/rhys/DOwn/EAsyeffects-main/FokkevanSaane/Lexicon Model 200/Hall 5/05 Hall 5.wav"
   # hallIrFile = "/home/rhys/DOwn/EAsyeffects-main/6Spaces13Hillside48K.wav";
 
   # ⭐️【大場地菜單】：把你想聽的那個取消註釋，其他加上 # 即可！

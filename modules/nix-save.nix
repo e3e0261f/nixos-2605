@@ -203,19 +203,21 @@ in
             OFFLINE_MODE=false
             OFFLINE_FLAGS=""
             CUSTOM_PROXY=""
-            AUTO_YES=false
+            AUTO_YES=true
 
             for ((i=1; i<=$#; i++)); do
-                arg="''${!i}"
-                if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
-                    next_i=$((i+1))
-                    port="''${!next_i}"
-                    if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
-                        CUSTOM_PROXY="http://127.0.0.1:$port"
-                    fi
-                elif [[ "$arg" == "-y" || "$arg" == "--yes" ]]; then
-                    AUTO_YES=true
-                fi
+              arg="''${!i}"
+              if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
+                  next_i=$((i+1))
+                  port="''${!next_i}"
+                  if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
+                      CUSTOM_PROXY="http://127.0.0.1:$port"
+                  fi
+              elif [[ "$arg" == "-y" || "$arg" == "--yes" ]]; then
+                  AUTO_YES=true
+              elif [[ "$arg" == "-n" || "$arg" == "--no-push" ]]; then
+                  AUTO_YES=false
+              fi
             done
 
             PROXY_URL="''${CUSTOM_PROXY:-$http_proxy}"

@@ -156,10 +156,10 @@
           l4proto(icmp) -> direct
 
           # 1. Albion Online 統一走 dl（或 for1）節點池，移除 direct(must)
-          # pname(Albion-Online, albion-online) -> dl
+          pname(Albion-Online, albion-online) -> dl
           # domain(suffix: albiononline.com) -> dl
           # domain(keyword: "albion.zone") -> dl
-          pname(Albion-Online, albion-online) -> direct(must)
+          # pname(Albion-Online, albion-online) -> direct(must)
           domain(suffix: albiononline.com) -> direct(must)
           domain(keyword: "albion.zone") -> direct(must)
           domain(keyword: "proton.me") -> dl

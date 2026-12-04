@@ -10,12 +10,13 @@ let
     hash = "sha256-xgOTIbepRab/YbW1KZpmMJtOKN4CPOhc1ENe/HwhZIs=";
   };
 
-  # Store your custom YAML & Fcitx5 configs cleanly in the Nix store
   defaultCustomYaml = pkgs.writeText "default.custom.yaml" ''
     patch:
       schema_list:
         - schema: rime_frost_double_pinyin_flypy
         - schema: rime_frost
+
+      "menu/page_size": 5
 
       "ascii_composer/good_old_caps_lock": true
       "ascii_composer/switch_key/Caps_Lock": noop
@@ -41,22 +42,58 @@ let
     PerScreenDPI=True
   '';
 
+  # ⭐️ 輸入法順序：1. 英文 (us) -> 2. 雙拼主力 (shuangpin) -> 3. Rime 備用
   fcitx5Profile = pkgs.writeText "profile" ''
     [Groups/0]
     Name=Default
     Default Layout=us
-    DefaultIM=keyboard-us
+    DefaultIM=shuangpin
 
     [Groups/0/Items/0]
     Name=keyboard-us
     Layout=
 
     [Groups/0/Items/1]
+    Name=shuangpin
+    Layout=
+
+    [Groups/0/Items/2]
     Name=rime
     Layout=
 
     [GroupOrder]
     0=Default
+  '';
+
+  # ⭐️ 雙拼設定（完全還原截圖手感：小鶴方案 + 5候選詞 + 英文/符號/拆字/筆畫輔助）
+  shuangpinConf = pkgs.writeText "shuangpin.conf" ''
+    # 雙拼方案：Xiaohe (小鶴)
+    ShuangpinProfile=Xiaohe
+    # 顯示目前雙拼模式
+    ShowShuangpinMode=True
+    # 每頁候選字詞數量
+    PageSize=5
+    # 顯示英文候選詞
+    SpellEnabled=True
+    # 顯示符號候選詞
+    SymbolsEnabled=True
+    # 顯示拆字候選詞
+    ChaiziEnabled=True
+    # 啟用 Unicode CJK 擴充區 B 之後的更多字符
+    ExtBEnabled=True
+    # 輸入 h(橫), s(豎), p(撇), n(捺), z(折) 時顯示筆畫候選詞
+    StrokeCandidateEnabled=True
+  '';
+
+  # ⭐️ 雲端拼音設定（對應截圖中的啟用雲端拼音與候選順序）
+  cloudpinyinConf = pkgs.writeText "cloudpinyin.conf" ''
+    # 啟用雲端拼音
+    ToggleKey=
+    MinimumPinyinLength=2
+    Backend=Baidu
+    Proxy=
+    # 雲拼音候選字詞順序 (2 = 第2位)
+    CandidateOrder=2
   '';
 
   fcitx5Config = pkgs.writeText "config" ''
@@ -73,7 +110,6 @@ let
   '';
 in
 {
-  # 1. System-wide CJK fonts & Fcitx5 setup
   fonts.packages = with pkgs; [
     noto-fonts-cjk-sans
   ];
@@ -83,19 +119,18 @@ in
     type = "fcitx5";
     fcitx5.waylandFrontend = true;
     fcitx5.addons = with pkgs; [
+      qt6Packages.fcitx5-chinese-addons # ⭐️ 提供穩定的 Shuangpin (小鶴雙拼) 與雲拼音
       fcitx5-rime
       fcitx5-gtk
     ];
   };
 
-  # 2. Session environment variables (replaces home.sessionVariables)
   environment.sessionVariables = {
     XMODIFIERS = "@im=fcitx";
     QT_IM_MODULE = "fcitx";
     SDL_IM_MODULE = "fcitx";
   };
 
-  # 3. Activation script to deploy rime-frost and config files for user 'rhys'
   system.activationScripts.setupRimeRhys = lib.stringAfter [ "users" ] ''
     USER_HOME="/home/${username}"
     RIME_DIR="$USER_HOME/.local/share/fcitx5/rime"
@@ -104,30 +139,29 @@ in
 
     mkdir -p "$RIME_DIR" "$FCITX_CONF/conf"
 
-    # Incremental rime-frost dictionary deployment
     if [ ! -f "$MARKER" ] || [ "$(cat "$MARKER")" != "${rime-frost-src}" ]; then
       cp -rfL --no-preserve=mode "${rime-frost-src}/"* "$RIME_DIR/"
       rm -rf "$RIME_DIR/README.md" "$RIME_DIR/build"
       printf '%s' "${rime-frost-src}" > "$MARKER"
     fi
 
-    # Update custom YAML files and wipe build cache if changed
-    if ! cmp -s "${defaultCustomYaml}" "$RIME_DIR/default.custom.yaml"; then
+    if ! ${pkgs.diffutils}/bin/cmp -s "${defaultCustomYaml}" "$RIME_DIR/default.custom.yaml"; then
       cp -f --no-preserve=mode "${defaultCustomYaml}" "$RIME_DIR/default.custom.yaml"
       rm -rf "$RIME_DIR/build"
     fi
 
-    if ! cmp -s "${flypyCustomYaml}" "$RIME_DIR/rime_frost_double_pinyin_flypy.custom.yaml"; then
+    if ! ${pkgs.diffutils}/bin/cmp -s "${flypyCustomYaml}" "$RIME_DIR/rime_frost_double_pinyin_flypy.custom.yaml"; then
       cp -f --no-preserve=mode "${flypyCustomYaml}" "$RIME_DIR/rime_frost_double_pinyin_flypy.custom.yaml"
       rm -rf "$RIME_DIR/build"
     fi
 
-    # Deploy Fcitx5 UI, profile, and hotkey configs
+    # 部署 Fcitx5 介面、輸入法順序與小鶴雙拼設定
     cp -f --no-preserve=mode "${classicUiConf}" "$FCITX_CONF/conf/classicui.conf"
+    cp -f --no-preserve=mode "${shuangpinConf}" "$FCITX_CONF/conf/shuangpin.conf"
+    cp -f --no-preserve=mode "${cloudpinyinConf}" "$FCITX_CONF/conf/cloudpinyin.conf"
     cp -f --no-preserve=mode "${fcitx5Profile}" "$FCITX_CONF/profile"
     cp -f --no-preserve=mode "${fcitx5Config}" "$FCITX_CONF/config"
 
-    # Ensure user 'rhys' owns all files (since activationScripts run as root)
     chown -R ${username}:users "$USER_HOME/.local/share/fcitx5" "$USER_HOME/.config/fcitx5"
   '';
 }

@@ -81,6 +81,7 @@ in
     wqy_zenhei
     jetbrains-mono
     redhat-official-fonts
+    papirus-icon-theme
   ];
 
   fonts.fontconfig = {

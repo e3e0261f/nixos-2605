@@ -317,6 +317,19 @@
     })
   ];
 
+   # 🚀 1. 關閉耗時的 man-db 全域索引快取生成（man 指令照常可用，每次 rebuild 省下 15~25 秒）
+  documentation = {
+    enable = true;
+    man.enable = true;
+    man.generateCaches = false;
+    nixos.enable = false; # 不在本地編譯龐大的 NixOS 離線 HTML 手冊
+  };
+
+  # 🚀 2. 優化 Nix 評估與建構並行度
+  nix.settings = {
+    max-jobs = "auto";
+    cores = 0; # 使用全部 CPU 核心並行編譯
+  };
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
   # boot.blacklistedKernelModules = [ "hid_playstation" ];
     # 开启 uinput 支持，允许创建虚拟手柄

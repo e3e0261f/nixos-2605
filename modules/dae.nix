@@ -163,7 +163,7 @@
           pname(Albion-Online, albion-online) && l4proto(udp) -> direct
 
           # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
-          pname(Albion-Online, albion-online) -> dl
+          # pname(Albion-Online, albion-online) -> dl
           
           # 确保给 Flatpak 的本地流量放行
           domain(keyword: dl.flathub.org) -> direct

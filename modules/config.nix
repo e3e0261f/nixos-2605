@@ -61,16 +61,32 @@
     enableFishIntegration = true;
   };
 
-  # 1. 挂载 585G 合并 SSD 存储池
+    # 1. 透過 UUID 掛載 sda (465.8G XFS FastSSD)
   fileSystems."/mnt/ssd" = {
-    device = "/dev/vg_ssd/lv_fast";
+    device = "/dev/disk/by-uuid/bd90b02c-6551-4fe7-99cd-ce3f9d162be9";
     fsType = "xfs";
     options = [ "defaults" "noatime" "nofail" "discard" ];
   };
 
-  # 2. 自动给 rhys 用户分配 /mnt/ssd 读写权限
+  # 2. 透過 UUID 掛載 sdb1 (931.5G exFAT ShareDisk)
+  fileSystems."/mnt/sharedisk" = {
+    device = "/dev/disk/by-uuid/7EFE-DCC4";
+    fsType = "exfat";
+    options = [
+      "defaults"
+      "noatime"
+      "nofail"
+      "uid=1000"   # 讓 rhys 擁有完整讀寫權限
+      "gid=100"    # users 群組
+      "dmask=0022"
+      "fmask=0133"
+    ];
+  };
+
+  # 3. 自動建立掛載點並賦予 rhys 讀寫權限
   systemd.tmpfiles.rules = [
     "d /mnt/ssd 0755 rhys users -"
+    "d /mnt/sharedisk 0755 rhys users -"
   ];
 
   # 平时不想常驻挂载

@@ -25,7 +25,8 @@ let
   # Forest2 = "${irDir}/Forest 2.wav";
 
   # 🎙️ 6. 機皇金色大廳（你最愛的原汁原味）：
-  hallIrFile = "${irDir}/05Hall5.wav";
+  # hallIrFile = "${irDir}/05Hall5.wav";
+  hallIrFile = "/home/rhys/DOwn/EAsyeffects-main/FokkevanSaane/05Hall5.wav";
   sofaFile   = "/home/rhys/DOwn/EAsyeffects-main/dtf_nh2.sofa";
 in
 {

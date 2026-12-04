@@ -303,7 +303,7 @@
     };
     input = {
       General = {
-        ClassicBondedOnly = false;
+        ClassicBondedOnly = true;
         UserspaceHID = false;
       };
     };
@@ -336,7 +336,7 @@
     cores = 0; # 使用全部 CPU 核心並行編譯
   };
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
-  # boot.blacklistedKernelModules = [ "hid_playstation" ];
+  boot.blacklistedKernelModules = [ "hid_playstation" ];
     # 开启 uinput 支持，允许创建虚拟手柄
   hardware.uinput.enable = true;
   # 启用 input-remapper 服务（自带图形界面，方便映射左摇杆和开关快捷键）

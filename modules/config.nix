@@ -83,11 +83,16 @@
     ];
   };
 
-  # 3. 自動建立掛載點並賦予 rhys 讀寫權限
-  systemd.tmpfiles.rules = [
-    "d /mnt/ssd 0755 rhys users -"
-    "d /mnt/sharedisk 0755 rhys users -"
-  ];
+    # 確保 /mnt/ssd 在掛載後永遠屬於 rhys:users
+  system.activationScripts.fixSsdPerms = {
+    deps = [ "specialfs" ];
+    text = ''
+      if mountpoint -q /mnt/ssd; then
+        chown rhys:users /mnt/ssd
+        chmod 0755 /mnt/ssd
+      fi
+    '';
+  };
 
   # 平时不想常驻挂载
   security.polkit.extraConfig = ''

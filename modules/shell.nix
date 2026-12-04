@@ -17,6 +17,7 @@
       la   = "eza -a --icons --group-directories-first";
       tree = "eza --tree --icons";
       lt   = "eza --tree --level=2 --icons";
+      zx   = "cd /etc/nixos && hx .";
 
       # 📖 2. bat 矩陣（取代傳統 cat，自帶語法高亮與行號）
       cat  = "bat --paging=never";

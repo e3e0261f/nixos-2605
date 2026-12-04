@@ -1,6 +1,8 @@
+# /etc/nixos/modules/git.nix
 { pkgs, ... }:
 
 {
+  # 1. 全系統 SSH 客戶端設定：強制指定私鑰並走 443 埠穿透網路限制
   programs.ssh.extraConfig = ''
     Host github.com
       HostName ://github.com
@@ -11,6 +13,7 @@
       ServerAliveInterval 60
   '';
 
+  # 2. 全系統 Git 設定 (/etc/gitconfig)：任何 HTTPS GitHub 網址全部自動轉為 SSH
   programs.git = {
     enable = true;
 
@@ -22,7 +25,6 @@
 
       init.defaultBranch = "main";
 
-      # 徹底根絕 HTTPS 帳號密碼彈窗：所有 GitHub 讀寫全部強制轉為 SSH
       url."git@github.com:" = {
         insteadOf = [
           "https://github.com"

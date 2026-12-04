@@ -28,7 +28,7 @@ let
 
   flypyCustomYaml = pkgs.writeText "rime_frost_double_pinyin_flypy.custom.yaml" ''
     patch:
-      "switches/@1/reset": 1
+      "switches/@1/reset": 0
       "traditionalize/opencc_config": s2tw.json
   '';
 

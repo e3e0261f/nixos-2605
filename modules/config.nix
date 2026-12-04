@@ -42,12 +42,10 @@
       # =======================================================
       # ⭐️ 軟體安裝分層控制中心（在新電腦上裝機時由上往下解封）
       # =======================================================
-      ./apps/apps-dev.nix    # ⭐️ 第 2 步解封：編譯套件
-      # ./apps/apps-gui.nix    # ⭐️ 第 3 步解封：裝上瀏覽器與日常軟體
+      # ./apps/apps-dev.nix    # ⭐️ 第 2 步解封：編譯套件
+      ./apps/apps-gui.nix    # ⭐️ 第 3 步解封：裝上瀏覽器與日常軟體
       # ./apps/apps-heavy.nix  # ⭐️ 第 4 步解封：裝上 Steam、VSCode 與 4K 桌布
       # ./apps/apps-sec.nix    # ⭐️ 第 5 步解封：後台慢慢拉取 40+ 滲透套件
-      # <home-manager/nixos>
-      # ./home.nix
     ];
   programs.nix-ld.enable = true;
   programs.nix-ld.libraries = with pkgs; [
@@ -256,6 +254,19 @@
 
     # 2. 开启并配置 Steam（这会自动处理绝大多数 FHS 兼容性问题）
   programs.steam.enable = true;
+  hardware.steam-hardware.enable = true; # ⭐️ 補上這行，自動載入官方控制器 udev 規則
+
+  # ⭐️ 雙重保險：針對藍牙連線的 PS4 手柄（一代 05c4 / 二代 09cc）強制開放 hidraw 存取權限
+  services.udev.extraRules = ''
+    KERNEL=="hidraw*", KERNELS=="*054C:05C4*", MODE="0660", TAG+="uaccess"
+    KERNEL=="hidraw*", KERNELS=="*054C:09CC*", MODE="0660", TAG+="uaccess"
+  '';
+
+  environment.sessionVariables = {
+    SDL_JOYSTICK_HIDAPI = "0";
+    # 若第 2 組才有效，把下面這行也取消註解：
+    # SDL_JOYSTICK_HIDAPI_PS4 = "0";
+  };
 
   # 蓝牙
   hardware.bluetooth = {
@@ -271,7 +282,7 @@
     input = {
       General = {
         ClassicBondedOnly = false;
-        UserspaceHID = true;
+        UserspaceHID = false;
       };
     };
   };
@@ -290,7 +301,7 @@
   ];
 
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
-  boot.blacklistedKernelModules = [ "hid_playstation" ];
+  # boot.blacklistedKernelModules = [ "hid_playstation" ];
     # 开启 uinput 支持，允许创建虚拟手柄
   hardware.uinput.enable = true;
   # 启用 input-remapper 服务（自带图形界面，方便映射左摇杆和开关快捷键）

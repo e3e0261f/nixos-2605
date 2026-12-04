@@ -16,8 +16,8 @@
     # --- 3. 專業音訊、剪輯與創作工作站 ---
     # reaper                    # 專業級數位音訊工作站 (DAW)
     # tenacity                  # 乾淨無隱私追蹤的 Audacity 純開源繼承者
-    losslesscut               # 基於 FFmpeg 的無損音視頻極速剪切工具
-    gimp                      # GNU 旗艦級開源點陣圖像處理軟體
+    # losslesscut               # 基於 FFmpeg 的無損音視頻極速剪切工具
+    # gimp                      # GNU 旗艦級開源點陣圖像處理軟體
     pwvucontrol               # 基於 GTK 的 PipeWire 音量混音器
     qpwgraph                  # 節點式 PipeWire 音訊/MIDI 補丁連接圖
     # crosspipe                 # PipeWire 跨設備音訊橋接轉發工具
@@ -26,7 +26,7 @@
     # aubio                     # 音訊特徵提取與音高/節拍分析庫
 
     # --- 4. 遊戲設計、地圖編輯與娛樂 ---
-    tiled                     # 經典靈活的 2D 瓦片地圖編輯器
+    # tiled                     # 經典靈活的 2D 瓦片地圖編輯器
     # ldtk                      # 現代靈動的 2D 關卡設計器 (Level Designer)
     steam-run                 # 在 NixOS 上模擬標準 FHS 運行任意閉源二進位的神器
     sl                        # 治癒手滑敲錯 ls 的蒸汽車頭動畫
@@ -40,18 +40,18 @@
 
     # --- 6. 檔案管理與操作增強 ---
     pcmanfm-qt                # 極度輕量迅速的 Qt 檔案管理器
-    wl-kbptr                  # Wayland 下完全用鍵盤代替滑鼠指針操作的神器
+    # wl-kbptr                  # Wayland 下完全用鍵盤代替滑鼠指針操作的神器
 
     # --- 7. 虛擬化平台與遠端桌面 (Windows 虛擬機套件) ---
     # virt-manager              # KVM/QEMU 虛擬機圖形化管理面板
     # virt-viewer               # 虛擬機圖形控制台客戶端
     # spice                     # SPICE 虛擬化通訊協議核心庫
     # spice-gtk                 # SPICE 協議的 GTK 圖形客戶端組件
-    freerdp                   # 現代高效的 RDP 遠端桌面協定客戶端
+    # freerdp                   # 現代高效的 RDP 遠端桌面協定客戶端
     wtype
-    lutris
+    # lutris
     # bottles
-    shotcut
+    # shotcut
   ];
 
   # Hyprland 桌面會話與入口

@@ -180,24 +180,12 @@ in
             ${notifyHelper}
             ${generateTagHelper}
 
-      if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
-          echo "📜 當前系統歷史世代清單（含版本代號）："
-          echo "----------------------------------------------------------------------"
-          CURRENT_GEN=$(readlink /nix/var/nix/profiles/system | grep -oE '[0-9]+')
-          for link in $(ls -dv /nix/var/nix/profiles/system-*-link 2>/dev/null); do
-              gen=$(basename "$link" | grep -oE '[0-9]+')
-              date_str=$(stat -c '%y' "$link" | cut -d'.' -f1)
-              ver=$(cat "$link/nixos-version" 2>/dev/null || echo "unknown")
-              if [ "$gen" = "$CURRENT_GEN" ]; then
-                  printf "%4s  %s  %-38s (current)\n" "$gen" "$date_str" "$ver"
-              else
-                  printf "%4s  %s  %s\n" "$gen" "$date_str" "$ver"
-              fi
-          done
-          exit 0
-      fi
-
-
+            if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
+                echo "📜 當前系統歷史世代清單："
+                echo "----------------------------------------"
+                nixos-rebuild list-generations
+                exit 0
+            fi
 
             if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
                 TARGET_GEN="$2"

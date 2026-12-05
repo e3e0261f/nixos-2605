@@ -11,6 +11,34 @@ let
         ${pkgs.libnotify}/bin/notify-send -u "$urgency" -i "$icon" "$title" "$body" 2>/dev/null || true
     }
   '';
+
+  # 自動分析 git diff 並產生 <= 10 字母代號寫入 /etc/nixos/tag.nix
+  generateTagHelper = ''
+    generate_build_tag() {
+      BUILD_TAG="Update"
+      if [ -d /etc/nixos/.git ]; then
+        # 先將所有新檔案納入暫存區以便比對
+        ${pkgs.git}/bin/git add -A 2>/dev/null || true
+        
+        # 取得有變更的檔名（排除 tag.nix 本身），去掉 .nix 副檔名
+        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9\n')
+        
+        if [ -z "$CHANGED_FILES" ]; then
+          BUILD_TAG="NoChange"
+        else
+          # 策略：取前兩個變更檔名的首字母大寫縮寫組合（每檔最多取 5 字母），總長度嚴格限制 10 字元內
+          BUILD_TAG=$(echo "$CHANGED_FILES" | head -n 2 | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,4))}' | tr -d '\n' | cut -c 1-10)
+          [ -z "$BUILD_TAG" ] && BUILD_TAG="Update"
+        fi
+      fi
+
+      echo "🏷️ 本次編譯抽象代號: $BUILD_TAG"
+      echo "[ \"$BUILD_TAG\" ]" > /etc/nixos/tag.nix
+      if [ -d /etc/nixos/.git ]; then
+        ${pkgs.git}/bin/git add /etc/nixos/tag.nix 2>/dev/null || true
+      fi
+    }
+  '';
 in
 {
   # 1. 限制開機引導選單最多只顯示最近 20 個版本
@@ -43,6 +71,7 @@ in
     (pkgs.writeShellScriptBin "nix-test" ''
       #!/usr/bin/env bash
       ${notifyHelper}
+      ${generateTagHelper}
 
       if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
           echo "⏪ 正在熱回滾測試狀態，恢復至健康世代..."
@@ -101,9 +130,8 @@ in
       fi
 
       cd /etc/nixos
-      if [ -d /etc/nixos/.git ]; then
-          ${pkgs.git}/bin/git add -A 2>/dev/null || true
-      fi
+      # 產生本次測試編譯代號
+      generate_build_tag
 
       HOST=$(hostname)
       BUILD_TARGET=""
@@ -137,11 +165,11 @@ in
               fi
           fi
           systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
-          send_notify "normal" "✅ nix-test 測試編譯完成" "系統測試環境已臨時生效（耗時 ''${ELAPSED} 秒）。" "emblem-default"
+          send_notify "normal" "✅ nix-test 完成 [$BUILD_TAG]" "系統測試環境已臨時生效（耗時 ''${ELAPSED} 秒）。" "emblem-default"
       else
           ELAPSED=$((SECONDS - START_TIME))
           echo "❌ 測試失敗，請檢查報錯。"
-          send_notify "critical" "❌ nix-test 測試編譯失敗" "編譯過程中發生錯誤（耗時 ''${ELAPSED} 秒），請查看終端機。" "dialog-error"
+          send_notify "critical" "❌ nix-test 失敗 [$BUILD_TAG]" "編譯過程中發生錯誤（耗時 ''${ELAPSED} 秒），請查看終端機。" "dialog-error"
           exit 1
       fi
     '')
@@ -150,6 +178,7 @@ in
     (pkgs.writeShellScriptBin "nix-save" ''
             #!/usr/bin/env bash
             ${notifyHelper}
+            ${generateTagHelper}
 
             if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
                 echo "📜 當前系統歷史世代清單："
@@ -238,41 +267,38 @@ in
 
             if [ -f ~/.config/hypr/hyprland.lua ] || [ -f ~/.config/hypr/hyprland.conf ]; then
                 echo "🔍 正在進行 Hyprland 配置安全檢查..."
-                if ! Hyprland --verify-config >/dev/null 2>&1; then
-                    echo "❌ 警告：Hyprland 配置文件存在語法錯誤！"
-                    send_notify "critical" "⚠️ Hyprland 配置檢查失敗" "發現語法錯誤，請確認是否強行繼續。" "dialog-warning"
-                    read -p "⚠️ 是否強行繼續構建以覆蓋修復？ [y/N] " emergency
-                    [[ ! "$emergency" =~ ^[Yy]$ ]] && exit 1
-                else
-                    echo "✅ Hyprland 配置文件檢查通過。"
-                fi
-            fi
-
-            cd /etc/nixos
-
-            GIT_REMOTE=""
-            GIT_URL=""
-            GIT_BRANCH=""
-            if [ -d /etc/nixos/.git ]; then
-                ${pkgs.git}/bin/git add -A 2>/dev/null || true
-                GIT_REMOTE=$(${pkgs.git}/bin/git remote 2>/dev/null | head -n 1)
-                if [ -n "$GIT_REMOTE" ]; then
-                    GIT_URL=$(${pkgs.git}/bin/git remote get-url "$GIT_REMOTE" 2>/dev/null || true)
-                    GIT_BRANCH=$(${pkgs.git}/bin/git symbolic-ref --short HEAD 2>/dev/null || echo "main")
-                    echo "🐙 偵測到 GitHub 倉庫: $GIT_URL ($GIT_REMOTE/$GIT_BRANCH)"
-                else
-                    echo "📁 偵測到本地 Git 倉庫（尚未綁定遠端 GitHub URL）"
-                fi
-            else
-                echo "📁 未偵測到 Git 倉庫，僅執行本地系統構建"
-            fi
-
-            HOST=$(hostname)
-            BUILD_TARGET=""
-            HAS_STANDALONE_HM=false
-
-            if [ -f /etc/nixos/flake.nix ]; then
-            echo "❄️ 偵測到 flake.nix，自動啟用 Flake 模式 (.#$HOST)"
+            if ! Hyprland --verify-config >/dev/null 2>&1; then
+      echo "❌ 警告：Hyprland 配置文件存在語法錯誤！"
+      send_notify "critical" "⚠️ Hyprland 配置檢查失敗" "發現語法錯誤，請確認是否強行繼續。" "dialog-warning"
+      read -p "⚠️ 是否強行繼續構建以覆蓋修復？ [y/N] " emergency
+      [[ ! "$emergency" =~ ^[Yy]$ ]] && exit 1
+      else
+      echo "✅ Hyprland 配置文件檢查通過。"
+      fi
+      fi
+      cd /etc/nixos
+      # 在編譯前先根據 diff 產生代號並寫入 /etc/nixos/tag.nix
+      generate_build_tag
+      GIT_REMOTE=""
+      GIT_URL=""
+      GIT_BRANCH=""
+      if [ -d /etc/nixos/.git ]; then
+      GIT_REMOTE=$(${pkgs.git}/bin/git remote 2>/dev/null | head -n 1)
+      if [ -n "$GIT_REMOTE" ]; then
+      GIT_URL=$(${pkgs.git}/bin/git remote get-url "$GIT_REMOTE" 2>/dev/null || true)
+      GIT_BRANCH=$(${pkgs.git}/bin/git symbolic-ref --short HEAD 2>/dev/null || echo "main")
+      echo "🐙 偵測到 GitHub 倉庫: $GIT_URL ($GIT_REMOTE/$GIT_BRANCH)"
+      else
+      echo "📁 偵測到本地 Git 倉庫（尚未綁定遠端 GitHub URL）"
+      fi
+      else
+      echo "📁 未偵測到 Git 倉庫，僅執行本地系統構建"
+      fi
+      HOST=$(hostname)
+      BUILD_TARGET=""
+      HAS_STANDALONE_HM=false
+      if [ -f /etc/nixos/flake.nix ]; then
+      echo "❄️ 偵測到 flake.nix，自動啟用 Flake 模式 (.#$HOST)"
       BUILD_TARGET="--flake .#$HOST"
       if grep -q "homeConfigurations" /etc/nixos/flake.nix && command -v home-manager >/dev/null 2>&1; then
       HAS_STANDALONE_HM=true
@@ -287,7 +313,7 @@ in
       echo "正在執行正式構建 (nixos-rebuild switch $BUILD_TARGET)..."
       if sudo http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" nixos-rebuild switch $BUILD_TARGET $OFFLINE_FLAGS; then
       ELAPSED=$((SECONDS - START_TIME))
-      echo "✅ NixOS 構建並生成新世代成功！"
+      echo "✅ NixOS 構建並生成新世代成功！[代號: $BUILD_TAG]"
       if [ "$HAS_STANDALONE_HM" = true ]; then
       echo "🏠 偵測到獨立 Home Manager，正在同步套用用戶配置..."
       if [ -f /etc/nixos/flake.nix ]; then
@@ -299,37 +325,36 @@ in
       fi
       systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
       if [ -z "$GIT_URL" ]; then
-      send_notify "normal" "✅ nix-save 系統編譯完成" "新世代已成功啟動（耗時 ''${ELAPSED} 秒）。" "emblem-default"
+      send_notify "normal" "✅ nix-save 完成 [$BUILD_TAG]" "新世代已成功啟動（耗時 ''${ELAPSED} 秒）。" "emblem-default"
       exit 0
       fi
       if [ "$OFFLINE_MODE" = true ]; then
       echo "✈️ 當前為離線模式，已跳過 GitHub 同步。"
-      send_notify "normal" "✅ nix-save 離線編譯完成" "新世代已啟動（耗時 ''${ELAPSED} 秒），已跳過遠端同步。" "emblem-default"
+      send_notify "normal" "✅ nix-save 離線完成 [$BUILD_TAG]" "新世代已啟動（耗時 ''${ELAPSED} 秒），已跳過遠端同步。" "emblem-default"
       exit 0
       fi
       if [ "$AUTO_YES" = true ]; then
       confirm="Y"
       else
-      send_notify "normal" "✅ nix-save 系統編譯完成" "新世代已啟動（耗時 ''${ELAPSED} 秒），請確認是否推送 GitHub。" "emblem-default"
+      send_notify "normal" "✅ nix-save 完成 [$BUILD_TAG]" "新世代已啟動（耗時 ''${ELAPSED} 秒），請確認是否推送 GitHub。" "emblem-default"
       read -p "🚀 是否同步至 GitHub ($GIT_REMOTE/$GIT_BRANCH)? [Y/n] " confirm
       confirm=''${confirm:-Y}
       fi
       if [[ "$confirm" =~ ^[Yy]$ ]]; then
-      # 確保就算還沒匯入 git.nix 也有預設作者身分，不會再報錯
       if [ -z "$(${pkgs.git}/bin/git config user.name)" ]; then
       ${pkgs.git}/bin/git config user.name "Rhys"
       ${pkgs.git}/bin/git config user.email "e3e0261f@pm.me"
       fi
       current_date=$(date "+%Y-%m-%d %H:%M:%S")
       if ! ${pkgs.git}/bin/git diff --cached --quiet; then
-      ${pkgs.git}/bin/git commit -m "Save config: $current_date"
+      ${pkgs.git}/bin/git commit -m "[$BUILD_TAG] Save config: $current_date"
       else
       echo "ℹ️ 沒有新的檔案變更需要 Commit。"
       fi
       echo "正在上傳至 $GIT_REMOTE ($GIT_BRANCH)..."
       if http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" ${pkgs.git}/bin/git push -u "$GIT_REMOTE" "$GIT_BRANCH"; then
       echo "🎉 全部完成！已同步至 GitHub。"
-      send_notify "normal" "🎉 編譯並同步 GitHub 完成" "新世代已啟動並推送至 $GIT_REMOTE/$GIT_BRANCH（耗時 ''${ELAPSED} 秒）。" "emblem-default"
+      send_notify "normal" "🎉 編譯並同步完成 [$BUILD_TAG]" "新世代已啟動並推送至 $GIT_REMOTE/$GIT_BRANCH（耗時 ''${ELAPSED} 秒）。" "emblem-default"
       else
       echo "❌ Git 推送失敗！嘗試手動執行 'git push' 查看原因。"
       send_notify "critical" "❌ GitHub 推送失敗" "系統已編譯完成，但 git push 發生錯誤。" "dialog-error"
@@ -341,7 +366,7 @@ in
       else
       ELAPSED=$((SECONDS - START_TIME))
       echo "❌ 構建失敗，取消後續動作。"
-      send_notify "critical" "❌ nix-save 系統編譯失敗" "編譯過程中發生錯誤（耗時 ''${ELAPSED} 秒），已取消後續操作。" "dialog-error"
+      send_notify "critical" "❌ nix-save 編譯失敗 [$BUILD_TAG]" "編譯過程中發生錯誤（耗時 ''${ELAPSED} 秒），已取消後續操作。" "dialog-error"
       exit 1
       fi
     '')

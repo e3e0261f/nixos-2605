@@ -390,5 +390,11 @@
   # ⭐️ 開啟遊戲全速效能調度
   programs.gamemode.enable = true;
   # TAgs for start list
-  system.nixos.tags = [ "AUdio-NEt" ];
+  # system.nixos.tags = [ "AUdio-NEt" ];
+    # 讀取腳本自動產生的 10 字母代號（若檔案尚未建立則預設為 Init）
+  system.nixos.tags =
+    let
+      tagFile = /etc/nixos/tag.nix;
+    in
+      if builtins.pathExists tagFile then import tagFile else [ "Init" ];
 }

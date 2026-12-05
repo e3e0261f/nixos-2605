@@ -21,12 +21,12 @@ in
     
   environment.systemPackages = with pkgs; [
     dae
-    helix
+    # helix
     iw
     kitty
     fuzzel
     pcmanfm-qt
-    google-chrome
+    # google-chrome
   ];
 
 

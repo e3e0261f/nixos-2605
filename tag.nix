@@ -1,1 +1,1 @@
-[ "ConfiNixsa" ]
+[ "Nixsa" ]

@@ -42,6 +42,7 @@
     # reaper                    # 專業級數位音訊工作站 (DAW)
     # tenacity                  # 乾淨無隱私追蹤的 Audacity 純開源繼承者
     losslesscut               # 基於 FFmpeg 的無損音視頻極速剪切工具
+    shotcut
     gimp                      # GNU 旗艦級開源點陣圖像處理軟體
     # crosspipe                 # PipeWire 跨設備音訊橋接轉發工具
     # easyeffects               # PipeWire 系統級音效等化器與降噪處理器
@@ -64,7 +65,6 @@
     # freerdp                   # 現代高效的 RDP 遠端桌面協定客戶端
     # lutris
     # bottles
-    shotcut
 
     # --- 8. 客製化 FHS 隔離運行環境 ---
     (let base = pkgs.appimageTools.defaultFhsEnvArgs; in

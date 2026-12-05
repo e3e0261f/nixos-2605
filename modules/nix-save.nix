@@ -13,21 +13,29 @@ let
   '';
 
   # 自動分析 git diff 並產生 <= 10 字母代號寫入 /etc/nixos/tag.nix
+    # 自動分析 git diff 並產生 <= 10 字元代號（保留 - 符號）寫入 /etc/nixos/tag.nix
   generateTagHelper = ''
     generate_build_tag() {
       BUILD_TAG="Update"
       if [ -d /etc/nixos/.git ]; then
-        # 先將所有新檔案納入暫存區以便比對
         ${pkgs.git}/bin/git add -A 2>/dev/null || true
         
-        # 取得有變更的檔名（排除 tag.nix 本身），去掉 .nix 副檔名
-        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9\n')
+        # 取得有變更的檔名（排除 tag.nix），去掉 .nix 副檔名，保留英數字與連字號 -
+        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9-\n')
         
         if [ -z "$CHANGED_FILES" ]; then
           BUILD_TAG="NoChange"
         else
-          # 策略：取前兩個變更檔名的首字母大寫縮寫組合（每檔最多取 5 字母），總長度嚴格限制 10 字元內
-          BUILD_TAG=$(echo "$CHANGED_FILES" | head -n 2 | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,4))}' | tr -d '\n' | cut -c 1-10)
+          FILE_COUNT=$(echo "$CHANGED_FILES" | wc -l)
+          if [ "$FILE_COUNT" -eq 1 ]; then
+            # 只有 1 個檔案變更時：大膽全取（首字母大寫，保留中間的 -，最多 10 字元）
+            BUILD_TAG=$(echo "$CHANGED_FILES" | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,9))}')
+          else
+            # 多個檔案變更時：取前 2 個檔名各取前 4 字元，中間用 - 連接（最多 9 字元）
+            BUILD_TAG=$(echo "$CHANGED_FILES" | head -n 2 | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,3))}' | paste -sd '-' - | cut -c 1-10)
+          fi
+          # 避免結尾剛好切在 - 符號上
+          BUILD_TAG=$(echo "$BUILD_TAG" | sed 's/-$//')
           [ -z "$BUILD_TAG" ] && BUILD_TAG="Update"
         fi
       fi
@@ -39,6 +47,7 @@ let
       fi
     }
   '';
+
 in
 {
   # 1. 限制開機引導選單最多只顯示最近 20 個版本

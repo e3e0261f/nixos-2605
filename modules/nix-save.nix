@@ -431,20 +431,20 @@ in
       exit 1
       fi
     '')
-    # --- 4. trans-gui ---
-    (pkgs.writeScriptBin "trans-gui" ''
-      #!${pkgs.bash}/bin/bash
-      grim -g "$(${pkgs.slurp}/bin/slurp)" /tmp/sel.png
-      tesseract /tmp/sel.png /tmp/out -l eng 2>/dev/null
-      result=$(${pkgs.crow-translate}/bin/crow -e bing -t zh-CN -b -f /tmp/out.txt 2>/dev/null)
-      echo "$result" | ${pkgs.wl-clipboard}/bin/wl-copy
-      echo "$result" | ${pkgs.yad}/bin/yad --text-info 
-      --title="翻譯結果" 
-      --width=600 
-      --height=350 
-      --fontname="Noto Sans CJK TC 18" 
-      --wrap 
-      --button="關閉":0
-    '')
+    # # --- 4. trans-gui ---
+    # (pkgs.writeScriptBin "trans-gui" ''
+    #   #!${pkgs.bash}/bin/bash
+    #   grim -g "$(${pkgs.slurp}/bin/slurp)" /tmp/sel.png
+    #   tesseract /tmp/sel.png /tmp/out -l eng 2>/dev/null
+    #   result=$(${pkgs.crow-translate}/bin/crow -e bing -t zh-CN -b -f /tmp/out.txt 2>/dev/null)
+    #   echo "$result" | ${pkgs.wl-clipboard}/bin/wl-copy
+    #   echo "$result" | ${pkgs.yad}/bin/yad --text-info 
+    #   --title="翻譯結果" 
+    #   --width=600 
+    #   --height=350 
+    #   --fontname="Noto Sans CJK TC 18" 
+    #   --wrap 
+    #   --button="關閉":0
+    # '')
   ];
 }

@@ -12,7 +12,7 @@
     pwvucontrol               # 基於 GTK 的 PipeWire 音量混音器
     qpwgraph                  # 節點式 PipeWire 音訊/MIDI 補丁連接圖
     libcava                   # 音訊可視化 CAVA 核心共享庫
-    steam-run                 # 在 NixOS 上模擬標準 FHS 運行任意閉源二進位的神器
+    # steam-run                 # 在 NixOS 上模擬標準 FHS 運行任意閉源二進位的神器
     sl                        # 治癒手滑敲錯 ls 的蒸汽車頭動畫
     loupe                     # GNOME 現代簡潔硬體加速圖片檢視器
     waypaper                  # 基於 GUI 的 Wayland 動態壁紙前端切換器

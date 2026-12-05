@@ -21,9 +21,9 @@ let
 in
 {
   # 1. 全系統安裝 Discord (取代 home.packages)
-  environment.systemPackages = [
-    pkgs.discord
-  ];
+  # environment.systemPackages = [
+  #   pkgs.discord
+  # ];
 
   # 2. 每次 rebuild 時強制覆蓋寫入 ~/.config/discord/settings.json (取代 xdg.configFile + force = true)
   system.activationScripts.setupDiscordRhys = lib.stringAfter [ "users" ] ''

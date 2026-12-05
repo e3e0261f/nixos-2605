@@ -15,7 +15,8 @@
     -- 基礎操作
     mainMod     = "SUPER"
     terminal    = "kitty"
-    fileManager = "pcmanfm-qt"
+    --fileManager = "pcmanfm-qt"
+    fileManager = "thunar"
     menu        = "fuzzel"
     hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("kitty"))
     hl.bind(mainMod .. " + SPACE", hl.dsp.global("quickshell:inspect_hud"))

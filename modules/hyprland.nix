@@ -55,6 +55,7 @@
 
     hl.window_rule({ name = "float_nemo",   match = { class = "^(nemo|Nemo)$" }, base })
     hl.window_rule({ name = "float_kitty", match = { class = "^(kitty)$" }, base })
+    hl.window_rule({ name = "float_thunar", match = { class = "^(thunar)$" }, base })
     hl.window_rule({ name = "float_yazi",   match = { class = "yazi-float" }, base })
 
     hl.window_rule({ name = "auth_keys",    match = { class = "^(fido2-manage|pinentry-.*|gcr-prompter|.*polkit.*|yad|zenity)$" }, float = true, center = true, size = "440 300" })

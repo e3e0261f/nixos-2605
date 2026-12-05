@@ -1,13 +1,11 @@
 { pkgs, ... }:
 
 {
-  # 1. 全系統安裝 mako 與通知工具 (取代 home.packages)
   environment.systemPackages = with pkgs; [
     mako
     libnotify
   ];
 
-  # 2. 將 Mako 設定寫入 /etc/xdg/mako/config (取代 Home Manager 的 services.mako)
   environment.etc."xdg/mako/config".text = ''
     # --- 高度與顯示數量 ---
     height=200
@@ -32,14 +30,21 @@
     text-color=#D8DEE9
 
     # --- 邏輯 ---
-    default-timeout=8000
+    default-timeout=50000
+    ignore-timeout=1
     sort=-time
 
-    # --- 緊急通知樣式 (extraConfig) ---
+    # --- 緊急通知樣式 ---
     [urgency=critical]
     border-color=#BF616A
     background-color=#3B4252F0
     text-color=#ECEFF4
-    default-timeout=0
+    default-timeout=5000
   '';
+
+  # 自動在每位使用者的 ~/.config/mako/config 建立軟連結指向 /etc/xdg/mako/config
+  systemd.user.tmpfiles.rules = [
+    "d %h/.config/mako 0755 - - -"
+    "L+ %h/.config/mako/config - - - - /etc/xdg/mako/config"
+  ];
 }

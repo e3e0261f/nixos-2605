@@ -396,6 +396,7 @@
   boot.loader.systemd-boot.graceful = true;
   # ⭐️ 為 Chromium 啟用 Widevine DRM 模組
   nixpkgs.config.chromium.enableWideVine = true;
+  time.timeZone = "Asia/Taipei";
   # ⭐️ 開啟遊戲全速效能調度
   programs.gamemode.enable = true;
   # TAgs for start list

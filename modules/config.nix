@@ -335,6 +335,15 @@
     max-jobs = "auto";
     cores = 0; # 使用全部 CPU 核心並行編譯
   };
+
+  programs.thunar.enable = true;
+  programs.thunar.plugins = with pkgs.xfce; [
+    thunar-archive-plugin # 壓縮檔右鍵整合
+    thunar-volman         # 隨身碟自動掛載
+  ];
+  services.tumbler.enable = true; # 支援圖片與影片縮圖預覽
+
+
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
   boot.blacklistedKernelModules = [ "hid_playstation" ];
     # 开启 uinput 支持，允许创建虚拟手柄

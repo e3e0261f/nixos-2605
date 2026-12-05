@@ -1,1 +1,1 @@
-[ "Configurat" ]
+[ "Config" ]

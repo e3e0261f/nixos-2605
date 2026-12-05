@@ -32,7 +32,7 @@
     text-color=#D8DEE9
 
     # --- 邏輯 ---
-    default-timeout=8000
+    default-timeout=30
     sort=-time
 
     # --- 緊急通知樣式 (extraConfig) ---

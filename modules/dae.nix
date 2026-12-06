@@ -156,8 +156,8 @@
           l4proto(icmp) -> direct
 
           # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連
-          # domain(suffix: albiononline.com) -> direct
-          # domain(keyword: "albion.zone") -> direct
+          domain(suffix: albiononline.com) -> direct
+          domain(keyword: "albion.zone") -> direct
 
           # 關鍵規則：將遊戲進程的 UDP 流量強制直連（解決高延遲）
           pname(Albion-Online, albion-online) -> direct

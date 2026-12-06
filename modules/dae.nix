@@ -160,7 +160,7 @@
           # domain(keyword: "albion.zone") -> direct
 
           # 關鍵規則：將遊戲進程的 UDP 流量強制直連（解決高延遲）
-          pname(Albion-Online, albion-online) && l4proto(udp) -> direct
+          pname(Albion-Online, albion-online) -> direct
 
           # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
           # pname(Albion-Online, albion-online) -> dl

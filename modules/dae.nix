@@ -158,15 +158,14 @@
           #
           l4proto(icmp) -> direct
 
+          # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
+          pname(Albion-Online, albion-online) -> dl
           # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連
           domain(suffix: albiononline.com) -> direct
           domain(keyword: "albion.zone") -> direct
-
           # 關鍵規則：將遊戲進程的 UDP 流量強制直連（解決高延遲）
           pname(Albion-Online, albion-online) -> direct
 
-          # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
-          pname(Albion-Online, albion-online) -> dl
           
           # 确保给 Flatpak 的本地流量放行
           domain(keyword: dl.flathub.org) -> direct

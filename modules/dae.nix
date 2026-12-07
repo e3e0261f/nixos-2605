@@ -91,7 +91,10 @@
 
       subscription {
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY'
+          my_sub: 'https://103.23.88.108/sub?target=clash&url=https://103.23.88.108/link/CEYCDf96zE5dU6gY&insert=false&config=http%3A%2F%2F103.23.88.108%2FACL4SSR_Online_Full_NoAuto1.ini&filename=%E5%87%A0%E9%B8%A1%E6%96%B0%E7%89%88%E8%AE%A2%E9%98%85&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=true&fdn=false&new_name=true&filename=Jiji'
           my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
+          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=4'
+          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
       }
 
@@ -163,7 +166,7 @@
           pname(Albion-Online, albion-online) -> direct
 
           # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
-          # pname(Albion-Online, albion-online) -> dl
+          pname(Albion-Online, albion-online) -> dl
           
           # 确保给 Flatpak 的本地流量放行
           domain(keyword: dl.flathub.org) -> direct

@@ -10,6 +10,7 @@
     trunk                     # WASM 前端專案打包與熱重載伺服器
     wasm-bindgen-cli          # Rust 轉譯 WebAssembly 黏合代碼生成 CLI
     lld                       # LLVM 旗下的極速現代鏈接器
+    megacmd
 
     # --- 2. C/C++ 與底層建構工具鏈 ---
     gcc                       # GNU C/C++ 編譯器套裝

@@ -274,40 +274,81 @@
     };
   };
 
-    # 2. 开启并配置 Steam（这会自动处理绝大多数 FHS 兼容性问题）
-  programs.steam.enable = true;
-  hardware.steam-hardware.enable = true; # ⭐️ 補上這行，自動載入官方控制器 udev 規則
+  #   # 2. 开启并配置 Steam（这会自动处理绝大多数 FHS 兼容性问题）
+  # programs.steam.enable = true;
+  # hardware.steam-hardware.enable = true; # ⭐️ 補上這行，自動載入官方控制器 udev 規則
 
-  # ⭐️ 雙重保險：針對藍牙連線的 PS4 手柄（一代 05c4 / 二代 09cc）強制開放 hidraw 存取權限
+  # # ⭐️ 雙重保險：針對藍牙連線的 PS4 手柄（一代 05c4 / 二代 09cc）強制開放 hidraw 存取權限
+  # services.udev.extraRules = ''
+  #   KERNEL=="hidraw*", KERNELS=="*054C:05C4*", MODE="0660", TAG+="uaccess"
+  #   KERNEL=="hidraw*", KERNELS=="*054C:09CC*", MODE="0660", TAG+="uaccess"
+  # '';
+
+  # environment.sessionVariables = {
+  #   SDL_JOYSTICK_HIDAPI = "0";
+  #   # 若第 2 組才有效，把下面這行也取消註解：
+  #   # SDL_JOYSTICK_HIDAPI_PS4 = "0";
+  # };
+
+  # # 蓝牙
+  # hardware.bluetooth = {
+  #   enable = true;
+  #   powerOnBoot = true;
+  #   settings = {
+  #     General = {
+  #       Experimental = true;
+  #       ControllerMode = "dual";
+  #       JustWorksRepairing = "always";
+  #     };
+  #   };
+  #   input = {
+  #     General = {
+  #       ClassicBondedOnly = true;
+  #       UserspaceHID = false;
+  #     };
+  #   };
+  # };
+  #
+    # 1. Steam 與 udev 規則（維持您的設定，這是正確的）
+  programs.steam.enable = true;
+  hardware.steam-hardware.enable = true;
+
   services.udev.extraRules = ''
     KERNEL=="hidraw*", KERNELS=="*054C:05C4*", MODE="0660", TAG+="uaccess"
     KERNEL=="hidraw*", KERNELS=="*054C:09CC*", MODE="0660", TAG+="uaccess"
   '';
 
-  environment.sessionVariables = {
-    SDL_JOYSTICK_HIDAPI = "0";
-    # 若第 2 組才有效，把下面這行也取消註解：
-    # SDL_JOYSTICK_HIDAPI_PS4 = "0";
-  };
+  # 建議移除或註解掉 SDL_JOYSTICK_HIDAPI = "0"
+  # 除非您有特定老舊遊戲相容性問題，否則讓 Steam/SDL 原生接管 hidraw 反應更快
+  # environment.sessionVariables = {
+  #   SDL_JOYSTICK_HIDAPI = "0";
+  # };
 
-  # 蓝牙
+  # 2. 優化後的藍牙設定（針對 PS4 手把秒連）
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
     settings = {
       General = {
+        # 關鍵修改 1：強制使用傳統藍牙，跳過耗時的 BLE 握手超時（若您沒有其他純 BLE 裝置如藍牙滑鼠）
+        ControllerMode = "bredr";
+        # 關鍵修改 2：保持藍牙隨時處於可快速被手把喚醒的狀態
+        FastConnectable = true;
+        # 建議改回 never 或 default，always 會導致已配對的 PS4 手把每次回連都重新走一次完整配對流程
+        JustWorksRepairing = "never";
         Experimental = true;
-        ControllerMode = "dual";
-        JustWorksRepairing = "always";
       };
     };
     input = {
       General = {
         ClassicBondedOnly = true;
+        # PS4 手把在較新版的 BlueZ 上保持 UserspaceHID = false 有助於正確識別 MAC 與 LED 燈號，建議保留
         UserspaceHID = false;
       };
     };
   };
+
+
 
   security.rtkit.enable = true;
 

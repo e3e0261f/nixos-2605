@@ -309,41 +309,39 @@
   #   };
   # };
   #
-    # 1. Steam 與 udev 規則（維持您的設定，這是正確的）
+    # 1. Steam 與手把基礎設施（必須開啟 uinput）
   programs.steam.enable = true;
   hardware.steam-hardware.enable = true;
 
+  # 2. 針對所有 Sony / 藍牙 PS4 手把開放 hidraw 讀寫權限（相容原廠與副廠）
   services.udev.extraRules = ''
+    # 原廠 PS4 一代與二代
     KERNEL=="hidraw*", KERNELS=="*054C:05C4*", MODE="0660", TAG+="uaccess"
     KERNEL=="hidraw*", KERNELS=="*054C:09CC*", MODE="0660", TAG+="uaccess"
+    # 針對透過藍牙 UHID 掛載的 Wireless Controller 放行權限
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{name}=="Wireless Controller", MODE="0660", TAG+="uaccess"
   '';
 
-  # 建議移除或註解掉 SDL_JOYSTICK_HIDAPI = "0"
-  # 除非您有特定老舊遊戲相容性問題，否則讓 Steam/SDL 原生接管 hidraw 反應更快
-  # environment.sessionVariables = {
-  #   SDL_JOYSTICK_HIDAPI = "0";
-  # };
+  # ⚠️ 務必確保沒有設定 SDL_JOYSTICK_HIDAPI = "0"，否則 Steam 會被強制屏蔽
 
-  # 2. 優化後的藍牙設定（針對 PS4 手把秒連）
+  # 3. 兼顧「秒連」與「Steam 穩定識別」的藍牙設定
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
     settings = {
       General = {
-        # 關鍵修改 1：強制使用傳統藍牙，跳過耗時的 BLE 握手超時（若您沒有其他純 BLE 裝置如藍牙滑鼠）
-        ControllerMode = "bredr";
-        # 關鍵修改 2：保持藍牙隨時處於可快速被手把喚醒的狀態
-        FastConnectable = true;
-        # 建議改回 never 或 default，always 會導致已配對的 PS4 手把每次回連都重新走一次完整配對流程
-        JustWorksRepairing = "never";
         Experimental = true;
+        # 維持您原本能成功識別的 dual 模式，但加上 FastConnectable 解決 1 分鐘慢速問題
+        ControllerMode = "dual";
+        FastConnectable = true;
+        JustWorksRepairing = "never";
       };
     };
     input = {
       General = {
         ClassicBondedOnly = true;
-        # PS4 手把在較新版的 BlueZ 上保持 UserspaceHID = false 有助於正確識別 MAC 與 LED 燈號，建議保留
-        UserspaceHID = false;
+        # ⭐️ 關鍵恢復：改回 true，讓藍牙輸入透過 uhid 正常建立 /dev/hidraw* 供 Steam 讀取
+        UserspaceHID = true;
       };
     };
   };

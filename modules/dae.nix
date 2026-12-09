@@ -172,7 +172,7 @@
           domain(keyword: hinet.net) -> direct
           
           domain(keyword: "argotunnel.com") -> direct
-          domain(keyword: "cloudflare.com") -> direct
+          domain(keyword: "cloudflare.com") -> dl
           pname(gix, Counter-Strike) -> direct(must)
           pname(Team, tf_linux64) -> direct
           # wow

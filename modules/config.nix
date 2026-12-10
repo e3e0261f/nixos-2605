@@ -310,7 +310,12 @@
   # };
   #
     # 1. Steam 與手把基礎設施（必須開啟 uinput）
-  programs.steam.enable = true;
+  programs.steam = {
+    enable = true;
+    extraCompatPackages = with pkgs; [
+      proton-ge-bin
+    ];
+  };
   hardware.steam-hardware.enable = true;
 
   # 2. 針對所有 Sony / 藍牙 PS4 手把開放 hidraw 讀寫權限（相容原廠與副廠）

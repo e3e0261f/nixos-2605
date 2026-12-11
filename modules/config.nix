@@ -149,7 +149,7 @@
   };
 
   # 載入 BBR 核心模組
-  boot.kernelModules = [ "tcp_bbr" "uinput" ];
+  boot.kernelModules = [ "tcp_bbr" "uinput" "hid-playstation" ];
 
   # TCP / 網路堆疊調優
   boot.kernel.sysctl = {
@@ -329,24 +329,24 @@
 
   # ⚠️ 務必確保沒有設定 SDL_JOYSTICK_HIDAPI = "0"，否則 Steam 會被強制屏蔽
 
-  # 3. 兼顧「秒連」與「Steam 穩定識別」的藍牙設定
+  # 確保開機就載入 PS4/PS5 官方核心驅動，不會發生連上藍牙卻沒觸發驅動的問題
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
     settings = {
       General = {
         Experimental = true;
-        # 維持您原本能成功識別的 dual 模式，但加上 FastConnectable 解決 1 分鐘慢速問題
         ControllerMode = "dual";
-        FastConnectable = true;
-        JustWorksRepairing = "never";
+      };
+      Policy = {
+        AutoEnable = true;
       };
     };
     input = {
       General = {
-        ClassicBondedOnly = true;
-        # ⭐️ 關鍵恢復：改回 true，讓藍牙輸入透過 uhid 正常建立 /dev/hidraw* 供 Steam 讀取
-        UserspaceHID = true;
+        UserspaceHID = false;
+        ClassicBondedOnly = false;
       };
     };
   };

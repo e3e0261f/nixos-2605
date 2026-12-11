@@ -1,1 +1,1 @@
-[ "Dae" ]
+[ "Hyprland" ]

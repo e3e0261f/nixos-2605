@@ -147,16 +147,16 @@
 hl.bind("ALT + Z", hl.dsp.global("quickshell:strike_z"))
 hl.bind("ALT + X", hl.dsp.global("quickshell:strike_x"))
 hl.bind("ALT + C", hl.dsp.global("quickshell:toggle_clicker"))
-hl.bind("Q", function()
-local handle = io.open("/tmp/q_spam_enabled", "r")
-if handle then
-handle:close()
-hl.dispatch(hl.dsp.global("quickshell:press_q"))
-return { ok = true }
-else
-return { ok = false }
-end
-end, { auto_consuming = true, flags = "e" })
+--# hl.bind("Q", function()
+--# local handle = io.open("/tmp/q_spam_enabled", "r")
+--# if handle then
+--# handle:close()
+--# hl.dispatch(hl.dsp.global("quickshell:press_q"))
+--# return { ok = true }
+--# else
+--# return { ok = false }
+--# end
+--# end, { auto_consuming = true, flags = "e" })
 '';
 environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = '''';
 environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''

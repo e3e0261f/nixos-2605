@@ -159,7 +159,7 @@
           l4proto(icmp) -> direct
 
           # # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
-          # pname(Albion-Online, albion-online) -> dl
+          pname(Albion-Online, albion-online) -> dl
           # # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連
           domain(suffix: albiononline.com) -> direct
           domain(keyword: "albion.zone") -> direct

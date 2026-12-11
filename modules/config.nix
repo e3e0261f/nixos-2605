@@ -381,7 +381,7 @@
   };
 
   programs.thunar.enable = true;
-  programs.thunar.plugins = with pkgs.xfce; [
+  programs.thunar.plugins = with pkgs; [
     thunar-archive-plugin # 壓縮檔右鍵整合
     thunar-volman         # 隨身碟自動掛載
   ];

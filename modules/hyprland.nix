@@ -35,6 +35,21 @@
   '';
 
   environment.etc."xdg/MYHYprLUa/window_rules.lua".text = ''
+    -- 🟢 新增：當工作區只有 1 個平鋪視窗（w[tv1]）或視窗處於最大化狀態（f[1]）時，取消圓角與邊框
+    hl.window_rule({
+      name = "no_rounding_single_tile",
+      match = { float = false, workspace = "w[tv1]" },
+      rounding = 0,
+      border_size = 0,
+    })
+    hl.window_rule({
+      name = "no_rounding_maximized",
+      match = { float = false, workspace = "f[1]" },
+      rounding = 0,
+      border_size = 0,
+    })
+
+    -- 你原本的設定保持不變...
     local base    = {float = true, center = true, size = "1438 866"} 
     local audio   = { workspace = "4 silent", move = "80 80" }
     local term    = { workspace = "2 silent" }

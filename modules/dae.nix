@@ -1,20 +1,16 @@
 # /etc/nixos/modules/dae-h3.nix (或 dae.nix)
 # echo '1' > /proc/sys/net/ipv6/conf/<ifname|all|default>/disable_ipv6
 # sysctl net.ipv6.conf.<ifname|all|default>.disable_ipv6=1
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, lib, ... }:
 
-# let
-#   my-dae-assets = pkgs.stdenv.mkDerivation {
-#     name = "my-dae-assets";
-#     src = inputs.my-rules; 
-#     dontUnpack = true;
-#     installPhase = ''
-#       mkdir -p $out/share/v2ray
-#       cp $src/geoip.dat $out/share/v2ray/geoip.dat
-#       cp $src/geosite.dat $out/share/v2ray/geosite.dat
-#     '';
-#   };
-# in
+let
+  # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取
+  bestOpennicIp =
+    if builtins.pathExists /etc/nixos/modules/opennic-tester/best_opennic.txt
+    then lib.strings.trim (builtins.readFile /etc/nixos/modules/opennic-tester/best_opennic.txt)
+    else "95.216.99.249"; # 尚未執行腳本前的安全預設值（芬蘭節點）
+in
+
 {
   # 开启自定义地址排序配置
   networking.getaddrinfo.enable = true;
@@ -108,10 +104,11 @@
 
           # 3. OpenNIC 持久化加密上游（不怕 IP 變動！支援全部 OpenNIC / Open-Root 網域）
           # 如需內建擋廣告/惡意軟體，可將 https://dnslibre.com.mx 改為 https://dnslibre.com.mx
-          opennic_persist: 'tls://dnslibre.com.mx:853'
+          # opennic_persist: 'https://dnslibre.com.mx'
 
           # 4. OpenNIC 實測速度最快節點（芬蘭 ns5.fi，0.0% 掉包，平均 223ms）
-          opennic_fast: 'tcp+udp://95.216.99.249:53'
+          # opennic_fast: 'tcp+udp://95.216.99.249:53'
+          ocf: 'tcp+udp://${bestOpennicIp}:53'
         }
 
         routing {
@@ -124,7 +121,7 @@
 
             # 規則 2：OpenNIC 與替代根域名，優先走最快的芬蘭節點，若未來 IP 變動/超時則自動轉移至持久化網址！
             # (註：dae 會先嘗試 fast，失敗時自動 fallback 到 persist；若你想完全不依賴 IP，可直接寫 -> opennic_persist)
-            qname(suffix: geek, suffix: libre, suffix: glue, suffix: bbs, suffix: bit, suffix: chan, suffix: cyb, suffix: dyn, suffix: epic, suffix: gopher, suffix: indy, suffix: neo, suffix: null, suffix: o, suffix: oss, suffix: oz, suffix: parody, suffix: pirate, suffix: mexico) -> opennic_persist
+            qname(suffix: geek, suffix: libre, suffix: glue, suffix: bbs, suffix: bit, suffix: chan, suffix: cyb, suffix: dyn, suffix: epic, suffix: gopher, suffix: indy, suffix: neo, suffix: null, suffix: o, suffix: oss, suffix: oz, suffix: parody, suffix: pirate, suffix: mexico) -> ocf
 
             # 規則 3：其餘日常海外域名（YouTube、Google 等）走高速 DNS
             fallback: cf

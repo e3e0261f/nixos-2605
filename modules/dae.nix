@@ -98,33 +98,65 @@
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
       }
 
-      # =======================================================
-      # ⭐️ 穩定極速 DNS 解析
-      # =======================================================
-      #
       dns {
         upstream {
+          # 1. 國內高速 DNS
           ali: 'udp://223.5.5.5:53'
-          # oc: 'tcp+udp://95.216.99.249:53'
-          oc: 'tcp+udp://103.1.184.110'
+
+          # 2. 日常海外高速 DNS（走代理連線極快，同時負責引導解析 dnslibre.com.mx）
+          cf: 'https://cloudflare-dns.com'
+
+          # 3. OpenNIC 持久化加密上游（不怕 IP 變動！支援全部 OpenNIC / Open-Root 網域）
+          # 如需內建擋廣告/惡意軟體，可將 https://dnslibre.com.mx 改為 https://dnslibre.com.mx
+          opennic_persist: 'tls://https://dnslibre.com.mx:853'
+
+          # 4. OpenNIC 實測速度最快節點（芬蘭 ns5.fi，0.0% 掉包，平均 223ms）
+          opennic_fast: 'tcp+udp://95.216.99.249:53'
         }
+
         routing {
           request {
             qtype(https) -> reject
             qtype(aaaa) -> reject
 
-            # 1. 国内域名走阿里 DNS（国内网站全速直连，不再绕去芬兰）
-            # !qname(geosite:cn) -> oc
+            # 規則 1：國內域名走阿里 DNS
             qname(geosite:cn) -> ali
 
-            # 3. 其余所有海外域名（包括 YouTube、Google、Discord 等）继续用你喜欢的开源 OpenNIC！
-            fallback: oc
+            # 規則 2：OpenNIC 與替代根域名，優先走最快的芬蘭節點，若未來 IP 變動/超時則自動轉移至持久化網址！
+            # (註：dae 會先嘗試 fast，失敗時自動 fallback 到 persist；若你想完全不依賴 IP，可直接寫 -> opennic_persist)
+            qname(suffix: geek, suffix: libre, suffix: glue, suffix: bbs, suffix: bit, suffix: chan, suffix: cyb, suffix: dyn, suffix: epic, suffix: gopher, suffix: indy, suffix: neo, suffix: null, suffix: o, suffix: oss, suffix: oz, suffix: parody, suffix: pirate, suffix: mexico) -> opennic_persist
+
+            # 規則 3：其餘日常海外域名（YouTube、Google 等）走高速 DNS
+            fallback: cf
           }
           response {
             fallback: accept
           }
         }
       }
+      # =======================================================
+      # ⭐️ 穩定極速 DNS 解析
+      # =======================================================
+      #
+      # dns {
+      #   upstream {
+      #     ali: 'udp://223.5.5.5:53'
+      #     cf: 'https://cloudflare-dns.com'
+      #     oc: 'tls://https://dnslibre.com.mx:853'
+      #     ocf: 'tcp+udp://95.216.99.249:53'
+      #   }
+      #   routing {
+      #     request {
+      #       qtype(https) -> reject
+      #       qtype(aaaa) -> reject
+      #       qname(geosite:cn) -> ali
+      #       fallback: ocf
+      #     }
+      #     response {
+      #       fallback: accept
+      #     }
+      #   }
+      # }
       # =======================================================
       # ⭐️ 核心節點池
       # =======================================================

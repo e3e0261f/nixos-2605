@@ -100,7 +100,7 @@ in
          upstream {
            ali: 'udp://223.5.5.5:53'
            cf: 'https://cloudflare-dns.com'
-           oc: 'tls://https://dnslibre.com.mx:853'
+           # oc: 'tls://dnslibre.com.mx:853'
            ocf: 'tcp+udp://${bestOpennicIp}:53'
          }
          routing {

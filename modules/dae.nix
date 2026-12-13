@@ -108,7 +108,7 @@
 
           # 3. OpenNIC 持久化加密上游（不怕 IP 變動！支援全部 OpenNIC / Open-Root 網域）
           # 如需內建擋廣告/惡意軟體，可將 https://dnslibre.com.mx 改為 https://dnslibre.com.mx
-          opennic_persist: 'tls://https://dnslibre.com.mx:853'
+          opennic_persist: 'tls://dnslibre.com.mx:853'
 
           # 4. OpenNIC 實測速度最快節點（芬蘭 ns5.fi，0.0% 掉包，平均 223ms）
           opennic_fast: 'tcp+udp://95.216.99.249:53'

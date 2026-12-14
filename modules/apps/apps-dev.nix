@@ -146,6 +146,7 @@
     # openssl                   # SSL/TLS 協議與密碼學核心 (Git 認證與證書基礎)
     # openssh                   # SSH 遠端連線客戶端與金鑰生成工具
     translate-shell           # 終端即時 Google/Bing 翻譯工具 (trans)
+    scanmem                   # 進程記憶體即時搜尋與分析修改器
 
   ];
 }

@@ -1,1 +1,1 @@
-[ "Conf-Shel" ]
+[ "Shell" ]

@@ -132,7 +132,8 @@ in
               filter: subtag(my_sub) && !name(regex: '剩余|到期|客服')
           }
           google_ai {
-              policy: min_moving_avg
+              policy: fixed(2)
+              # policy: min_moving_avg
               filter: subtag(my_sub)  && name(regex: 'I') && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
           }
 

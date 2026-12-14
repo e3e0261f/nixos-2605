@@ -325,6 +325,7 @@
     KERNEL=="hidraw*", KERNELS=="*054C:09CC*", MODE="0660", TAG+="uaccess"
     # 針對透過藍牙 UHID 掛載的 Wireless Controller 放行權限
     KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{name}=="Wireless Controller", MODE="0660", TAG+="uaccess"
+    KERNEL=="hidraw*", ATTRS{idVendor}=="3151", MODE="0666", TAG+="uaccess"
   '';
 
   # ⚠️ 務必確保沒有設定 SDL_JOYSTICK_HIDAPI = "0"，否則 Steam 會被強制屏蔽
@@ -386,6 +387,7 @@
     thunar-volman         # 隨身碟自動掛載
   ];
   services.tumbler.enable = true; # 支援圖片與影片縮圖預覽
+
 
 
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动

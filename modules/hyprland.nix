@@ -12,11 +12,11 @@
   # 2. Place your Lua config files into /etc/xdg/MYHYprLUa/
   # Hyprland/Lua will read from /etc/xdg/ automatically if ~/.config/MYHYprLUa/ doesn't exist
   environment.etc."xdg/MYHYprLUa/default.lua".text = ''
-    -- 基礎操作
+    # -- 基礎操作
     mainMod     = "SUPER"
     terminal    = "kitty"
-    --fileManager = "pcmanfm-qt"
-    fileManager = "thunar"
+    fileManager = "xdg-open ~"
+    browser     = "xdg-open https://"
     menu        = "fuzzel"
     hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("kitty"))
     hl.bind(mainMod .. " + SPACE", hl.dsp.global("quickshell:inspect_hud"))

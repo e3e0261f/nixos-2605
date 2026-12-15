@@ -87,11 +87,11 @@ in
 
       subscription {
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY'
-          my_sub: 'https://103.23.88.108/sub?target=clash&url=https://103.23.88.108/link/CEYCDf96zE5dU6gY&insert=false&config=http%3A%2F%2F103.23.88.108%2FACL4SSR_Online_Full_NoAuto1.ini&filename=%E5%87%A0%E9%B8%A1%E6%96%B0%E7%89%88%E8%AE%A2%E9%98%85&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=true&fdn=false&new_name=true&filename=Jiji'
-          my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
-          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=4'
-          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
-          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
+          # my_sub: 'https://103.23.88.108/sub?target=clash&url=https://103.23.88.108/link/CEYCDf96zE5dU6gY&insert=false&config=http%3A%2F%2F103.23.88.108%2FACL4SSR_Online_Full_NoAuto1.ini&filename=%E5%87%A0%E9%B8%A1%E6%96%B0%E7%89%88%E8%AE%A2%E9%98%85&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=true&fdn=false&new_name=true&filename=Jiji'
+          # my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
+          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=4'
+          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
+          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
       }
       # =======================================================
       # ⭐️ 穩定極速 DNS 解析
@@ -100,6 +100,7 @@ in
          upstream {
            ali: 'udp://223.5.5.5:53'
            cf: 'https://cloudflare-dns.com'
+           gg: 'tcp+udp://8.8.8.8:53'
            # oc: 'tls://dnslibre.com.mx:853'
            ocf: 'tcp+udp://${bestOpennicIp}:53'
          }
@@ -108,7 +109,7 @@ in
              qtype(https) -> reject
              qtype(aaaa) -> reject
              qname(geosite:cn) -> ali
-             fallback: ocf
+             fallback: gg
            }
            response {
              fallback: accept
@@ -132,7 +133,7 @@ in
               filter: subtag(my_sub) && !name(regex: '剩余|到期|客服')
           }
           google_ai {
-              policy: fixed(2)
+              policy: random
               # policy: min_moving_avg
               filter: subtag(my_sub)  && name(regex: 'I') && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
           }

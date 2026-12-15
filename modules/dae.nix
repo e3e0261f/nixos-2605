@@ -148,6 +148,12 @@ in
           #
           l4proto(icmp) -> direct
 
+          # 嘗試針對 Rockstar 啟動器相關進程直連或指定乾淨節點
+          pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, GTA5.exe, PlayGTAV.exe) -> direct
+
+          # 或是透過網域分流
+          domain(suffix: rockstargames.com, suffix: rsg.sc) -> direct
+
           # # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
           pname(Albion-Online, albion-online) -> dl
           # # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連

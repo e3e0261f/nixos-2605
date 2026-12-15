@@ -1,1 +1,1 @@
-[ "Shell" ]
+[ "Apps-Hypr" ]

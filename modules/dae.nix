@@ -109,7 +109,7 @@ in
              qtype(https) -> reject
              qtype(aaaa) -> reject
              qname(geosite:cn) -> ali
-             fallback: gg
+             fallback: ocf
            }
            response {
              fallback: accept

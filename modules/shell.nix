@@ -17,7 +17,8 @@
       la   = "eza -a --icons --group-directories-first";
       tree = "eza --tree --icons";
       lt   = "eza --tree --level=2 --icons";
-      zx = "hx -w /etc/nixos /etc/nixos";
+      zx   = "hx -w /etc/nixos /etc/nixos";
+      nr   = "nix run -f '<nixpkgs>'";
 
       # 📖 2. bat 矩陣（取代傳統 cat，自帶語法高亮與行號）
       cat  = "bat --paging=never";

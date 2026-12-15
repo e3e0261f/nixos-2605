@@ -1,7 +1,7 @@
 # /etc/nixos/modules/dae-h3.nix (或 dae.nix)
 # echo '1' > /proc/sys/net/ipv6/conf/<ifname|all|default>/disable_ipv6
 # sysctl net.ipv6.conf.<ifname|all|default>.disable_ipv6=1
-{ pkgs, inputs, lib, ... }:
+{ pkgs, lib, ... }:
 
 let
   # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取
@@ -64,12 +64,10 @@ in
           tcp_check_http_method: HEAD
             # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
             # 配置刷新时间
-          check_interval: 600s
+          check_interval: 60s
             # 探測超時時間
           check_tolerance: 5s
             # 確保健康檢查網址穩定且支援雙棧或純 v4
-          tcp_check_url: 'http://cloudflare.com'
-          udp_check_dns: 'dns.google:53'
             # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
             # in high latency LAN network.
           sniffing_timeout: 100ms
@@ -90,11 +88,11 @@ in
 
       subscription {
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY'
-          # my_sub: 'https://103.23.88.108/sub?target=clash&url=https://103.23.88.108/link/CEYCDf96zE5dU6gY&insert=false&config=http%3A%2F%2F103.23.88.108%2FACL4SSR_Online_Full_NoAuto1.ini&filename=%E5%87%A0%E9%B8%A1%E6%96%B0%E7%89%88%E8%AE%A2%E9%98%85&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=true&fdn=false&new_name=true&filename=Jiji'
-          # my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
-          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=4'
-          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
-          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
+          my_sub: 'https://103.23.88.108/sub?target=clash&url=https://103.23.88.108/link/CEYCDf96zE5dU6gY&insert=false&config=http%3A%2F%2F103.23.88.108%2FACL4SSR_Online_Full_NoAuto1.ini&filename=%E5%87%A0%E9%B8%A1%E6%96%B0%E7%89%88%E8%AE%A2%E9%98%85&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=true&fdn=false&new_name=true&filename=Jiji'
+          my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
+          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=4'
+          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
+          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
       }
       # =======================================================
       # ⭐️ 穩定極速 DNS 解析
@@ -105,13 +103,14 @@ in
            cf: 'https://cloudflare-dns.com'
            gg: 'tcp+udp://8.8.8.8:53'
            ocf: 'tcp+udp://${bestOpennicIp}:53'
+           oocf: 'tcp+udp://95.216.99.249:53'
          }
          routing {
            request {
              qtype(https) -> reject
              qtype(aaaa) -> reject
              qname(geosite:cn) -> ali
-             fallback: gg
+             fallback: oocf
            }
            response {
              fallback: accept
@@ -123,21 +122,18 @@ in
       # =======================================================
       group { # 在这里替换你想要的策略，如 random, min, fixed(0), min_avg10
           for1 {
-              # policy: min_moving_avg
-              policy: random
+              policy: min_moving_avg
               filter: subtag(my_sub)  && !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
           }
           
           dl {
-              # min_moving_avg 会自动测速并锁定延迟最低、速度最快的节点
               policy: min_moving_avg
-              # 核心：排除掉拥堵的“直連”家宽节点！放行中转、香港、新加坡、美国等大带宽节点
               filter: subtag(my_sub) && !name(regex: '剩余|到期|客服')
           }
           google_ai {
-              # policy: random
               policy: min_moving_avg
-              filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
+              # filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
+              filter: subtag(my_sub)  && name(regex: '.') && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
           }
 
       }
@@ -146,7 +142,7 @@ in
       # ⭐️ 路由分流規則（嚴格從上到下匹配）
       # =======================================================
       routing {
-          dport(443) && l4proto(udp) -> block
+          # dport(443) && l4proto(udp) -> block
           ipversion(6) -> block
           # ⭐️【第 0 級最高優先】：系統底層、遊戲與核心直連
           #

@@ -1,9 +1,11 @@
 # /etc/nixos/modules/dae-h3.nix (或 dae.nix)
 # echo '1' > /proc/sys/net/ipv6/conf/<ifname|all|default>/disable_ipv6
 # sysctl net.ipv6.conf.<ifname|all|default>.disable_ipv6=1
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:   # 1️⃣ 這裡原本只有 { pkgs, lib, ... }:，要加上 config
 
 let
+  unstable = import (builtins.fetchTarball "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz") { };
+
   # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取
   bestOpennicIp =
     if builtins.pathExists /etc/nixos/modules/opennic-tester/best_opennic.txt
@@ -25,12 +27,16 @@ in
     "::ffff:0:0/96" = 100; # 🌟 核心：把 IPv4 的优先级设为 100（最高），压过原本的 IPv6
   };
 
+   # ⭐ 把終端機用的 dae 指令也綁定到同一個服務套件版本
+  environment.systemPackages = [ config.services.dae.package ];
+
   services.dae = {
     enable = true;
+    package = unstable.dae;   # ⭐ 服務與上面的指令都會一起變成 2.1.3
     assets = [
-        pkgs.v2ray-geoip
-        pkgs.v2ray-domain-list-community
-       ];
+      pkgs.v2ray-geoip
+      pkgs.v2ray-domain-list-community
+    ];
 
     config = ''
       global {
@@ -94,6 +100,97 @@ in
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
       }
+
+      node {
+        # 台灣 (10)
+        tw_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14121?sni=doa9wox4.frontlesscodes.com'
+        tw_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14122?sni=97v2dh1r.frontlesscodes.com'
+        tw_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14123?sni=df3uvvqt.frontlesscodes.com'
+        tw_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14124?sni=1ir4rc1n.frontlesscodes.com'
+        tw_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14125?sni=44ir23ga.frontlesscodes.com'
+        tw_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14126?sni=zm47dnh.frontlesscodes.com'
+        tw_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14127?sni=a3490c9k.frontlesscodes.com'
+        tw_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14128?sni=1g92k8qh.frontlesscodes.com'
+        tw_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14129?sni=b4nrhqh8.frontlesscodes.com'
+        tw_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14130?sni=84chrii9.frontlesscodes.com'
+
+        # 香港 (20)
+        hk_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14101?sni=9fxw0ksh.frontlesscodes.com'
+        hk_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14102?sni=6d1dj2ao.frontlesscodes.com'
+        hk_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14103?sni=5iljw8hk.frontlesscodes.com'
+        hk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14104?sni=ojfz36v.frontlesscodes.com'
+        hk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14105?sni=1c215eoq.frontlesscodes.com'
+        hk_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14106?sni=91dienzy.frontlesscodes.com'
+        hk_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14107?sni=75ks8cbb.frontlesscodes.com'
+        hk_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14108?sni=2npni1hu.frontlesscodes.com'
+        hk_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14109?sni=4kimuqcb.frontlesscodes.com'
+        hk_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14110?sni=8e6kmumr.frontlesscodes.com'
+        hk_11: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14111?sni=4qm3hbvl.frontlesscodes.com'
+        hk_12: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14112?sni=4c2h6vf6.frontlesscodes.com'
+        hk_13: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14113?sni=4id57ga6.frontlesscodes.com'
+        hk_14: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14114?sni=6q4whagf.frontlesscodes.com'
+        hk_15: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14115?sni=dq1gll8z.frontlesscodes.com'
+        hk_16: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14116?sni=7zb4ma5q.frontlesscodes.com'
+        hk_17: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14117?sni=cn1aqugk.frontlesscodes.com'
+        hk_18: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14118?sni=d18s7ede.frontlesscodes.com'
+        hk_19: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14119?sni=5jsqklri.frontlesscodes.com'
+        hk_20: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14120?sni=6owf92hd.frontlesscodes.com'
+
+        # 新加坡 (10)
+        sg_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14131?sni=czflzrch.frontlesscodes.com'
+        sg_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14132?sni=4h2qwzz7.frontlesscodes.com'
+        sg_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14133?sni=9gv17uzp.frontlesscodes.com'
+        sg_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14134?sni=1rh91bze.frontlesscodes.com'
+        sg_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14135?sni=76qpqzls.frontlesscodes.com'
+        sg_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14136?sni=as9zat77.frontlesscodes.com'
+        sg_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14137?sni=bzthgnaq.frontlesscodes.com'
+        sg_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14138?sni=56i7z1ux.frontlesscodes.com'
+        sg_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14139?sni=7mjsktlj.frontlesscodes.com'
+        sg_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14140?sni=d2d1srdk.frontlesscodes.com'
+
+        # 日本 (10)
+        jp_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14141?sni=9qaqulg.frontlesscodes.com'
+        jp_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14142?sni=bh2gyh7o.frontlesscodes.com'
+        jp_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14143?sni=i5eu871.frontlesscodes.com'
+        jp_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14144?sni=8km2ohrd.frontlesscodes.com'
+        jp_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14145?sni=c11wr0x9.frontlesscodes.com'
+        jp_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14146?sni=b4e0hxun.frontlesscodes.com'
+        jp_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14147?sni=dhca4v5p.frontlesscodes.com'
+        jp_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14148?sni=29g0dt6.frontlesscodes.com'
+        jp_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14149?sni=duizni4j.frontlesscodes.com'
+        jp_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14150?sni=9r9vkiqn.frontlesscodes.com'
+
+        # 美國 (10)
+        us_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14151?sni=aay64bg3.frontlesscodes.com'
+        us_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14152?sni=clksglbj.frontlesscodes.com'
+        us_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14153?sni=5kqdavcr.frontlesscodes.com'
+        us_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14154?sni=9storl8b.frontlesscodes.com'
+        us_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14155?sni=2cvk3jgr.frontlesscodes.com'
+        us_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14156?sni=2bexx397.frontlesscodes.com'
+        us_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14157?sni=a80g1c8q.frontlesscodes.com'
+        us_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14158?sni=73maxcmu.frontlesscodes.com'
+        us_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14159?sni=bgrwfv4x.frontlesscodes.com'
+        us_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14160?sni=9gk7qddy.frontlesscodes.com'
+
+        # 英國 (5)
+        uk_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14161?sni=ccc5v4ra.frontlesscodes.com'
+        uk_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14162?sni=51b57i9b.frontlesscodes.com'
+        uk_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14163?sni=9krmvtay.frontlesscodes.com'
+        uk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14164?sni=bqli2ayi.frontlesscodes.com'
+        uk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14165?sni=de3ism8c.frontlesscodes.com'
+
+        # 馬來西亞 (5)
+        my_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14166?sni=b7gn28qn.frontlesscodes.com'
+        my_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14167?sni=8a09ztrp.frontlesscodes.com'
+        my_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14168?sni=cdn8o37r.frontlesscodes.com'
+        my_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14169?sni=9vmykfk4.frontlesscodes.com'
+        my_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14170?sni=2u2s9r88.frontlesscodes.com'
+
+        # 土耳其 (2)
+        tr_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14197?sni=crkykeu0.frontlesscodes.com'
+        tr_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14198?sni=cbp1angk.frontlesscodes.com'
+      }
+
       # =======================================================
       # ⭐️ 穩定極速 DNS 解析
       # =======================================================
@@ -104,12 +201,14 @@ in
            gg: 'tcp+udp://8.8.8.8:53'
            ocf: 'tcp+udp://${bestOpennicIp}:53'
            oocf: 'tcp+udp://95.216.99.249:53'
+          apex_doh: 'https://fldv1.apiv2.a047.com/api-v2/AbXxDO0KgeEiu1lHNYNCvBNac5Tn7I1lyHtrr6xB0h042JdeH0wc2e0lv1swmlqfpY5tiYyK5ude'
          }
          routing {
            request {
              qtype(https) -> reject
              qtype(aaaa) -> reject
              qname(geosite:cn) -> ali
+             qname(suffix: llguanglisf.com) -> apex_doh
              fallback: oocf
            }
            response {
@@ -123,17 +222,18 @@ in
       group { # 在这里替换你想要的策略，如 random, min, fixed(0), min_avg10
           for1 {
               policy: min_moving_avg
-              filter: subtag(my_sub)  && !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
+              filter: !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
           }
           
           dl {
               policy: min_moving_avg
-              filter: subtag(my_sub) && !name(regex: '剩余|到期|客服')
+              # filter: subtag(my_sub) && !name(regex: '剩余|到期|客服')
+              filter: !name(regex: '剩余|到期|客服')
           }
           google_ai {
               policy: min_moving_avg
               # filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
-              filter: subtag(my_sub)  && name(regex: '.') && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
+              filter: !name(regex: 'hk|HK|广州|剩余|到期|3x|客服|支持AI')
           }
 
       }
@@ -146,7 +246,7 @@ in
           ipversion(6) -> block
           # ⭐️【第 0 級最高優先】：系統底層、遊戲與核心直連
           #
-          l4proto(icmp) -> direct
+          # l4proto(icmp) -> direct
 
           # 嘗試針對 Rockstar 啟動器相關進程直連或指定乾淨節點
           pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, GTA5.exe, PlayGTAV.exe) -> direct

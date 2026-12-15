@@ -20,7 +20,7 @@ in
 
     
   environment.systemPackages = with pkgs; [
-    dae
+    # dae
     # helix
     iw
     kitty

@@ -24,7 +24,7 @@
     networkmanager            # 網路連線管理主程式與 nmcli 控制器
     curl                      # 萬能命令列網路資料傳輸工具 (開機必備)
     wget                      # 傳統非互動式網路檔案下載器
-    pstree                    # 樹狀圖展示進程父子層級關係
+    # pstree                    # 樹狀圖展示進程父子層級關係
     psmisc
     lsof
     

@@ -1,1 +1,1 @@
-[ "Apps-Hypr" ]
+[ "Apps-base" ]

@@ -39,48 +39,51 @@ in
           dial_mode: domain
           log_level: info
           tproxy_port: 7890
-          # Enable fast redirect for local TCP connections. There is a known kernel issue that breaks certain clients/proxies, such as nadoo/glider. Users may enable this experimental option at their own risks.
+            # Enable fast redirect for local TCP connections. There is a known kernel issue that breaks certain clients/proxies, such as nadoo/glider. Users may enable this experimental option at their own risks.
           enable_local_tcp_fast_redirect: true
-          # The LAN interface to bind. Use it if you want to proxy LAN.
-          # Multiple interfaces split by ",".
+            # The LAN interface to bind. Use it if you want to proxy LAN.
+            # Multiple interfaces split by ",".
           lan_interface: wlp8s0, auto
-          # The WAN interface to bind. Use it if you want to proxy localhost.
-          # Multiple interfaces split by ",". Use "auto" to auto detect.
+            # The WAN interface to bind. Use it if you want to proxy localhost.
+            # Multiple interfaces split by ",". Use "auto" to auto detect.
           wan_interface: auto
-          # Automatically configure Linux kernel parameters like ip_forward and send_redirects. Check out
-          # https://github.com/daeuniverse/dae/blob/main/docs/en/user-guide/kernel-parameters.md to see what will dae do.
+            # Automatically configure Linux kernel parameters like ip_forward and send_redirects. Check out
+            # https://github.com/daeuniverse/dae/blob/main/docs/en/user-guide/kernel-parameters.md to see what will dae do.
           auto_config_kernel_parameter: true
-          # 尝试把 DNS 监听绑定到本地回环地址
-          # dns_listen: 127.0.0.1:53 
+            # 尝试把 DNS 监听绑定到本地回环地址
+            # dns_listen: 127.0.0.1:53 
           tproxy_port_protect: true
-          # This DNS will be used to check UDP connectivity of nodes. And if dns_upstream below contains tcp, it also be used to check
-          # TCP DNS connectivity of nodes.
-          # First is URL, others are IP addresses if given.
-          # This DNS should have both IPv4 and IPv6 if you have double stack in local.
-          udp_check_dns: 'dns.google:53'
-          # udp_check_dns: 'dns.google:53,8.8.8.8,2001:4860:4860::8888'
-          # The HTTP request method to `tcp_check_url`. Use 'HEAD' by default because some server implementations bypass
-          # accounting for this kind of traffic.
+            # This DNS will be used to check UDP connectivity of nodes. And if dns_upstream below contains tcp, it also be used to check
+            # TCP DNS connectivity of nodes.
+            # First is URL, others are IP addresses if given.
+            # This DNS should have both IPv4 and IPv6 if you have double stack in local.
+            # udp_check_dns: 'dns.google:53'
+            # udp_check_dns: 'dns.google:53,8.8.8.8,2001:4860:4860::8888'
+            # The HTTP request method to `tcp_check_url`. Use 'HEAD' by default because some server implementations bypass
+            # accounting for this kind of traffic.
           tcp_check_http_method: HEAD
-          # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
-          # 配置刷新时间
+            # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
+            # 配置刷新时间
           check_interval: 600s
-          # 探測超時時間
+            # 探測超時時間
           check_tolerance: 5s
-          # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
-          # in high latency LAN network.
+            # 確保健康檢查網址穩定且支援雙棧或純 v4
+          tcp_check_url: 'http://cloudflare.com'
+          udp_check_dns: 'dns.google:53'
+            # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
+            # in high latency LAN network.
           sniffing_timeout: 100ms
-          # TLS implementation. tls is to use Go's crypto/tls. utls is to use uTLS, which can imitate browser's Client Hello.
+            # TLS implementation. tls is to use Go's crypto/tls. utls is to use uTLS, which can imitate browser's Client Hello.
           tls_implementation: utls
-          # The Client Hello ID for uTLS to imitate. This takes effect only if tls_implementation is utls.
-          # See more: https://github.com/daeuniverse/dae/blob/331fa23c16/component/outbound/transport/tls/utls.go#L17
+            # The Client Hello ID for uTLS to imitate. This takes effect only if tls_implementation is utls.
+            # See more: https://github.com/daeuniverse/dae/blob/331fa23c16/component/outbound/transport/tls/utls.go#L17
           utls_imitate: chrome_auto
-          # Multipath TCP (MPTCP) support. If is true, dae will try to use MPTCP to connect all nodes, but it will only take
-          # effects when the node supports MPTCP. It can use for load balance and failover to multiple interfaces and IPs.
+            # Multipath TCP (MPTCP) support. If is true, dae will try to use MPTCP to connect all nodes, but it will only take
+            # effects when the node supports MPTCP. It can use for load balance and failover to multiple interfaces and IPs.
           mptcp: false
-          # The maximum bandwidth for accessing the Internet. It is useful for some specific protocols (e.g., Hysteria2),
-          # which will perform better with bandwith information provided. The unit can be b, kb, mb, gb, tb or bytes per second.
-          # supported formats: https://v2.hysteria.network/docs/advanced/Full-Client-Config/#bandwidth
+            # The maximum bandwidth for accessing the Internet. It is useful for some specific protocols (e.g., Hysteria2),
+            # which will perform better with bandwith information provided. The unit can be b, kb, mb, gb, tb or bytes per second.
+            # supported formats: https://v2.hysteria.network/docs/advanced/Full-Client-Config/#bandwidth
           bandwidth_max_tx: '50 mbps' # uplink, or '200 m' or '200 mb' or '200 mbps' or 25000000(which is 200/8*1000*1000)
           bandwidth_max_rx: '1 gbps' # downlink, or '1 g' or '1 gb' or '1 gbps' or 125000000(which is 1000/8*1000*1000)
       }
@@ -101,7 +104,6 @@ in
            ali: 'udp://223.5.5.5:53'
            cf: 'https://cloudflare-dns.com'
            gg: 'tcp+udp://8.8.8.8:53'
-           # oc: 'tls://dnslibre.com.mx:853'
            ocf: 'tcp+udp://${bestOpennicIp}:53'
          }
          routing {
@@ -109,7 +111,7 @@ in
              qtype(https) -> reject
              qtype(aaaa) -> reject
              qname(geosite:cn) -> ali
-             fallback: ocf
+             fallback: gg
            }
            response {
              fallback: accept
@@ -123,19 +125,19 @@ in
           for1 {
               # policy: min_moving_avg
               policy: random
-              filter: subtag(my_sub)  && name(regex: 'REALITY') && !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
+              filter: subtag(my_sub)  && !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
           }
           
           dl {
               # min_moving_avg 会自动测速并锁定延迟最低、速度最快的节点
-              policy: random
+              policy: min_moving_avg
               # 核心：排除掉拥堵的“直連”家宽节点！放行中转、香港、新加坡、美国等大带宽节点
               filter: subtag(my_sub) && !name(regex: '剩余|到期|客服')
           }
           google_ai {
-              policy: random
-              # policy: min_moving_avg
-              filter: subtag(my_sub)  && name(regex: 'I') && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
+              # policy: random
+              policy: min_moving_avg
+              filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
           }
 
       }

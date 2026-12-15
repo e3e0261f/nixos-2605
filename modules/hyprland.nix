@@ -50,7 +50,7 @@
     })
 
     -- 你原本的設定保持不變...
-    local base    = {float = true, center = true, size = "1438 866"} 
+    local base    = {float = true, center = true, size = "2138 1566"} 
     local audio   = { workspace = "4 silent", move = "80 80" }
     local term    = { workspace = "2 silent" }
     local chat    = { workspace = "3 silent" }
@@ -68,7 +68,7 @@
     hl.window_rule({ name = "qpwgraph_ws4", match = { class = "org.rncbc.qpwgraph" }, tile = true, workspace = "4 silent" })
     hl.window_rule({ name = "easyeffects",  match = { class = "com.github.wwmm.easyeffects" },float = true, center = true, size = "2423 1329", move = "80 80" })
 
-    hl.window_rule({ name = "float_nemo",   match = { class = "^(nemo|Nemo)$" }, base })
+    hl.window_rule({ name = "float_nemo",   match = { class = "^(nemo)$" }, base })
     hl.window_rule({ name = "float_kitty", match = { class = "^(kitty)$" }, base })
     hl.window_rule({ name = "float_thunar", match = { class = "^(thunar)$" }, base })
     hl.window_rule({ name = "float_yazi",   match = { class = "yazi-float" }, base })

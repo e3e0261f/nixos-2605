@@ -3,6 +3,9 @@
 {
   environment.systemPackages = with pkgs; [
 
+    mistral-rs
+    # ollama-vulkan
+
     bandwhich
     # --- 1. 隱私網絡與代理穿透 ---
     tor                       # 洋蔥路由暗網與本地 Socks5 匿名代理伺服器

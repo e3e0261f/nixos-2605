@@ -4,7 +4,11 @@
 { config, pkgs, lib, ... }:   # 1️⃣ 這裡原本只有 { pkgs, lib, ... }:，要加上 config
 
 let
-  unstable = import (builtins.fetchTarball "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz") { };
+  # unstable = import (builtins.fetchTarball "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz") { };
+  unstable = import (builtins.fetchTarball {
+    url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
+    sha256 = "1vs06f1y06np3sa22mxzv3cylns83mh6vsspvj4754jdi378xhnf";
+  }) { };
 
   # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取
   bestOpennicIp =

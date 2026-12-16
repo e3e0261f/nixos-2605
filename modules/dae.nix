@@ -70,11 +70,12 @@ in
           tcp_check_http_method: HEAD
             # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
             # 配置刷新时间
-          check_interval: 60s
+          check_interval: 1060s
             # 探測超時時間
           check_tolerance: 50ms
-          tcp_check_url: 'http://cp.cloudflare.com,1.1.1.1'
-          udp_check_dns: 'dns.google:53,8.8.8.8'
+          tcp_check_url: 'http://1.1.1.1'
+          udp_check_dns: '8.8.8.8:53'
+          check_dns_tcp: false
             # 確保健康檢查網址穩定且支援雙棧或純 v4
             # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
             # in high latency LAN network.
@@ -250,8 +251,9 @@ in
           #
           # l4proto(icmp) -> direct
 
-          # 嘗試針對 Rockstar 啟動器相關進程直連或指定乾淨節點
-          pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, GTA5.exe, PlayGTAV.exe) -> direct
+          # 1. R 星啟動器與網域改走代理 (for1)
+          pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, PlayGTAV.exe) -> for1
+          domain(suffix: rockstargames.com, suffix: rsg.sc) -> for1
 
           # 或是透過網域分流
           domain(suffix: rockstargames.com, suffix: rsg.sc) -> direct

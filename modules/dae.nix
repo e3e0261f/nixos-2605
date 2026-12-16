@@ -254,6 +254,12 @@ in
           # ⭐️【第 0 級最高優先】：系統底層、遊戲與核心直連
           #
           # l4proto(icmp) -> direct
+          #
+            # 1. 讓鏡像站域名走直連
+          domain(suffix: hf-mirror.com) -> direct
+
+          # 2. 【最關鍵】鎖死整個下載程序不准走代理！
+          pname(.ollama-wrapped, ollama) -> direct
 
           # 1. R 星啟動器與網域改走代理 (for1)
           pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, PlayGTAV.exe) -> for1

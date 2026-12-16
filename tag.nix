@@ -1,1 +1,1 @@
-[ "Apps-Conf" ]
+[ "Ollama" ]

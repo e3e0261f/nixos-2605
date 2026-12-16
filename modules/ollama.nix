@@ -1,14 +1,22 @@
 { pkgs, lib, ... }:
 {
+  # 1. 讓終端機與系統內支援 Hugging Face 的工具預設走鏡像站（必須在最外層）
+  environment.variables = {
+    HF_ENDPOINT = "https://hf-mirror.com";
+  };
+
+  # 2. Ollama 服務設定
   services.ollama = {
     enable = true;
-    # 建議從 unstable 引入；無獨顯用 ollama-cpu，有內顯/一般顯卡強烈建議試 ollama-vulkan
-    package = pkgs.ollama-vulkan; 
+    package = pkgs.ollama-vulkan;
 
-    loadModels = [ "ministral-3:3b" "olmo-3:7b" ];
-    syncModels = true; # 嚴格同步清單，沒列進來的模型會自動清掉
+    # ⚠️ 建議先註解掉自動同步，等確認 dae 規則沒問題、手動測試完再決定要不要開
+    # （若想開，名稱也要改成從 hf-mirror.com 拉的 think 版本，免得從官方源抓又被清掉）
+    # loadModels = [ "hf-mirror.com/lmstudio-community/Olmo-3-7B-Think-GGUF:Q4_K_M" ];
+    # syncModels = true;
 
     environmentVariables = {
+      OLLAMA_LLM_LIBRARY = "vulkan";  # 確保 RX 5700 XT 穩走 Vulkan，不誤觸 ROCm
       OLLAMA_FLASH_ATTENTION = "1";
       OLLAMA_KV_CACHE_TYPE = "q8_0";  # 大幅節省上下文記憶體佔用
       OLLAMA_CONTEXT_LENGTH = "8192";
@@ -16,9 +24,14 @@
     };
   };
 
-  # 完整的本地網頁操作介面 (預設 port 8080)
-  services.open-webui.enable = true;
+  # 3. 完整的本地網頁操作介面 (預設 port 8080)（同樣必須在最外層）
+  services.open-webui = {
+    enable = true;
+    environment = {
+      HF_ENDPOINT = "https://hf-mirror.com";
+    };
+  };
 
-  # 想走純終端機介面可裝 oterm
+  # 4. 想走純終端機介面可裝 oterm
   environment.systemPackages = [ pkgs.oterm ];
 }

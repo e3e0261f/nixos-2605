@@ -16,11 +16,11 @@
     # syncModels = true;
 
     environmentVariables = {
-      OLLAMA_LLM_LIBRARY = "vulkan";  # 確保 RX 5700 XT 穩走 Vulkan，不誤觸 ROCm
+      OLLAMA_LLM_LIBRARY = "vulkan"; # 確保 RX 5700 XT 穩走 Vulkan，不誤觸 ROCm
       OLLAMA_FLASH_ATTENTION = "1";
-      OLLAMA_KV_CACHE_TYPE = "q8_0";  # 大幅節省上下文記憶體佔用
+      OLLAMA_KV_CACHE_TYPE = "q8_0"; # 大幅節省上下文記憶體佔用
       OLLAMA_CONTEXT_LENGTH = "8192";
-      OLLAMA_KEEP_ALIVE = "2m";       # 閒置兩分鐘自動釋放記憶體
+      OLLAMA_KEEP_ALIVE = "2m"; # 閒置兩分鐘自動釋放記憶體
     };
   };
 
@@ -34,4 +34,21 @@
 
   # 4. 想走純終端機介面可裝 oterm
   environment.systemPackages = [ pkgs.oterm ];
+  # 在本機架一個專屬給 AI 查資料的搜尋引擎（避開 8080 改用 8888）
+  services.searx = {
+    enable = true;
+    redisCreateLocally = true;
+    settings = {
+      server = {
+        port = 8888;
+        bind_address = "127.0.0.1";
+        secret_key = "隨便換成一串你自己的亂數字串";
+      };
+      # ⚠️ 一定要開啟 json 格式，否則 Open WebUI 讀不到結果！
+      search.formats = [
+        "html"
+        "json"
+      ];
+    };
+  };
 }

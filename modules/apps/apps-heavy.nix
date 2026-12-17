@@ -2,7 +2,7 @@
 
 {
   environment.systemPackages = with pkgs; [
-
+    # llama-cpp
     mistral-rs
     # ollama-vulkan
 

@@ -187,11 +187,11 @@ in
         uk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14165?sni=de3ism8c.frontlesscodes.com'
 
         # 馬來西亞 (5)
-        my_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14166?sni=b7gn28qn.frontlesscodes.com'
-        my_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14167?sni=8a09ztrp.frontlesscodes.com'
-        my_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14168?sni=cdn8o37r.frontlesscodes.com'
-        my_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14169?sni=9vmykfk4.frontlesscodes.com'
-        my_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14170?sni=2u2s9r88.frontlesscodes.com'
+        # my_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14166?sni=b7gn28qn.frontlesscodes.com'
+        # my_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14167?sni=8a09ztrp.frontlesscodes.com'
+        # my_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14168?sni=cdn8o37r.frontlesscodes.com'
+        # my_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14169?sni=9vmykfk4.frontlesscodes.com'
+        # my_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14170?sni=2u2s9r88.frontlesscodes.com'
 
         # 土耳其 (2)
         tr_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14197?sni=crkykeu0.frontlesscodes.com'

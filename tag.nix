@@ -1,1 +1,1 @@
-[ "Conf-Wowt" ]
+[ "Config" ]

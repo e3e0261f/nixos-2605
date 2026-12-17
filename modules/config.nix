@@ -21,7 +21,7 @@
       ./hyprland.nix
       ./shell.nix
       ./helix.nix
-      ./fcitx5.nix
+      # ./fcitx5.nix
       ./wowtype.nix
       ./copyfile.nix
       ./scripts.nix

@@ -39,16 +39,38 @@
     enable = true;
     redisCreateLocally = true;
     settings = {
+      use_default_settings = true;
       server = {
         port = 8888;
         bind_address = "127.0.0.1";
-        secret_key = "隨便換成一串你自己的亂數字串";
+        secret_key = "換成一串你自己的隨機亂數字串";
+        limiter = false; # 私人本機用，關閉限流
       };
-      # ⚠️ 一定要開啟 json 格式，否則 Open WebUI 讀不到結果！
       search.formats = [
         "html"
         "json"
       ];
+      outgoing.request_timeout = 6.0;
+
+      engines = lib.mapAttrsToList (name: value: { inherit name; } // value) {
+        # --- 獨立 / 開源 / 對節點較友善的引擎 ---
+        "mojeek".disabled = false; # 英國獨立自建索引，不依賴巨頭
+        "qwant".disabled = false; # 法國搜尋引擎
+        "mwmbl".disabled = false; # 開源非營利搜尋引擎
+        "yandex".disabled = false; # 俄系獨立索引，極少對代理跳驗證碼
+        "wikipedia".disabled = false;
+        "wikidata".disabled = false;
+
+        # --- 查中文與日常最穩的備案（建議配合下面 dae 走直連） ---
+        "baidu".disabled = false;
+        # 如果你只把它當資料爬蟲不排斥的話，bing 其實非常穩；介意微軟的話這行可以刪掉
+        "bing".disabled = false;
+
+        # 把已經擋你代理 IP 的那三個先關掉，免得每次都在等它們報錯
+        "brave".disabled = true;
+        "duckduckgo".disabled = true;
+        "startpage".disabled = true;
+      };
     };
   };
 }

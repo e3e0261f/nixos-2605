@@ -22,6 +22,7 @@
       ./shell.nix
       ./helix.nix
       ./fcitx5.nix
+      ./wowtype.nix
       ./copyfile.nix
       ./scripts.nix
       ./tools.nix
@@ -41,6 +42,7 @@
       ./git.nix
       ./defaults.nix
       ./ollama.nix
+
       # ./openmega.nix
       # =======================================================
       # ⭐️ 軟體安裝分層控制中心（在新電腦上裝機時由上往下解封）

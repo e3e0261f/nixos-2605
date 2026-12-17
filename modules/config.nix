@@ -196,19 +196,19 @@
     QS_ICON_THEME = "Papirus-Dark";
   };
   
-  # Fcitx5 輸入法
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5.waylandFrontend = true;
-    fcitx5.addons = with pkgs; [
-      fcitx5-gtk
-      fcitx5-rime
-      qt6Packages.fcitx5-chinese-addons
-      fcitx5-nord
-      kdePackages.fcitx5-qt
-    ];
-  };
+  # # Fcitx5 輸入法
+  # i18n.inputMethod = {
+  #   enable = true;
+  #   type = "fcitx5";
+  #   fcitx5.waylandFrontend = true;
+  #   fcitx5.addons = with pkgs; [
+  #     fcitx5-gtk
+  #     fcitx5-rime
+  #     qt6Packages.fcitx5-chinese-addons
+  #     fcitx5-nord
+  #     kdePackages.fcitx5-qt
+  #   ];
+  # };
   
   # --- 7. 使用者與 Git 設定 ---
   users.users."rhys" = {

@@ -1,18 +1,22 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   username = "rhys";
 
-  # 无 Flake 拉取 WowType 官方推荐的 release 分支（最新正式版）
-  # 若想完全锁定版本，可把 URL 换成具体 tag，例如：
-  # https://github.com/Gloridust/WowType/archive/refs/tags/v0.7.18.tar.gz
-  # 并通过 `nix-prefetch-url --unpack <URL>` 算出 hash 后加上 sha256 = "...";
-  wowtypeSrc = builtins.fetchTarball {
-    url = "https://github.com/Gloridust/WowType/archive/refs/heads/release.tar.gz";
+  # ⭐️ 使用标准的 fetchFromGitHub 固定版本与 Hash
+  # 彻底避免每次 rebuild 时重复向 GitHub 检查缓存，极大加快构建速度
+  wowtypeSrc = pkgs.fetchFromGitHub {
+    owner = "Gloridust";
+    repo = "WowType";
+    # 锁定推荐的稳定分支 release，或固定具体的 release tag（如 "v0.7.18"）
+    rev = "release";
+    hash = "sha256-tFCSpj03iHFCAVUCjcz2VqUbjQ79+PAoohwUJnFSkJQ="; # 如果提示 hash 不匹配，填入提示给出的真实 hash 即可
   };
 
+  # 编译打包 WowType
   wowtype = pkgs.callPackage "${wowtypeSrc}/nix/package.nix" { };
 
+  # ⭐️ 界面配置：Nord-Dark 皮肤 + 台湾正体思源黑体
   classicUiConf = pkgs.writeText "classicui.conf" ''
     Font="Noto Sans CJK TC 18"
     MenuFont="Noto Sans CJK TC 16"
@@ -22,7 +26,7 @@ let
     PerScreenDPI=True
   '';
 
-  # 输入法顺序：1. 英文 (us) -> 2. WowType 主力
+  # ⭐️ Fcitx5 输入法顺序：1. 美式英语 -> 2. WowType
   fcitx5Profile = pkgs.writeText "profile" ''
     [Groups/0]
     Name=Default
@@ -41,6 +45,7 @@ let
     0=Default
   '';
 
+  # 全局快捷键：Alt+Space 唤起与切换
   fcitx5Config = pkgs.writeText "config" ''
     [Behavior]
     ShareInputState=No
@@ -53,37 +58,28 @@ let
     0=Alt+space
   '';
 
-  # WowType 核心设置（注意：开关和枚举值严格区分大小写！）
+  # ⭐️ WowType 专属配置（小鹤双拼 + 5候选 + 智能纠错 + 离线语音）
   wowtypeConf = pkgs.writeText "wowtype.conf" ''
-    # 输入方案：Shuangpin（双拼）+ Xiaohe（小鹤，首字母必须大写）
     InputScheme=Shuangpin
     ShuangpinScheme=Xiaohe
-    # 设为 True 可在编辑区直接显示双拼按键，False 则展开显示全拼
     ShuangpinShowKeys=False
 
-    # 候选框：横排、每页 5 个
     CandidateLayout=Horizontal
     PageSize=5
-
-    # 容错纠错（按错相邻键/多按漏按也能识别）
     TypoCorrection=True
 
-    # 繁体输出（False=简体，True=通用繁体 s2t；也可在设置界面随时切换）
     Traditional=False
-
-    # 单按 Shift 切中英文：Left（只用左 Shift）/ Both / Off（仅用 Alt+space 切输入法）
     ShiftToggle=Left
 
-    # 标点与小工具
     PunctuationStyle=Fullwidth
     DateTime=True
     Calculator=True
-
-    # 离线语音（按住右 Alt 说话；不需要的话改成 False）
     Voice=True
   '';
+
 in
 {
+  # 确保中文字体可用
   fonts.packages = with pkgs; [
     noto-fonts-cjk-sans
   ];
@@ -94,45 +90,58 @@ in
     fcitx5 = {
       waylandFrontend = true;
       addons = with pkgs; [
-        wowtype
-        fcitx5-gtk
-        fcitx5-nord # 补上 Nord-Dark 主题包，确保你的 Theme=Nord-Dark 生效
-        # 如果有 XWayland 下的 Qt6 应用无法输入，可取消下面这行注释：
-        # kdePackages.fcitx5-qt
+        wowtype            # 核心引擎
+        fcitx5-gtk         # GTK 应用支持
+        kdePackages.fcitx5-qt # ⭐️ Qt6/Qt5 应用支持（彻底解决 Telegram/OBS 等软件打不了字的问题）
+        fcitx5-nord        # Nord 主题包
       ];
     };
   };
 
-  # 放进系统包以提供 wowtype-config 图形设置窗口和 wowtype-check 自检工具
-  # （切记：依然不要把 fcitx5 本身放进 systemPackages）
+  # 导出图形设置窗口与诊断命令
   environment.systemPackages = [
     wowtype
   ];
 
-  # Wayland 下开启了 waylandFrontend = true 时，只保留 XMODIFIERS 给 XWayland 应用即可
-  # 去掉 QT_IM_MODULE=fcitx 可避免 Wayland 下 Qt/Electron 应用候选框拖影或样式异常
+  # Wayland 环境标准输入法变量
   environment.sessionVariables = {
     XMODIFIERS = "@im=fcitx";
+    # 告诉 SDL/游戏 引擎使用 fcitx
+    SDL_IM_MODULE = "fcitx";
   };
 
+  # ⭐️ 优化的部署脚本：加装“智能防覆写保护”
   system.activationScripts.setupWowTypeRhys = lib.stringAfter [ "users" ] ''
     USER_HOME="/home/${username}"
     FCITX_CONF="$USER_HOME/.config/fcitx5"
-    WOW_MARKER="$FCITX_CONF/conf/.wowtype-conf-src"
+    MARKER_DIR="$FCITX_CONF/.nix-markers"
 
-    mkdir -p "$FCITX_CONF/conf"
+    mkdir -p "$FCITX_CONF/conf" "$MARKER_DIR"
 
-    cp -f --no-preserve=mode "${classicUiConf}" "$FCITX_CONF/conf/classicui.conf"
-    cp -f --no-preserve=mode "${fcitx5Profile}" "$FCITX_CONF/profile"
-    cp -f --no-preserve=mode "${fcitx5Config}" "$FCITX_CONF/config"
-
-    # 用 marker 同步 wowtype.conf：
-    # 只有在你修改 Nix 里的 wowtypeConf 时才覆盖；平时在 wowtype-config 图形界面里微调的设置会被保留
-    if [ ! -f "$WOW_MARKER" ] || [ "$(cat "$WOW_MARKER")" != "${wowtypeConf}" ]; then
-      cp -f --no-preserve=mode "${wowtypeConf}" "$FCITX_CONF/conf/wowtype.conf"
-      printf '%s' "${wowtypeConf}" > "$WOW_MARKER"
+    # 1. 只有当 Nix 里的 UI / 快捷键配置有实际变更时，才更新写入
+    if [ ! -f "$MARKER_DIR/classicui" ] || [ "$(cat "$MARKER_DIR/classicui")" != "${classicUiConf}" ]; then
+      cp -f --no-preserve=mode "${classicUiConf}" "$FCITX_CONF/conf/classicui.conf"
+      printf '%s' "${classicUiConf}" > "$MARKER_DIR/classicui"
     fi
 
-    chown -R ${username}:users "$USER_HOME/.config/fcitx5"
+    if [ ! -f "$MARKER_DIR/config" ] || [ "$(cat "$MARKER_DIR/config")" != "${fcitx5Config}" ]; then
+      cp -f --no-preserve=mode "${fcitx5Config}" "$FCITX_CONF/config"
+      printf '%s' "${fcitx5Config}" > "$MARKER_DIR/config"
+    fi
+
+    # 2. profile 智能写入：如果文件不存在，或者显式变更，才初始化；避免覆盖用户在 GUI 临时调的顺序
+    if [ ! -f "$FCITX_CONF/profile" ] || [ ! -f "$MARKER_DIR/profile" ] || [ "$(cat "$MARKER_DIR/profile")" != "${fcitx5Profile}" ]; then
+      cp -f --no-preserve=mode "${fcitx5Profile}" "$FCITX_CONF/profile"
+      printf '%s' "${fcitx5Profile}" > "$MARKER_DIR/profile"
+    fi
+
+    # 3. WowType 核心参数配置（带 Marker 保护，平时在 wowtype-config 图形界面的微调不会丢失）
+    if [ ! -f "$MARKER_DIR/wowtype" ] || [ "$(cat "$MARKER_DIR/wowtype")" != "${wowtypeConf}" ]; then
+      cp -f --no-preserve=mode "${wowtypeConf}" "$FCITX_CONF/conf/wowtype.conf"
+      printf '%s' "${wowtypeConf}" > "$MARKER_DIR/wowtype"
+    fi
+
+    # 保证权限归属普通用户
+    chown -R ${username}:users "$FCITX_CONF"
   '';
 }

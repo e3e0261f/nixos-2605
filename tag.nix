@@ -1,1 +1,1 @@
-[ "Config" ]
+[ "Wowtype" ]

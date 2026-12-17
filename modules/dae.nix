@@ -122,38 +122,38 @@ in
         tw_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14130?sni=84chrii9.frontlesscodes.com'
 
         # 香港 (20)
-        hk_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14101?sni=9fxw0ksh.frontlesscodes.com'
-        hk_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14102?sni=6d1dj2ao.frontlesscodes.com'
-        hk_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14103?sni=5iljw8hk.frontlesscodes.com'
-        hk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14104?sni=ojfz36v.frontlesscodes.com'
-        hk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14105?sni=1c215eoq.frontlesscodes.com'
-        hk_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14106?sni=91dienzy.frontlesscodes.com'
-        hk_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14107?sni=75ks8cbb.frontlesscodes.com'
-        hk_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14108?sni=2npni1hu.frontlesscodes.com'
-        hk_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14109?sni=4kimuqcb.frontlesscodes.com'
-        hk_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14110?sni=8e6kmumr.frontlesscodes.com'
-        hk_11: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14111?sni=4qm3hbvl.frontlesscodes.com'
-        hk_12: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14112?sni=4c2h6vf6.frontlesscodes.com'
-        hk_13: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14113?sni=4id57ga6.frontlesscodes.com'
-        hk_14: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14114?sni=6q4whagf.frontlesscodes.com'
-        hk_15: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14115?sni=dq1gll8z.frontlesscodes.com'
-        hk_16: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14116?sni=7zb4ma5q.frontlesscodes.com'
-        hk_17: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14117?sni=cn1aqugk.frontlesscodes.com'
-        hk_18: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14118?sni=d18s7ede.frontlesscodes.com'
-        hk_19: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14119?sni=5jsqklri.frontlesscodes.com'
-        hk_20: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14120?sni=6owf92hd.frontlesscodes.com'
+        # hk_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14101?sni=9fxw0ksh.frontlesscodes.com'
+        # hk_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14102?sni=6d1dj2ao.frontlesscodes.com'
+        # hk_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14103?sni=5iljw8hk.frontlesscodes.com'
+        # hk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14104?sni=ojfz36v.frontlesscodes.com'
+        # hk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14105?sni=1c215eoq.frontlesscodes.com'
+        # hk_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14106?sni=91dienzy.frontlesscodes.com'
+        # hk_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14107?sni=75ks8cbb.frontlesscodes.com'
+        # hk_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14108?sni=2npni1hu.frontlesscodes.com'
+        # hk_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14109?sni=4kimuqcb.frontlesscodes.com'
+        # hk_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14110?sni=8e6kmumr.frontlesscodes.com'
+        # hk_11: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14111?sni=4qm3hbvl.frontlesscodes.com'
+        # hk_12: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14112?sni=4c2h6vf6.frontlesscodes.com'
+        # hk_13: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14113?sni=4id57ga6.frontlesscodes.com'
+        # hk_14: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14114?sni=6q4whagf.frontlesscodes.com'
+        # hk_15: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14115?sni=dq1gll8z.frontlesscodes.com'
+        # hk_16: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14116?sni=7zb4ma5q.frontlesscodes.com'
+        # hk_17: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14117?sni=cn1aqugk.frontlesscodes.com'
+        # hk_18: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14118?sni=d18s7ede.frontlesscodes.com'
+        # hk_19: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14119?sni=5jsqklri.frontlesscodes.com'
+        # hk_20: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14120?sni=6owf92hd.frontlesscodes.com'
 
         # 新加坡 (10)
-        sg_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14131?sni=czflzrch.frontlesscodes.com'
-        sg_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14132?sni=4h2qwzz7.frontlesscodes.com'
-        sg_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14133?sni=9gv17uzp.frontlesscodes.com'
-        sg_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14134?sni=1rh91bze.frontlesscodes.com'
-        sg_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14135?sni=76qpqzls.frontlesscodes.com'
-        sg_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14136?sni=as9zat77.frontlesscodes.com'
-        sg_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14137?sni=bzthgnaq.frontlesscodes.com'
-        sg_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14138?sni=56i7z1ux.frontlesscodes.com'
-        sg_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14139?sni=7mjsktlj.frontlesscodes.com'
-        sg_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14140?sni=d2d1srdk.frontlesscodes.com'
+        # sg_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14131?sni=czflzrch.frontlesscodes.com'
+        # sg_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14132?sni=4h2qwzz7.frontlesscodes.com'
+        # sg_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14133?sni=9gv17uzp.frontlesscodes.com'
+        # sg_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14134?sni=1rh91bze.frontlesscodes.com'
+        # sg_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14135?sni=76qpqzls.frontlesscodes.com'
+        # sg_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14136?sni=as9zat77.frontlesscodes.com'
+        # sg_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14137?sni=bzthgnaq.frontlesscodes.com'
+        # sg_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14138?sni=56i7z1ux.frontlesscodes.com'
+        # sg_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14139?sni=7mjsktlj.frontlesscodes.com'
+        # sg_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14140?sni=d2d1srdk.frontlesscodes.com'
 
         # 日本 (10)
         jp_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14141?sni=9qaqulg.frontlesscodes.com'
@@ -240,7 +240,7 @@ in
           google_ai {
               policy: min_moving_avg
               # filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
-              filter: name(regex: 'tw|us|uk|jp|my|I') && !name(regex: 'sg|SG|hk|HK|广州|剩余|到期|3x|客服|支持AI|VN')
+              filter: name(regex: 'tw|us|uk|jp|my|I') && !name(regex: 'sg|SG|hk|HK|广州|剩余|到期|3x|客服|支持AI')
           }
 
       }

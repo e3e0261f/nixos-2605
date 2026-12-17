@@ -249,12 +249,8 @@ in
       # ⭐️ 路由分流規則（嚴格從上到下匹配）
       # =======================================================
       routing {
-          # dport(443) && l4proto(udp) -> block
-          # ipversion(6) -> block
-          # ⭐️【第 0 級最高優先】：系統底層、遊戲與核心直連
-          #
-          # l4proto(icmp) -> direct
-          #
+          ipversion(6) -> block
+          
             # 1. 讓鏡像站域名走直連
           domain(suffix: hf-mirror.com) -> direct
 

@@ -240,7 +240,7 @@ in
           google_ai {
               policy: min_moving_avg
               # filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
-              filter: !name(regex: 'jp|sg|SG|hk|HK|广州|剩余|到期|3x|客服|支持AI|VN')
+              filter: !name(regex: 'sg|SG|hk|HK|广州|剩余|到期|3x|客服|支持AI|VN')
           }
 
       }
@@ -249,12 +249,8 @@ in
       # ⭐️ 路由分流規則（嚴格從上到下匹配）
       # =======================================================
       routing {
-          # 1. 组播 / 链路本地 / 局域网私有 IPv6 直连放行
-          # ipversion(6) && dip(ff00::/8, fe80::/10, fc00::/7) -> direct
-          # 2. 如果希望国内 IPv6 走直连放行（需已配置 geoip dat），可放在 block 之前：
-          ipversion(6) && dip(geoip:cn) -> direct
-          ipversion(6) -> block
-          
+          # dport(443) && l4proto(udp) -> block
+          # ipversion(6) -> block
           # ⭐️【第 0 級最高優先】：系統底層、遊戲與核心直連
           #
           # l4proto(icmp) -> direct

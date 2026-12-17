@@ -240,7 +240,7 @@ in
           google_ai {
               policy: min_moving_avg
               # filter: subtag(my_sub)  && !name(regex: 'HK|广州|剩余|到期|3x|客服|支持AI')
-              filter: !name(regex: 'sg|SG|hk|HK|广州|剩余|到期|3x|客服|支持AI|VN')
+              filter: name(regex: 'tw|us|uk|jp|my|I') && !name(regex: 'sg|SG|hk|HK|广州|剩余|到期|3x|客服|支持AI|VN')
           }
 
       }

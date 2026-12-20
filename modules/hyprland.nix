@@ -143,6 +143,14 @@ in
     -- 🟢 新增（v0.57.2）：圖層模糊規則範例（預設註釋不啟用，需要讓啟動器/HUD 也套用雨滴模糊時可取消註釋）
     -- hl.layer_rule({ match = { namespace = "launcher" }, blur = true })
     -- hl.layer_rule({ match = { namespace = "quickshell" }, blur = true })
+    -- 🟢 新增：讓 Mako 通知彈窗吃滿 Hyprland 雨滴/玻璃模糊特效，並從頂部滑入
+    hl.layer_rule({
+      name = "mako_pretty",
+      match = { namespace = "^notifications$" },
+      blur = true,
+      ignore_alpha = 0.2,
+      animation = "slide top",
+    })
   '';
 
   environment.etc."xdg/MYHYprLUa/bindings.lua".text = ''
@@ -221,7 +229,7 @@ in
     hl.bind("ALT + C", hl.dsp.global("quickshell:toggle_clicker"))
 
     -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 輪詢切換多種模糊特效，並顯示右上角通知
-    -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 盲盒隨機切換特效、和諧雙色配色與參數
+    -- 🟢 修改（v0.57.2）：純 Mako 通知切換（移除 Hyprland 預設黑框回退，自動確保 Mako 運行）
     math.randomseed(os.time())
     math.random(); math.random()
 
@@ -243,6 +251,18 @@ in
              string.format("#%02x%02x%02x", R, G, B)
     end
 
+    local variant_meta = {
+      drops        = "🌧️ 窗格雨滴 · Drops",
+      acrylic      = "🫧 液态玻璃 · Acrylic",
+      aurora       = "🌌 极光光束 · Aurora",
+      frost        = "❄️ 裂冰霜花 · Frost",
+      prism        = "💎 棱镜折射 · Prism",
+      fluid_jar    = "🌊 2D 流体 · Fluid Jar",
+      heat_shimmer = "🔥 热浪微颤 · Heat Shimmer",
+      haze         = "🌫️ 珠光柔雾 · Haze",
+      ripple       = "💧 点击水波 · Ripple",
+      water        = "🌀 高度水波 · Water",
+    }
     local rand_variants = {
       "drops", "acrylic", "aurora", "frost", "prism",
       "fluid_jar", "heat_shimmer", "haze", "ripple", "water",
@@ -250,14 +270,12 @@ in
     local last_variant = "drops"
 
     hl.bind(mainMod .. " + SHIFT + B", function()
-      -- 1. 隨機選擇不重複的特效
       local variant
       repeat
         variant = rand_variants[math.random(1, #rand_variants)]
       until variant ~= last_variant
       last_variant = variant
 
-      -- 2. 生成和諧雙色（色相間隔 35° ~ 135°，高飽和度、適中亮度）
       local h1 = math.random(0, 359)
       local h2 = (h1 + math.random(35, 135)) % 360
       local s1, l1 = math.random(75, 100) / 100, math.random(55, 72) / 100
@@ -269,7 +287,6 @@ in
       local glow_c1 = hsl_rgba(h1, s1, l1, "55")
       local glow_c2 = hsl_rgba(h2, s2, l2, "55")
 
-      -- 3. 隨機基礎模糊與內發光參數
       local size = math.random(5, 11)
       local passes = math.random(2, 4)
       local vib = math.random(25, 85) / 100
@@ -286,8 +303,9 @@ in
         vibrancy_darkness = vib_dark,
       }
 
-      -- 4. 針對當前特效隨機專屬參數並拼裝參數說明
-      local extra_info = ""
+      local human_extra = ""
+      local lua_extra = ""
+
       if variant == "drops" then
         local spd = math.random(15, 60) / 10
         local g_sz = math.random(24, 72)
@@ -295,44 +313,69 @@ in
         local g_rgh = math.random(5, 10) / 10
         blur_cfg.drops = { speed = spd }
         blur_cfg.glass = { size = g_sz, refraction = g_ref, roughness = g_rgh }
-        extra_info = string.format("speed=%.1f glass(sz=%d refr=%d rgh=%.1f)", spd, g_sz, g_ref, g_rgh)
+        human_extra = string.format("水滴尺寸 %d · 流速 %.1f · 折射 %d · 立体感 %.1f", g_sz, spd, g_ref, g_rgh)
+        lua_extra = string.format(
+          "    drops = { speed = %.1f },\n    glass = { size = %d, refraction = %d, roughness = %.1f },\n",
+          spd, g_sz, g_ref, g_rgh
+        )
       elseif variant == "acrylic" then
-        local alpha = string.format("%02x", math.random(18, 56))
-        local tint = hsl_rgba(h1, s1, l1, alpha)
+        local alpha_byte = math.random(18, 56)
+        local alpha_hex = string.format("%02x", alpha_byte)
+        local alpha_pct = math.floor(alpha_byte / 255 * 100 + 0.5)
+        local tint = hsl_rgba(h1, s1, l1, alpha_hex)
         local aber = math.random(2, 14) / 100
         local clar = math.random(65, 92) / 100
         local refr = math.random(16, 40)
         blur_cfg.acrylic = { tint = tint, aberration = aber, clarity = clar, refraction = refr }
-        extra_info = string.format("tint=%s(%s) aber=%.2f clar=%.2f refr=%d", hex1, alpha, aber, clar, refr)
+        human_extra = string.format("玻璃染色 %s(%d%%) · 色散 %.2f · 通透 %.2f · 折射 %d", hex1, alpha_pct, aber, clar, refr)
+        lua_extra = string.format(
+          "    acrylic = { tint = \"%s\", aberration = %.2f, clarity = %.2f, refraction = %d },\n",
+          tint, aber, clar, refr
+        )
       elseif variant == "aurora" then
         local c1 = hsl_rgba(h1, s1, l1, "cc")
         local c2 = hsl_rgba(h2, s2, l2, "cc")
         local inten = math.random(35, 85) / 100
         local spd = math.random(8, 30) / 10
         blur_cfg.aurora = { color1 = c1, color2 = c2, intensity = inten, speed = spd }
-        extra_info = string.format("c1=%s c2=%s int=%.2f spd=%.1f", hex1, hex2, inten, spd)
+        human_extra = string.format("浓度 %.2f · 流速 %.1f", inten, spd)
+        lua_extra = string.format(
+          "    aurora = { color1 = \"%s\", color2 = \"%s\", intensity = %.2f, speed = %.1f },\n",
+          c1, c2, inten, spd
+        )
       elseif variant == "fluid_jar" then
         local fc = hsl_rgba(h1, s1, l1, "bb")
         local fill = math.random(30, 80) / 100
         local dist = math.random(40, 100) / 10
         blur_cfg.fluid_jar = { color = fc, fill_amount = fill, distortion = dist }
-        extra_info = string.format("color=%s fill=%.2f dist=%.1f", hex1, fill, dist)
+        human_extra = string.format("液体 %s · 高度 %d%% · 扰动 %.1f", hex1, math.floor(fill * 100), dist)
+        lua_extra = string.format(
+          "    fluid_jar = { color = \"%s\", fill_amount = %.2f, distortion = %.1f },\n",
+          fc, fill, dist
+        )
       elseif variant == "haze" then
         local inten = math.random(25, 85) / 100
         local irid = math.random(40, 100) / 100
         blur_cfg.haze = { intensity = inten, iridescence = irid }
-        extra_info = string.format("int=%.2f irid=%.2f", inten, irid)
+        human_extra = string.format("雾气浓度 %.2f · 虹彩偏色 %.2f", inten, irid)
+        lua_extra = string.format(
+          "    haze = { intensity = %.2f, iridescence = %.2f },\n",
+          inten, irid
+        )
       elseif variant == "prism" or variant == "heat_shimmer" then
         local g_sz = math.random(20, 80)
         local g_ref = math.random(8, 20)
         local g_rgh = math.random(3, 10) / 10
         blur_cfg.glass = { size = g_sz, refraction = g_ref, roughness = g_rgh }
-        extra_info = string.format("glass(sz=%d refr=%d rgh=%.1f)", g_sz, g_ref, g_rgh)
+        human_extra = string.format("纹理尺寸 %d · 折射 %d · 起伏度 %.1f", g_sz, g_ref, g_rgh)
+        lua_extra = string.format(
+          "    glass = { size = %d, refraction = %d, roughness = %.1f },\n",
+          g_sz, g_ref, g_rgh
+        )
       else
-        extra_info = "default sub-params"
+        human_extra = "跟随模糊半径与层数自适应"
       end
 
-      -- 5. 應用設定
       hl.config({
         general = {
           col = {
@@ -350,26 +393,80 @@ in
         },
       })
 
-      -- 6. 顯示長時通知（12 秒）並記錄到 /tmp/hypr_blur_history.log 方便回查
-      local summary = string.format(
-        "[%s] size=%d pass=%d vib=%.2f/%.2f\nborder: %s -> %s (%d°)\nglow: %s\n%s",
-        variant, size, passes, vib, vib_dark,
+      local title = variant_meta[variant] or variant
+      local glow_human = glow_on
+        and string.format("开启（范围 %d · 强度 %d）", glow_range, glow_power)
+        or "关闭"
+
+        local body = string.format(
+        "🎨 配色：%s → %s（角度 %d°）\n" ..
+        "📐 模糊：半径 %d · %d 层 · 鲜艳度 %.2f / 暗部 %.2f\n" ..
+        "💫 内光：%s\n" ..
+        "🎛️ 参数：%s",
         hex1, hex2, angle,
-        glow_on and string.format("on(range=%d pwr=%d)", glow_range, glow_power) or "off",
-        extra_info
+        size, passes, vib, vib_dark,
+        glow_human,
+        human_extra
       )
 
-      hl.notification.create({
-        text = summary,
-        timeout = 12000,
-        icon = "info",
-      })
+      local glow_lua = glow_on
+        and string.format(
+          "  glow = {\n    enabled = true,\n    color = { colors = { \"%s\", \"%s\" }, angle = %d },\n    range = %d,\n    render_power = %d,\n  },",
+          glow_c1, glow_c2, angle, glow_range, glow_power
+        )
+        or "  glow = {\n    enabled = false,\n  },"
 
-      local f = io.open("/tmp/hypr_blur_history.log", "a")
-      if f then
-        f:write(os.date("[%H:%M:%S] ") .. summary:gsub("\n", " | ") .. "\n")
-        f:close()
-      end
+      local copy_payload = string.format(
+        "-- 主题：%s\n" ..
+        "-- 配色：%s -> %s (角度 %d°)\n" ..
+        "-- 模糊：半径 %d, %d 层, 鲜艳度 %.2f / 暗部 %.2f\n" ..
+        "-- 内光：%s\n" ..
+        "-- 参数：%s\n" ..
+        "general = {\n" ..
+        "  col = {\n" ..
+        "    active_border = { colors = { \"%s\", \"%s\" }, angle = %d },\n" ..
+        "  },\n" ..
+        "},\n" ..
+        "decoration = {\n" ..
+        "  blur = {\n" ..
+        "    variant = \"%s\",\n" ..
+        "    size = %d,\n" ..
+        "    passes = %d,\n" ..
+        "    vibrancy = %.2f,\n" ..
+        "    vibrancy_darkness = %.2f,\n" ..
+        "%s" ..
+        "  },\n" ..
+        "%s\n" ..
+        "},\n",
+        title, hex1, hex2, angle,
+        size, passes, vib, vib_dark,
+        glow_human, human_extra,
+        border_c1, border_c2, angle,
+        variant, size, passes, vib, vib_dark,
+        lua_extra, glow_lua
+      )
+
+      local ft = io.open("/tmp/hypr_blur_title.txt", "w")
+      if ft then ft:write(title); ft:close() end
+      local fb = io.open("/tmp/hypr_blur_body.txt", "w")
+      if fb then fb:write(body); fb:close() end
+      local fc = io.open("/tmp/hypr_blur_copy.lua", "w")
+      if fc then fc:write(copy_payload); fc:close() end
+
+      -- 純 Mako 通知：沒啟動時自動拉起 mako，左鍵點擊即複製完整代碼
+      hl.exec_cmd([[sh -c '
+        if ! pgrep -x mako >/dev/null 2>&1; then
+          mako >/dev/null 2>&1 &
+          sleep 0.25
+        fi
+        title=$(cat /tmp/hypr_blur_title.txt)
+        body=$(cat /tmp/hypr_blur_body.txt)
+        act=$(notify-send -a "HyprBlur" -t 15000 -h string:x-canonical-private-synchronous:hypr-blur-theme -A "default=📋 复制配置代码" "$title" "$body" 2>/tmp/hypr_notify_err.log)
+        if [ "$act" = "default" ] && command -v wl-copy >/dev/null 2>&1; then
+          wl-copy < /tmp/hypr_blur_copy.lua
+          notify-send -a "HyprBlur" -t 2500 "✅ 已复制到剪贴板" "$title — 基本信息与 Lua 代码已复制"
+        fi
+      ']])
     end)
 
     --# hl.bind("Q", function()
@@ -395,6 +492,7 @@ in
     hl.exec_cmd("kitty --title magic_bot")
     -- 🟢 Launch Chinese input method (Fcitx5) automatically
     hl.exec_cmd("uwsm app -- fcitx5 -d")
+    hl.exec_cmd("uwsm app -- mako")
     end)
   '';
   environment.etc."xdg/MYHYprLUa/ENVIRONMENT.lua".text = ''

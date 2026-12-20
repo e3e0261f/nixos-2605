@@ -1,1 +1,1 @@
-[ "Hyprland" ]
+[ "Hypr-Mako" ]

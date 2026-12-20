@@ -10,10 +10,21 @@ let
       DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
         ${pkgs.libnotify}/bin/notify-send -u "$urgency" -i "$icon" "$title" "$body" 2>/dev/null || true
     }
+
+    play_success_sound() {
+      local custom_sound="/etc/nixos/success.wav"
+      local sound_file="${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/complete.oga"
+      if [ -f "$custom_sound" ]; then
+        sound_file="$custom_sound"
+      fi
+      (
+        XDG_RUNTIME_DIR="/run/user/$(id -u)" \
+          ${pkgs.pipewire}/bin/pw-play --volume=0.8 "$sound_file" >/dev/null 2>&1 || true
+      ) &
+    }
   '';
 
-  # 自動分析 git diff 並產生 <= 10 字母代號寫入 /etc/nixos/tag.nix
-    # 自動分析 git diff 並產生 <= 10 字元代號（保留 - 符號）寫入 /etc/nixos/tag.nix
+  # 自動分析 git diff 並產生 <= 10 字元代號（保留 - 符號）寫入 /etc/nixos/tag.nix
   generateTagHelper = ''
     generate_build_tag() {
       BUILD_TAG="Update"
@@ -174,6 +185,7 @@ in
               fi
           fi
           systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+          play_success_sound
           send_notify "normal" "✅ nix-test 完成 [$BUILD_TAG]" "系統測試環境已臨時生效（耗時 ''${ELAPSED} 秒）。" "emblem-default"
       else
           ELAPSED=$((SECONDS - START_TIME))
@@ -333,6 +345,7 @@ in
       fi
       fi
       systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+      play_success_sound
       if [ -z "$GIT_URL" ]; then
       send_notify "normal" "✅ nix-save 完成 [$BUILD_TAG]" "新世代已成功啟動（耗時 ''${ELAPSED} 秒）。" "emblem-default"
       exit 0
@@ -424,6 +437,7 @@ in
       fi
       systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
       echo "✨ 系統已成功恢復為遠端最新版本。"
+      play_success_sound
       send_notify "normal" "✨ nix-load 還原完成" "系統已同步遠端最新配置並重建成功（耗時 ''${ELAPSED} 秒）。" "emblem-default"
       else
       echo "❌ 構建失敗，備份保存在 $BACKUP_DIR。"

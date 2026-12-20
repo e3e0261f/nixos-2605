@@ -71,7 +71,8 @@ let
     Traditional=False
     ShiftToggle=Left
 
-    PunctuationStyle=Fullwidth
+    # PunctuationStyle=Fullwidth
+    PunctuationStyle=Halfwidth
     DateTime=True
     Calculator=True
     Voice=True

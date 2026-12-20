@@ -20,23 +20,25 @@ in
     hyprland.xwayland.enable = true;
   };
 
-  # 1. 確保 Hyprland 與其專屬 Portal 完整啟用，並明確指定路由順序
+    # 1. 確保 Hyprland 與其專屬 Portal 完整啟用，並明確指定路由順序
   xdg.portal = {
     enable = true;
     configPackages = [ unstable.hyprland ];
-    xdgOpenUsePortal = true;
+    # 关键修改 1：改为 false（或直接删掉这一行），让外部链接直接走系统默认的 mimeapps，不经过 portal 弹窗！
+    xdgOpenUsePortal = false; 
     config.common = {
       default = [ "*" ];
       "org.freedesktop.impl.portal.FileChooser" = [ "xapp" "gtk" ];
     };
     extraPortals = with pkgs; [
       xdg-desktop-portal-hyprland
-      xdg-desktop-portal-gtk      # 解決 Chrome 呼叫 Nemo 檔案選擇器
+      xdg-desktop-portal-gtk      # 仅保留给文件选择器（FileChooser）用
     ];
-    config.hyprland.default = [
-      "hyprland"
-      "gtk"
-    ];
+    config.hyprland = {
+      default = [ "hyprland" ];
+      # 关键修改 2：只在需要选择文件时才调用 gtk，平时不让 gtk 接管其他功能
+      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+    };
   };
 
   # 2. Place your Lua config files into /etc/xdg/MYHYprLUa/

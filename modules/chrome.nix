@@ -1,17 +1,34 @@
-# /etc/nixos/modules/chrome.nix
 { pkgs, lib, ... }:
 
-{
-  # 強制關閉 NixOS 的 Chromium 政策模組，避免產生 /etc/opt/chrome/policies 導致變成「由貴機構管理」
-  programs.chromium.enable = lib.mkForce false;
+let
+  mpvBridge = pkgs.writeScript "mpv-bridge" ''
+    #!${pkgs.python3}/bin/python3
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    import urllib.parse, subprocess
 
-  environment.systemPackages = [
-    (pkgs.google-chrome.override {
-      commandLineArgs = [
-        "--ozone-platform-hint=auto"
-        "--enable-wayland-ime"
-        "--enable-features=WaylandWindowDecorations,AiModeOmniboxEntryPoint,AllowAiModeMatches"
-      ];
-    })
-  ];
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            url = qs.get("url", [None])[0]
+            if url:
+                subprocess.Popen(["${pkgs.mpv}/bin/mpv", url])
+            self.send_response(200)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b"ok")
+        def log_message(self, *args):
+            pass
+
+    HTTPServer(("127.0.0.1", 19888), Handler).serve_forever()
+  '';
+in
+{
+  systemd.user.services.mpv-bridge = {
+    description = "Local HTTP bridge to launch MPV";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${mpvBridge}";
+      Restart = "always";
+    };
+  };
 }

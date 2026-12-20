@@ -12,6 +12,7 @@
     mpv-handler
     kdePackages.ark      # 壓縮檔管理器
     unrar                # 讓 Ark 支援解壓縮 .rar 檔
+    desktop-file-utils
   ];
 
   # =======================================================

@@ -39,12 +39,10 @@ in
     ];
   };
 
-
-
   # 2. Place your Lua config files into /etc/xdg/MYHYprLUa/
   # Hyprland/Lua will read from /etc/xdg/ automatically if ~/.config/MYHYprLUa/ doesn't exist
   environment.etc."xdg/MYHYprLUa/default.lua".text = ''
-    # -- 基礎操作
+    -- 基礎操作
     mainMod     = "SUPER"
     terminal    = "kitty"
     fileManager = "xdg-open ~"
@@ -82,7 +80,7 @@ in
     })
 
     -- 你原本的設定保持不變...
-    local base    = {float = true, center = true, size = "2138 1566"} 
+    local base    = {float = true, center = true, size = "2138 1566"}
     local audio   = { workspace = "4 silent", move = "80 80" }
     local term    = { workspace = "2 silent" }
     local chat    = { workspace = "3 silent" }
@@ -122,6 +120,29 @@ in
     hl.window_rule({ name = "tool_kitty_bot",  match = { class = "kitty", title = "^tool_bot$" },  workspace = "special:TOol",  float = true, size = "100% 20%", move = "0 80%" })
     hl.window_rule({ name = "music_kitty_top", match = { class = "kitty", title = "^music_top$" }, workspace = "special:MUsic", float = true, size = "100% 80%", move = "0 0" })
     hl.window_rule({ name = "music_kitty_bot", match = { class = "kitty", title = "^music_bot$" }, workspace = "special:MUsic", float = true, size = "100% 20%", move = "0 80%" })
+
+    -- 新增：v0.57.0 窗口規則（保留原有規則不變）
+    hl.window_rule({
+      name = "no_xdg_drags_all",
+      match = { class = ".*" },
+      no_xdg_drags = true,
+    })
+    local noWobbleRule = hl.window_rule({
+      name = "no_wobble_example",
+      match = { class = "^$" },
+      no_wobble = true,
+    })
+    noWobbleRule:set_enabled(false)
+    local noGlowRule = hl.window_rule({
+      name = "no_glow_example",
+      match = { class = "^$" },
+      no_glow = true,
+    })
+    noGlowRule:set_enabled(false)
+
+    -- 🟢 新增（v0.57.2）：圖層模糊規則範例（預設註釋不啟用，需要讓啟動器/HUD 也套用雨滴模糊時可取消註釋）
+    -- hl.layer_rule({ match = { namespace = "launcher" }, blur = true })
+    -- hl.layer_rule({ match = { namespace = "quickshell" }, blur = true })
   '';
 
   environment.etc."xdg/MYHYprLUa/bindings.lua".text = ''
@@ -134,7 +155,7 @@ in
           hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
           hl.dispatch(hl.dsp.window.bring_to_top())
         end)
-        
+
         hl.bind(mainMod .. " + Tab", hl.dsp.workspace.toggle_special("magic"))
         hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("wall-random"))
         hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("wall-video"))
@@ -142,7 +163,7 @@ in
         hl.bind(mainMod .. " + SHIFT + CTRL + Z", hl.dsp.exec_cmd("fish -c tcc"))
         hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("record-screen area"))
         hl.bind(mainMod .. " + CTRL + SHIFT + R", hl.dsp.exec_cmd("record-screen fullscreen"))
-        
+
         hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
         hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
         hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
@@ -172,6 +193,10 @@ in
         hl.bind(mainMod .. " + D",         hl.dsp.workspace.toggle_special("MUsic"))
         hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.move({ workspace = "special:MUsic" }))
 
+        -- 新增：滾輪切換工作區綁定
+        hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+        hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+
         hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
         hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
@@ -194,6 +219,38 @@ in
     hl.bind("ALT + Z", hl.dsp.global("quickshell:strike_z"))
     hl.bind("ALT + X", hl.dsp.global("quickshell:strike_x"))
     hl.bind("ALT + C", hl.dsp.global("quickshell:toggle_clicker"))
+
+    -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 一鍵切換雨滴模糊 (drops) 與預設模糊 (kawase)
+    -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 輪詢切換多種模糊特效，並顯示右上角通知
+    local blur_variants = {
+      { name = "drops",        label = "雨滴窗格 (drops)" },
+      { name = "acrylic",      label = "液态玻璃 (acrylic)" },
+      { name = "aurora",       label = "极光光束 (aurora)" },
+      { name = "frost",        label = "裂冰霜花 (frost)" },
+      { name = "prism",        label = "棱镜折射 (prism)" },
+      { name = "fluid_jar",    label = "2D 流体模拟 (fluid_jar)" },
+      { name = "heat_shimmer", label = "热浪微颤 (heat_shimmer)" },
+      { name = "haze",         label = "柔雾漫射 (haze)" },
+      { name = "ripple",       label = "点击水波纹 (ripple)" },
+      { name = "water",        label = "高度图水波 (water)" },
+      { name = "kawase",       label = "默认模糊 (kawase)" },
+    }
+    local blur_idx = 1
+    hl.bind(mainMod .. " + SHIFT + B", function()
+      blur_idx = (blur_idx % #blur_variants) + 1
+      local v = blur_variants[blur_idx]
+      hl.config({
+        decoration = {
+          blur = { variant = v.name },
+        },
+      })
+      hl.notification.create({
+        text = "Blur: " .. v.label,
+        timeout = 1500,
+        icon = "info",
+      })
+    end)
+
     --# hl.bind("Q", function()
     --# local handle = io.open("/tmp/q_spam_enabled", "r")
     --# if handle then
@@ -234,6 +291,7 @@ in
     use_cpu_buffer = false,
     no_break_fs_vrr = true,
     min_refresh_rate = 60,
+    warp_on_monitor_change = -1,
     },
     general = {
     gaps_in  = 0,
@@ -275,7 +333,35 @@ in
     new_optimizations = true,
     ignore_opacity    = true,
     vibrancy          = 0.25,
+    proportional      = true,
+    -- 🟢 新增（v0.57.2）：啟用雨滴模糊效果
+    variant = "drops",
+    drops = {
+      speed = 3.0,
     },
+    glass = {
+      refraction = 20.0,
+      roughness  = 1.0,
+      size       = 40.0,
+    },
+    },
+    wobble = {
+    enabled = true,
+    },
+    -- 🟢 新增（v0.57.2）：內發光與動態模糊（預設關閉，不影響目前習慣）
+    glow = {
+      enabled      = false,
+      range        = 10,
+      render_power = 3,
+    },
+    motion_blur = {
+      enabled = false,
+      samples = 7,
+    },
+    },
+    -- 🟢 新增（v0.57.2）：blur.proportional = true 依賴此選項才會生效
+    render = {
+      use_shader_blur_blend = true,
     },
     animations = {
     enabled = true,

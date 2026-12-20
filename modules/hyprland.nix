@@ -1,5 +1,15 @@
-{ pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
+let
+  unstable = import (builtins.fetchTarball {
+    url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
+    sha256 = "1nxm48dj89igdk4zayx0p2b2g0narhk0028gqjcjaqf99cndr8dx";
+  }) {
+    config = {
+      allowUnfree = config.nixpkgs.config.allowUnfree or pkgs.config.allowUnfree or false;
+    };
+  };
+in
 {
   # Hyprland 桌面會話與入口
   services.hypridle.enable = true;
@@ -13,14 +23,14 @@
   # 1. 確保 Hyprland 與其專屬 Portal 完整啟用，並明確指定路由順序
   xdg.portal = {
     enable = true;
-    configPackages = [ pkgs.hyprland ];
+    configPackages = [ unstable.hyprland ];
     xdgOpenUsePortal = true;
     config.common = {
       default = [ "*" ];
       "org.freedesktop.impl.portal.FileChooser" = [ "xapp" "gtk" ];
     };
     extraPortals = with pkgs; [
-      xdg-desktop-portal-hyprland # 解決 Hyprland 截圖與螢幕分享
+      xdg-desktop-portal-hyprland
       xdg-desktop-portal-gtk      # 解決 Chrome 呼叫 Nemo 檔案選擇器
     ];
     config.hyprland.default = [

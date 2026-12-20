@@ -78,7 +78,7 @@ in
         "default.clock.min-quantum" = 256;
         "default.clock.max-quantum" = 8192;
         "default.clock.quantum-limit" = 8192;
-        "resample.quality" = 10; # 最高精度重采样，保住高频通透度
+        "resample.quality" = 7; # 最高精度重采样，保住高频通透度
       };
     };
 

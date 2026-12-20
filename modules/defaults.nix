@@ -8,6 +8,8 @@
   environment.systemPackages = with pkgs; [
     nemo-with-extensions # 檔案管理器（含完整外掛）
     mpv                  # 影音播放器
+    yt-dlp
+    mpv-handler
     kdePackages.ark      # 壓縮檔管理器
     unrar                # 讓 Ark 支援解壓縮 .rar 檔
   ];

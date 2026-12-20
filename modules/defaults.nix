@@ -18,7 +18,6 @@
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
-      xdg-desktop-portal-hyprland # 解決 Hyprland 截圖與螢幕分享
       xdg-desktop-portal-gtk      # 解決 Chrome 呼叫 Nemo 檔案選擇器
     ];
   };
@@ -86,12 +85,6 @@
   # =======================================================
   # ⭐️ 6. 其他
   # =======================================================
-  # 1. 確保 Hyprland 與其專屬 Portal 完整啟用，並明確指定路由順序
-  programs.hyprland.enable = true;
-  xdg.portal.config.hyprland = {
-    default = [ "hyprland" "gtk" ];
-  };
-
   # 2. 啟用 dconf 並鎖定 Nemo 右鍵「在終端機開啟」的終端機程式 (以 kitty 為例)
   programs.dconf.enable = true;
   programs.dconf.profiles.user.databases = [{

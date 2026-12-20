@@ -106,17 +106,6 @@
       }
     });
   '';
-  # XDG
-  xdg.portal = {
-    enable = true;
-    extraPortals = [
-      pkgs.xdg-desktop-portal-hyprland
-      pkgs.kdePackages.xdg-desktop-portal-kde # 👈 修正这里
-    ];
-    configPackages = [ pkgs.hyprland ];
-    config.common.default = lib.mkForce [ "kde" ]; # 👈 保持使用 kde 后端
-    xdgOpenUsePortal = true;
-  };
    
   # 睡眠唤醒解耦
   powerManagement = {
@@ -239,14 +228,6 @@
 
   # oOPen FLack on my nixos
   # nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
-  # HYprland 
-  programs = {
-  hyprland.enable = true;
-  hyprlock.enable = true;
-  hyprland.withUWSM = true;
-  hyprland.xwayland.enable = true;
-  };
 
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 1;

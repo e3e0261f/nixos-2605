@@ -21,25 +21,4 @@
 
   ];
 
-  # Hyprland 桌面會話與入口
-  programs.hyprland = {
-    enable = true;
-  };
-  services.hypridle.enable = true;
-  programs.hyprlock.enable = true;
-
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ 
-      pkgs.xdg-desktop-portal-hyprland 
-      pkgs.xdg-desktop-portal-xapp
-    ];
-    config = {
-      common = {
-        "org.freedesktop.impl.portal.FileChooser" = [ "xapp" "gtk" ];
-      };
-    };
-    configPackages = [ pkgs.hyprland ];
-    config.common.default = "*"; 
-  };
 }

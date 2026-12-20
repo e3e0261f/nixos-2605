@@ -1,1 +1,1 @@
-[ "Chro-Defa" ]
+[ "Chrome" ]

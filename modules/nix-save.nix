@@ -1,6 +1,52 @@
 { pkgs, ... }:
 
 let
+  chimeAwk = pkgs.writeText "gen-chime.awk" ''
+    function p16(v) {
+      v = int(v)
+      if (v < 0) v += 65536
+      printf "%c%c", v % 256, int(v / 256) % 256
+    }
+    function p32(v) {
+      p16(v % 65536)
+      p16(int(v / 65536) % 65536)
+    }
+    function warm_note(t, f, tau, atk,    env, tone) {
+      if (t < 0) return 0
+      env = exp(-t / tau)
+      if (t < atk) env *= 0.5 * (1 - cos(PI * t / atk))
+      tone = sin(2 * PI * f * t) + 0.14 * exp(-t / 0.09) * sin(4 * PI * f * t)
+      return env * tone
+    }
+    BEGIN {
+      PI = atan2(0, -1)
+      sr = 48000
+      n = int(sr * 1.15)
+      data_bytes = n * 2
+      fade_len = int(sr * 0.06)
+
+      printf "RIFF"
+      p32(36 + data_bytes)
+      printf "WAVEfmt "
+      p32(16); p16(1); p16(1); p32(sr); p32(sr * 2); p16(2); p16(16)
+      printf "data"
+      p32(data_bytes)
+
+      for (i = 0; i < n; i++) {
+        t = i / sr
+        s = 0.42 * (0.72 * warm_note(t, 293.66, 0.24, 0.022) + warm_note(t - 0.10, 440.0, 0.36, 0.024))
+        if (i >= n - fade_len) s *= (n - i) / fade_len
+        if (s > 1) s = 1
+        if (s < -1) s = -1
+        p16(s * 32767)
+      }
+    }
+  '';
+
+  successChime = pkgs.runCommand "nix-success-chime.wav" { } ''
+    LC_ALL=C ${pkgs.gawk}/bin/awk -b -f ${chimeAwk} > "$out"
+  '';
+
   notifyHelper = ''
     send_notify() {
       local urgency="$1"
@@ -13,13 +59,13 @@ let
 
     play_success_sound() {
       local custom_sound="/etc/nixos/success.wav"
-      local sound_file="${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/complete.oga"
+      local sound_file="${successChime}"
       if [ -f "$custom_sound" ]; then
         sound_file="$custom_sound"
       fi
       (
         XDG_RUNTIME_DIR="/run/user/$(id -u)" \
-          ${pkgs.pipewire}/bin/pw-play --volume=0.8 "$sound_file" >/dev/null 2>&1 || true
+          ${pkgs.pipewire}/bin/pw-play --volume=0.55 "$sound_file" >/dev/null 2>&1 || true
       ) &
     }
   '';

@@ -1,1 +1,1 @@
-[ "Hypr-Mako" ]
+[ "Nix-save" ]

@@ -10,7 +10,8 @@
   environment.etc."xdg/mako/config".text = ''
     # --- 層級與位置（正中上方，不歪脖子；overlay 確保全螢幕也能彈出）---
     layer=overlay
-    anchor=top-center
+    # anchor=top-center
+    anchor=bottom-center
     width=520
     height=320
     outer-margin=16,0,0,0

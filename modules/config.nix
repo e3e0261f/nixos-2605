@@ -38,7 +38,7 @@
       ./discord.nix
       ./fonts.nix
       ./fish.nix
-      ./a.nix
+      # ./a.nix
       ./git.nix
       ./defaults.nix
       ./ollama.nix

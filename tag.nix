@@ -1,1 +1,1 @@
-[ "Conf-Hypr" ]
+[ "Config" ]

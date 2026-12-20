@@ -30,9 +30,11 @@ let
     Ctrl+d show-text "已发送下载任务至后台..." ; run "${mpvDownloadScript}" "''${path}" "''${media-title}"
   '';
 
-  # 3. 包装定制版 mpv
+  # 3. 加上 --input-default-bindings=yes 完整保留所有原生默认快捷键
   customMpv = pkgs.mpv.override {
     extraMakeWrapperArgs = [
+      "--add-flags"
+      "--input-default-bindings=yes"
       "--add-flags"
       "--input-conf=${mpvInputConf}"
     ];

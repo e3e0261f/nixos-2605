@@ -148,7 +148,11 @@ in
               "session.suspend-timeout-seconds" = 0;
               "audio.channels" = 2;
               "audio.position" = [ "FL" "FR" ];
-              "channelmix.disable" = true;
+              # ⭐️ 建议注释掉 channelmix.disable，让单声道/多声道能正常混音
+              # "channelmix.disable" = true;
+              # ⭐️ 关键：给 pro-audio 增加硬件缓冲余量，专治板载声卡轻微噼啪声
+              "api.alsa.headroom" = 1024;
+              "api.alsa.period-size" = 1024;
               "priority.session" = 2000;
               "priority.driver" = 2000;
             };

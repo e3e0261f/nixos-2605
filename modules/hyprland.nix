@@ -220,33 +220,70 @@ in
     hl.bind("ALT + X", hl.dsp.global("quickshell:strike_x"))
     hl.bind("ALT + C", hl.dsp.global("quickshell:toggle_clicker"))
 
-    -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 一鍵切換雨滴模糊 (drops) 與預設模糊 (kawase)
     -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 輪詢切換多種模糊特效，並顯示右上角通知
-    local blur_variants = {
-      { name = "drops",        label = "雨滴窗格 (drops)" },
-      { name = "acrylic",      label = "液态玻璃 (acrylic)" },
-      { name = "aurora",       label = "极光光束 (aurora)" },
-      { name = "frost",        label = "裂冰霜花 (frost)" },
-      { name = "prism",        label = "棱镜折射 (prism)" },
-      { name = "fluid_jar",    label = "2D 流体模拟 (fluid_jar)" },
-      { name = "heat_shimmer", label = "热浪微颤 (heat_shimmer)" },
-      { name = "haze",         label = "柔雾漫射 (haze)" },
-      { name = "ripple",       label = "点击水波纹 (ripple)" },
-      { name = "water",        label = "高度图水波 (water)" },
-      { name = "kawase",       label = "默认模糊 (kawase)" },
-    }
-    local blur_idx = 1
-    hl.bind(mainMod .. " + SHIFT + B", function()
-      blur_idx = (blur_idx % #blur_variants) + 1
-      local v = blur_variants[blur_idx]
-      hl.config({
+-- 🟢 進階版（v0.57.2）：SUPER + SHIFT + B 切換「材質 + 配色」主題預設
+    local blur_themes = {
+      {
+        label = "赛博雨夜 (drops + 青紫微光)",
+        general = { col = { active_border = { colors = {"rgba(33ccffee)", "rgba(bd93f9ee)"}, angle = 45 } } },
         decoration = {
-          blur = { variant = v.name },
+          blur = { variant = "drops", vibrancy = 0.7, vibrancy_darkness = 0.45 },
+          glow = { enabled = true, color = { colors = {"rgba(33ccff55)", "rgba(bd93f955)"}, angle = 45 }, range = 28, render_power = 3 },
         },
+      },
+      {
+        label = "粉青极光 (aurora)",
+        general = { col = { active_border = { colors = {"rgba(ff4d94ee)", "rgba(33ccffee)"}, angle = 45 } } },
+        decoration = {
+          blur = { variant = "aurora", aurora = { color1 = "rgba(ff4d94cc)", color2 = "rgba(33ccffcc)", intensity = 0.55 } },
+          glow = { enabled = false },
+        },
+      },
+      {
+        label = "落樱液态玻璃 (acrylic)",
+        general = { col = { active_border = { colors = {"rgba(ff99ccee)", "rgba(ffffffaa)"}, angle = 45 } } },
+        decoration = {
+          blur = { variant = "acrylic", acrylic = { tint = "rgba(ff88cc30)", aberration = 0.08 } },
+          glow = { enabled = true, color = "rgba(ff88cc44)", range = 24, render_power = 3 },
+        },
+      },
+      {
+        label = "极地冰霜 (frost + 冰蓝内光)",
+        general = { col = { active_border = { colors = {"rgba(88e0ffee)", "rgba(ffffffcc)"}, angle = 45 } } },
+        decoration = {
+          blur = { variant = "frost", vibrancy = 0.4, vibrancy_darkness = 0.2 },
+          glow = { enabled = true, color = "rgba(88e0ff55)", range = 30, render_power = 3 },
+        },
+      },
+      {
+        label = "深海流体 (fluid_jar)",
+        general = { col = { active_border = { colors = {"rgba(00ffccaa)", "rgba(0088ffaa)"}, angle = 45 } } },
+        decoration = {
+          blur = { variant = "fluid_jar", fluid_jar = { color = "rgba(00d4ffbb)", fill_amount = 0.5 } },
+          glow = { enabled = false },
+        },
+      },
+      {
+        label = "纯净默认 (kawase)",
+        general = { col = { active_border = { colors = {"rgba(33ccffee)", "rgba(bd93f9ee)"}, angle = 45 } } },
+        decoration = {
+          blur = { variant = "kawase", vibrancy = 0.25, vibrancy_darkness = 0.0 },
+          glow = { enabled = false },
+        },
+      },
+    }
+
+    local theme_idx = 1
+    hl.bind(mainMod .. " + SHIFT + B", function()
+      theme_idx = (theme_idx % #blur_themes) + 1
+      local t = blur_themes[theme_idx]
+      hl.config({
+        general = t.general,
+        decoration = t.decoration,
       })
       hl.notification.create({
-        text = "Blur: " .. v.label,
-        timeout = 1500,
+        text = "Theme: " .. t.label,
+        timeout = 1800,
         icon = "info",
       })
     end)

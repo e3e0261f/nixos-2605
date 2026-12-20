@@ -221,71 +221,155 @@ in
     hl.bind("ALT + C", hl.dsp.global("quickshell:toggle_clicker"))
 
     -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 輪詢切換多種模糊特效，並顯示右上角通知
--- 🟢 進階版（v0.57.2）：SUPER + SHIFT + B 切換「材質 + 配色」主題預設
-    local blur_themes = {
-      {
-        label = "赛博雨夜 (drops + 青紫微光)",
-        general = { col = { active_border = { colors = {"rgba(33ccffee)", "rgba(bd93f9ee)"}, angle = 45 } } },
-        decoration = {
-          blur = { variant = "drops", vibrancy = 0.7, vibrancy_darkness = 0.45 },
-          glow = { enabled = true, color = { colors = {"rgba(33ccff55)", "rgba(bd93f955)"}, angle = 45 }, range = 28, render_power = 3 },
-        },
-      },
-      {
-        label = "粉青极光 (aurora)",
-        general = { col = { active_border = { colors = {"rgba(ff4d94ee)", "rgba(33ccffee)"}, angle = 45 } } },
-        decoration = {
-          blur = { variant = "aurora", aurora = { color1 = "rgba(ff4d94cc)", color2 = "rgba(33ccffcc)", intensity = 0.55 } },
-          glow = { enabled = false },
-        },
-      },
-      {
-        label = "落樱液态玻璃 (acrylic)",
-        general = { col = { active_border = { colors = {"rgba(ff99ccee)", "rgba(ffffffaa)"}, angle = 45 } } },
-        decoration = {
-          blur = { variant = "acrylic", acrylic = { tint = "rgba(ff88cc30)", aberration = 0.08 } },
-          glow = { enabled = true, color = "rgba(ff88cc44)", range = 24, render_power = 3 },
-        },
-      },
-      {
-        label = "极地冰霜 (frost + 冰蓝内光)",
-        general = { col = { active_border = { colors = {"rgba(88e0ffee)", "rgba(ffffffcc)"}, angle = 45 } } },
-        decoration = {
-          blur = { variant = "frost", vibrancy = 0.4, vibrancy_darkness = 0.2 },
-          glow = { enabled = true, color = "rgba(88e0ff55)", range = 30, render_power = 3 },
-        },
-      },
-      {
-        label = "深海流体 (fluid_jar)",
-        general = { col = { active_border = { colors = {"rgba(00ffccaa)", "rgba(0088ffaa)"}, angle = 45 } } },
-        decoration = {
-          blur = { variant = "fluid_jar", fluid_jar = { color = "rgba(00d4ffbb)", fill_amount = 0.5 } },
-          glow = { enabled = false },
-        },
-      },
-      {
-        label = "纯净默认 (kawase)",
-        general = { col = { active_border = { colors = {"rgba(33ccffee)", "rgba(bd93f9ee)"}, angle = 45 } } },
-        decoration = {
-          blur = { variant = "kawase", vibrancy = 0.25, vibrancy_darkness = 0.0 },
-          glow = { enabled = false },
-        },
-      },
-    }
+    -- 🟢 新增（v0.57.2）：SUPER + SHIFT + B 盲盒隨機切換特效、和諧雙色配色與參數
+    math.randomseed(os.time())
+    math.random(); math.random()
 
-    local theme_idx = 1
+    local function hsl_rgba(h, s, l, alpha_hex)
+      local c = (1 - math.abs(2 * l - 1)) * s
+      local x = c * (1 - math.abs((h / 60) % 2 - 1))
+      local m = l - c / 2
+      local r, g, b = 0, 0, 0
+      if h < 60 then r, g, b = c, x, 0
+      elseif h < 120 then r, g, b = x, c, 0
+      elseif h < 180 then r, g, b = 0, c, x
+      elseif h < 240 then r, g, b = 0, x, c
+      elseif h < 300 then r, g, b = x, 0, c
+      else r, g, b = c, 0, x end
+      local R = math.min(255, math.max(0, math.floor((r + m) * 255 + 0.5)))
+      local G = math.min(255, math.max(0, math.floor((g + m) * 255 + 0.5)))
+      local B = math.min(255, math.max(0, math.floor((b + m) * 255 + 0.5)))
+      return string.format("rgba(%02x%02x%02x%s)", R, G, B, alpha_hex),
+             string.format("#%02x%02x%02x", R, G, B)
+    end
+
+    local rand_variants = {
+      "drops", "acrylic", "aurora", "frost", "prism",
+      "fluid_jar", "heat_shimmer", "haze", "ripple", "water",
+    }
+    local last_variant = "drops"
+
     hl.bind(mainMod .. " + SHIFT + B", function()
-      theme_idx = (theme_idx % #blur_themes) + 1
-      local t = blur_themes[theme_idx]
+      -- 1. 隨機選擇不重複的特效
+      local variant
+      repeat
+        variant = rand_variants[math.random(1, #rand_variants)]
+      until variant ~= last_variant
+      last_variant = variant
+
+      -- 2. 生成和諧雙色（色相間隔 35° ~ 135°，高飽和度、適中亮度）
+      local h1 = math.random(0, 359)
+      local h2 = (h1 + math.random(35, 135)) % 360
+      local s1, l1 = math.random(75, 100) / 100, math.random(55, 72) / 100
+      local s2, l2 = math.random(75, 100) / 100, math.random(55, 72) / 100
+      local angle = math.random(0, 180)
+
+      local border_c1, hex1 = hsl_rgba(h1, s1, l1, "ee")
+      local border_c2, hex2 = hsl_rgba(h2, s2, l2, "ee")
+      local glow_c1 = hsl_rgba(h1, s1, l1, "55")
+      local glow_c2 = hsl_rgba(h2, s2, l2, "55")
+
+      -- 3. 隨機基礎模糊與內發光參數
+      local size = math.random(5, 11)
+      local passes = math.random(2, 4)
+      local vib = math.random(25, 85) / 100
+      local vib_dark = math.random(0, 60) / 100
+      local glow_on = (math.random(1, 4) ~= 1)
+      local glow_range = math.random(16, 40)
+      local glow_power = math.random(2, 4)
+
+      local blur_cfg = {
+        variant = variant,
+        size = size,
+        passes = passes,
+        vibrancy = vib,
+        vibrancy_darkness = vib_dark,
+      }
+
+      -- 4. 針對當前特效隨機專屬參數並拼裝參數說明
+      local extra_info = ""
+      if variant == "drops" then
+        local spd = math.random(15, 60) / 10
+        local g_sz = math.random(24, 72)
+        local g_ref = math.random(10, 20)
+        local g_rgh = math.random(5, 10) / 10
+        blur_cfg.drops = { speed = spd }
+        blur_cfg.glass = { size = g_sz, refraction = g_ref, roughness = g_rgh }
+        extra_info = string.format("speed=%.1f glass(sz=%d refr=%d rgh=%.1f)", spd, g_sz, g_ref, g_rgh)
+      elseif variant == "acrylic" then
+        local alpha = string.format("%02x", math.random(18, 56))
+        local tint = hsl_rgba(h1, s1, l1, alpha)
+        local aber = math.random(2, 14) / 100
+        local clar = math.random(65, 92) / 100
+        local refr = math.random(16, 40)
+        blur_cfg.acrylic = { tint = tint, aberration = aber, clarity = clar, refraction = refr }
+        extra_info = string.format("tint=%s(%s) aber=%.2f clar=%.2f refr=%d", hex1, alpha, aber, clar, refr)
+      elseif variant == "aurora" then
+        local c1 = hsl_rgba(h1, s1, l1, "cc")
+        local c2 = hsl_rgba(h2, s2, l2, "cc")
+        local inten = math.random(35, 85) / 100
+        local spd = math.random(8, 30) / 10
+        blur_cfg.aurora = { color1 = c1, color2 = c2, intensity = inten, speed = spd }
+        extra_info = string.format("c1=%s c2=%s int=%.2f spd=%.1f", hex1, hex2, inten, spd)
+      elseif variant == "fluid_jar" then
+        local fc = hsl_rgba(h1, s1, l1, "bb")
+        local fill = math.random(30, 80) / 100
+        local dist = math.random(40, 100) / 10
+        blur_cfg.fluid_jar = { color = fc, fill_amount = fill, distortion = dist }
+        extra_info = string.format("color=%s fill=%.2f dist=%.1f", hex1, fill, dist)
+      elseif variant == "haze" then
+        local inten = math.random(25, 85) / 100
+        local irid = math.random(40, 100) / 100
+        blur_cfg.haze = { intensity = inten, iridescence = irid }
+        extra_info = string.format("int=%.2f irid=%.2f", inten, irid)
+      elseif variant == "prism" or variant == "heat_shimmer" then
+        local g_sz = math.random(20, 80)
+        local g_ref = math.random(8, 20)
+        local g_rgh = math.random(3, 10) / 10
+        blur_cfg.glass = { size = g_sz, refraction = g_ref, roughness = g_rgh }
+        extra_info = string.format("glass(sz=%d refr=%d rgh=%.1f)", g_sz, g_ref, g_rgh)
+      else
+        extra_info = "default sub-params"
+      end
+
+      -- 5. 應用設定
       hl.config({
-        general = t.general,
-        decoration = t.decoration,
+        general = {
+          col = {
+            active_border = { colors = { border_c1, border_c2 }, angle = angle },
+          },
+        },
+        decoration = {
+          blur = blur_cfg,
+          glow = {
+            enabled = glow_on,
+            color = { colors = { glow_c1, glow_c2 }, angle = angle },
+            range = glow_range,
+            render_power = glow_power,
+          },
+        },
       })
+
+      -- 6. 顯示長時通知（12 秒）並記錄到 /tmp/hypr_blur_history.log 方便回查
+      local summary = string.format(
+        "[%s] size=%d pass=%d vib=%.2f/%.2f\nborder: %s -> %s (%d°)\nglow: %s\n%s",
+        variant, size, passes, vib, vib_dark,
+        hex1, hex2, angle,
+        glow_on and string.format("on(range=%d pwr=%d)", glow_range, glow_power) or "off",
+        extra_info
+      )
+
       hl.notification.create({
-        text = "Theme: " .. t.label,
-        timeout = 1800,
+        text = summary,
+        timeout = 12000,
         icon = "info",
       })
+
+      local f = io.open("/tmp/hypr_blur_history.log", "a")
+      if f then
+        f:write(os.date("[%H:%M:%S] ") .. summary:gsub("\n", " | ") .. "\n")
+        f:close()
+      end
     end)
 
     --# hl.bind("Q", function()

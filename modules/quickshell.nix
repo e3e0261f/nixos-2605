@@ -1,47 +1,85 @@
-{ config, pkgs, lib, ... }:
+# 完整文件内容：/etc/nixos/modules/quickshell.nix
+{ config, pkgs, lib, unstablePkgs ? null, ... }:
 
 let
   username = "rhys";
+  repoUrlSsh = "git@github.com:e3e0261f/quickshell-AI-WEB.git";
+  srcDir = "/home/${username}/src/quickshell-AI-WEB";
+  qsConfigDir = "/home/${username}/.config/quickshell";
+
+  # 优先使用 unstable-pkgs.nix 注入的快照源；若未注入则回退到稳定版 pkgs
+  qsSource = if unstablePkgs != null then unstablePkgs else pkgs;
+  quickshellPkg = qsSource.quickshell;
 in
 {
-  environment.systemPackages = with pkgs; [
-    quickshell
+  # 1. Quickshell 走快照源，编译/运行依赖保留稳定版 pkgs
+  environment.systemPackages = [
+    quickshellPkg
+  ] ++ (with pkgs; [
     git
     openssh
+    cargo
+    rustc
+    pkg-config
+    nodejs
     libcanberra-gtk3
     sound-theme-freedesktop
-  ];
+  ]);
 
-  # 安全部署：僅在目錄不存在時，先 clone 到暫存區成功後再移入，絕不誤刪現有檔案
-  system.activationScripts.setupQuickshellRhys = lib.stringAfter [ "users" ] ''
-    QS_DIR="/home/${username}/.config/quickshell"
-
-    if [ ! -d "$QS_DIR/.git" ]; then
-      TMP_QS=$(mktemp -d)
-      # 讀走公開 HTTPS 免卡私鑰，clone 成功後再將遠端設為 SSH 方便日後 push
-      if ${pkgs.git}/bin/git -c url."https://github.com".insteadOf="https://github.com" \
-           clone https://github.com "$TMP_QS/repo" 2>/dev/null; then
-        ${pkgs.git}/bin/git -C "$TMP_QS/repo" remote set-url origin git@github.com:e3e0261f/quickshell.git
-        mkdir -p "$QS_DIR"
-        cp -rfT "$TMP_QS/repo" "$QS_DIR"
-      fi
-      rm -rf "$TMP_QS"
-    fi
-
-    if [ -d "$QS_DIR" ]; then
-      find "$QS_DIR" -type f \( -name "*.sh" -o -name "albion-*" -o -name "focus-netmon" \) -exec chmod +x {} +
-      chown -R ${username}:users "$QS_DIR"
-    fi
+  # 2. 仅确保目标目录归属正确（不在激活阶段做私有仓库克隆，避免 root 鉴权阻塞）
+  system.activationScripts.prepareQuickshellDirs = lib.stringAfter [ "users" ] ''
+    mkdir -p "/home/${username}/src" "${qsConfigDir}"
+    chown -R ${username}:users "/home/${username}/src" "${qsConfigDir}"
   '';
 
+  # 3. 自动化拉取私有仓库并执行 deploy.sh（首次部署/手动触发更新）
+  systemd.user.services.quickshell-deploy = {
+    description = "Clone quickshell-AI-WEB and run deploy.sh";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "quickshell-deploy" ''
+        set -euo pipefail
+
+        export PATH="${lib.makeBinPath [
+          pkgs.git
+          pkgs.openssh
+          pkgs.cargo
+          pkgs.rustc
+          pkgs.pkg-config
+          pkgs.nodejs
+          pkgs.coreutils
+          pkgs.bash
+          quickshellPkg
+        ]}:$PATH"
+
+        if [ ! -d "${srcDir}/.git" ]; then
+          git clone "${repoUrlSsh}" "${srcDir}"
+        fi
+
+        cd "${srcDir}"
+        if [ -f "./deploy.sh" ]; then
+          chmod +x ./deploy.sh
+          ./deploy.sh
+        else
+          echo "deploy.sh not found in ${srcDir}" >&2
+          exit 1
+        fi
+      '';
+    };
+  };
+
+  # 4. Quickshell 主界面守护进程（在 deploy.sh 完成复制后再启动）
   systemd.user.services.quickshell = {
     description = "Quickshell 1px Ambient HUD";
     partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" "quickshell-deploy.service" ];
     wantedBy = [ "graphical-session.target" ];
 
     serviceConfig = {
-      ExecStart = "${pkgs.quickshell}/bin/quickshell";
+      ExecStart = "${quickshellPkg}/bin/quickshell";
       Restart = "on-failure";
       RestartSec = 2;
     };

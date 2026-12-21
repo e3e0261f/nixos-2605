@@ -1,1 +1,1 @@
-[ "Hypr-Nix" ]
+[ "Quickshell" ]

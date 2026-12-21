@@ -2,34 +2,44 @@
 
 let
   username = "rhys";
+  qsDir = "/home/${username}/.config/quickshell";
+  fullPath = "/home/${username}/.cargo/bin:/run/current-system/sw/bin:/etc/profiles/per-user/${username}/bin:/home/${username}/.nix-profile/bin:/home/${username}/.local/bin:/usr/local/bin:/usr/bin:/bin";
 in
 {
   environment.systemPackages = with pkgs; [
     quickshell
     git
     openssh
+    gnupg # 供 Cyber-NOte (a) 插件加解密使用
     libcanberra-gtk3
     sound-theme-freedesktop
   ];
 
-  # 安全部署：僅在目錄不存在時，先 clone 到暫存區成功後再移入，絕不誤刪現有檔案
+  # 安全部署：僅在目錄不存在時 clone；同時確保所有插件與腳本具執行權限
   system.activationScripts.setupQuickshellRhys = lib.stringAfter [ "users" ] ''
-    QS_DIR="/home/${username}/.config/quickshell"
+    export PATH="${pkgs.git}/bin:${pkgs.openssh}/bin:${pkgs.coreutils}/bin:${pkgs.findutils}/bin:$PATH"
+    export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
 
+    QS_DIR="${qsDir}"
     if [ ! -d "$QS_DIR/.git" ]; then
       TMP_QS=$(mktemp -d)
-      # 讀走公開 HTTPS 免卡私鑰，clone 成功後再將遠端設為 SSH 方便日後 push
-      if ${pkgs.git}/bin/git -c url."https://github.com".insteadOf="https://github.com" \
-           clone https://github.com "$TMP_QS/repo" 2>/dev/null; then
-        ${pkgs.git}/bin/git -C "$TMP_QS/repo" remote set-url origin git@github.com:e3e0261f/quickshell.git
-        mkdir -p "$QS_DIR"
-        cp -rfT "$TMP_QS/repo" "$QS_DIR"
+      if git clone https://github.com "$TMP_QS/repo"; then
+        git -C "$TMP_QS/repo" remote set-url origin git@github.com:e3e0261f/quickshell-AI-WEB.git
+        mkdir -p "$(dirname "$QS_DIR")"
+        rm -rf "$QS_DIR"
+        mv "$TMP_QS/repo" "$QS_DIR"
+      else
+        echo "Warning: Failed to clone quickshell-AI-WEB repository." >&2
       fi
       rm -rf "$TMP_QS"
     fi
 
     if [ -d "$QS_DIR" ]; then
-      find "$QS_DIR" -type f \( -name "*.sh" -o -name "albion-*" -o -name "focus-netmon" \) -exec chmod +x {} +
+      find "$QS_DIR" -maxdepth 1 -type f \( \
+        -name "*.sh" -o -name "albion-*" -o -name "focus-netmon" \
+        -o -name "a" -o -name "vault-guardian" -o -name "net-guardian" \
+        -o -name "m7w-controller" -o -name "discord-bot-rhys" \
+      \) -exec chmod +x {} +
       chown -R ${username}:users "$QS_DIR"
     fi
   '';
@@ -39,11 +49,28 @@ in
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
     wantedBy = [ "graphical-session.target" ];
-
+    # 使用 lib.mkForce 覆盖 NixOS 默认生成的 PATH
+    environment.PATH = lib.mkForce fullPath;
     serviceConfig = {
-      ExecStart = "${pkgs.quickshell}/bin/quickshell";
+      ExecStart = "${qsDir}/launch-single.sh";
       Restart = "on-failure";
       RestartSec = 2;
+    };
+  };
+
+  systemd.user.services.vault-guardian = {
+    description = "Vault Guardian Resident Watchdog (Cyber-NOte & Quickshell)";
+    after = [ "default.target" ];
+    wantedBy = [ "default.target" ];
+    unitConfig = {
+      ConditionPathExists = "${qsDir}/vault-guardian";
+    };
+    # 同样加上 lib.mkForce，否则接下来会报 vault-guardian 的同名冲突
+    environment.PATH = lib.mkForce fullPath;
+    serviceConfig = {
+      ExecStart = "${qsDir}/vault-guardian --daemon";
+      Restart = "always";
+      RestartSec = 3;
     };
   };
 }

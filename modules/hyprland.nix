@@ -488,7 +488,7 @@ in
       output              = "DP-3",
       mode                = "2560x1600@240",
       position            = "0x0",
-      scale               = 1,
+      scale               = 1.25,
       bitdepth            = 10,
       cm                  = "wide", -- 日常广色域防发灰（若要全局 HDR 可改回 "hdr"）
       supports_wide_color = 1,

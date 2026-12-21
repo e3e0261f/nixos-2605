@@ -42,6 +42,7 @@
       ./git.nix
       ./defaults.nix
       ./ollama.nix
+      ./BlueZ.nix
       # ./openmega.nix
       # =======================================================
       # ⭐️ 軟體安裝分層控制中心（在新電腦上裝機時由上往下解封）
@@ -140,9 +141,6 @@
     memoryPercent = 50;
   };
 
-  # 載入 BBR 核心模組
-  boot.kernelModules = [ "tcp_bbr" "uinput" "hid-playstation" ];
-
   # TCP / 網路堆疊調優
   boot.kernel.sysctl = {
     "vm.swappiness" = 10;
@@ -198,13 +196,6 @@
   #   ];
   # };
   
-  # --- 7. 使用者與 Git 設定 ---
-  users.users."rhys" = {
-    isNormalUser = true;
-    description = "Rhys";
-    extraGroups = [ "networkmanager" "wheel" "storage" "video" "render" "audio" "adbusers" "input" "podman" "bluetooth" "libvirtd" "kvm" "ydotool" "uinput" "hid_sony"];
-    shell = pkgs.fish;
-  };
   programs.fish.enable = true;
   
   services.udisks2.enable = true;
@@ -315,26 +306,38 @@
   # ⚠️ 務必確保沒有設定 SDL_JOYSTICK_HIDAPI = "0"，否則 Steam 會被強制屏蔽
 
   # 確保開機就載入 PS4/PS5 官方核心驅動，不會發生連上藍牙卻沒觸發驅動的問題
+  # 載入 BBR 核心模組
+  boot.kernelModules = [ "tcp_bbr" "uinput" "hid-playstation" "hid_sony" ];
 
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-    settings = {
-      General = {
-        Experimental = true;
-        ControllerMode = "dual";
-      };
-      Policy = {
-        AutoEnable = true;
-      };
-    };
-    input = {
-      General = {
-        UserspaceHID = false;
-        ClassicBondedOnly = false;
-      };
-    };
+    # --- 7. 使用者與 Git 設定 ---
+  users.users."rhys" = {
+    isNormalUser = true;
+    description = "Rhys";
+    extraGroups = [ "networkmanager" "wheel" "storage" "video" "render" "audio" "adbusers" "input" "podman" "bluetooth" "libvirtd" "kvm" "ydotool" "uinput" ];
+    shell = pkgs.fish;
   };
+
+    # 2. 开启 udev 规则，确保 Steam 和普通用户有权限读写手柄设备
+  services.udev.packages = [ pkgs.game-devices-udev-rules ];
+
+  
+  #   hardware.bluetooth = {
+  #   enable = true;
+  #   powerOnBoot = true;
+  #   settings = {
+  #     General = {
+  #       Experimental = true;
+  #       # 注意：不要再写 ControllerMode = "dual"，部分网卡会导致经典 HID 信道权限拒绝
+  #     };
+  #   };
+  #   input = {
+  #     General = {
+  #       UserspaceHID = true;
+  #       ClassicBondedOnly = false;
+  #     };
+  #   };
+  # };
+
 
 
 

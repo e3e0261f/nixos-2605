@@ -83,6 +83,7 @@ in
         "--ozone-platform-hint=auto"
         "--enable-wayland-ime"
         "--enable-features=WaylandWindowDecorations"
+        "--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE"
       ];
     })
   ];

@@ -1,1 +1,1 @@
-[ "Pipewire" ]
+[ "Chrome" ]

@@ -488,7 +488,7 @@ in
       output              = "DP-3",
       mode                = "2560x1600@240",
       position            = "0x0",
-      scale               = 2.0,
+      scale               = 1.5,
       bitdepth            = 10,
       cm                  = "auto",    -- 全局开启 HDR auto wide
       supports_wide_color = 1,

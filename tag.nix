@@ -1,1 +1,1 @@
-[ "Dae-Nix" ]
+[ "Hyprland" ]

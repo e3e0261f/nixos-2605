@@ -488,15 +488,17 @@ in
       output              = "DP-3",
       mode                = "2560x1600@240",
       position            = "0x0",
-      scale               = 1,       -- 填你目前使用的缩放比例
-      bitdepth            = 10,      -- 开启 10-bit 色深（HDR 必需）
-      cm                  = "hdr",   -- 开启 HDR 色彩管理
-      # supports_wide_color = 1,       -- 强制开启广色域支持
-      supports_hdr        = 1,       -- 强制开启 HDR 支持
-      sdrbrightness       = 1.25,    -- 提升普通 SDR 网页/桌面的亮度映射（默认 1.0 会偏暗，可按需在 1.0~1.8 间微调）
-      # sdrsaturation       = 1.05,    -- 微调 SDR 色彩饱和度，防止画面发灰（默认 1.0）
+      scale               = 1,
+      bitdepth            = 10,
+      cm                  = "wide", -- 日常广色域防发灰（若要全局 HDR 可改回 "hdr"）
+      supports_wide_color = 1,
+      supports_hdr        = 1,
+      vrr                 = 2,      -- 0:关闭, 1:全局常开, 2:仅全屏时自动开启 FreeSync
     })
   '';
+
+
+
 
   environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''
     hl.on("hyprland.start", function ()
@@ -597,7 +599,7 @@ in
     },
     -- 🟢 新增（v0.57.2）：blur.proportional = true 依賴此選項才會生效
     render = {
-      use_shader_blur_blend = true,
+    use_shader_blur_blend = false,
     },
     animations = {
     enabled = true,

@@ -482,7 +482,16 @@ in
     --# end
     --# end, { auto_consuming = true, flags = "e" })
   '';
-  environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = "";
+  environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = ''
+    hl.monitor({
+      output   = "DP-3",
+      mode     = "2560x1600@240",
+      position = "0x0",
+      scale    = 1.0, -- 改成 1 即完全去掉缩放；推荐 1.25 或 1.5 实现自由小数缩放
+    })
+  '';
+
+
   environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''
     hl.on("hyprland.start", function ()
     hl.exec_cmd("wpctl set-profile 122 1 && wpctl set-profile 122 16")

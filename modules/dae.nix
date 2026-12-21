@@ -7,7 +7,7 @@ let
   # unstable = import (builtins.fetchTarball "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz") { };
   unstable = import (builtins.fetchTarball {
     url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    sha256 = "1vs06f1y06np3sa22mxzv3cylns83mh6vsspvj4754jdi378xhnf";
+    sha256 = "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=";
   }) { };
 
   # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取
@@ -265,7 +265,7 @@ in
           domain(suffix: rockstargames.com, suffix: rsg.sc) -> direct
 
           # # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
-          pname(Albion-Online, albion-online) -> dl
+          # pname(Albion-Online, albion-online) -> dl
           # # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連
           domain(suffix: albiononline.com) -> direct
           domain(keyword: "albion.zone") -> direct

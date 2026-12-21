@@ -1,1 +1,1 @@
-[ "Blue-Conf" ]
+[ "Hyprland" ]

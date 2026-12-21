@@ -490,15 +490,24 @@ in
       position            = "0x0",
       scale               = 1.25,
       bitdepth            = 10,
-      cm                  = "wide", -- 日常广色域防发灰（若要全局 HDR 可改回 "hdr"）
+      cm                  = "hdr",    -- 全局开启 HDR
       supports_wide_color = 1,
       supports_hdr        = 1,
-      vrr                 = 2,      -- 0:关闭, 1:全局常开, 2:仅全屏时自动开启 FreeSync
+      vrr                 = 3,        -- 3: 全屏游戏或视频时自动开启 VRR（比 2 更适合观影防撕裂）
+
+      -- === 1. 日常 SDR 桌面补光与色彩补偿 ===
+      sdrbrightness       = 1.25,     -- 日常桌面补光倍率（范围 1.0~2.0，偏暗可调至 1.3~1.4）
+      sdrsaturation       = 1.05,     -- 补偿 HDR 模式下的轻微泛白（若觉得过艳可改回 1.0）
+      sdr_eotf            = "gamma22",-- 让网页/桌面 SDR 阴影对比度更接近传统显示器，不发灰
+      sdr_min_luminance   = 0.005,    -- 保持纯净黑位，防止暗部泛灰
+      sdr_max_luminance   = 250,      -- SDR 白色基准亮度（推荐 200~250 nit）
+
+      -- === 2. 高 nit HDR 观影峰值映射 ===
+      min_luminance       = 0.005,    -- 屏幕最低黑位亮度（OLED 可设为 0，Mini-LED 建议 0.005）
+      max_luminance       = 1000,     -- 屏幕峰值亮度（按你的显示器规格填写，如 HDR1000 填 1000，HDR600 填 600）
+      max_avg_luminance   = 400,      -- 屏幕全屏持续平均亮度（决定大面积高光场景是否触发过曝裁切）
     })
   '';
-
-
-
 
   environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''
     hl.on("hyprland.start", function ()

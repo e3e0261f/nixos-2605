@@ -490,13 +490,13 @@ in
       position            = "0x0",
       scale               = 1.25,
       bitdepth            = 10,
-      cm                  = "hdr",    -- 全局开启 HDR auto wide
+      cm                  = "auto",    -- 全局开启 HDR auto wide
       supports_wide_color = 1,
       supports_hdr        = 1,
       vrr                 = 3,        -- 3: 全屏游戏或视频时自动开启 VRR（比 2 更适合观影防撕裂）
 
       -- === 1. 日常 SDR 桌面补光与色彩补偿 ===
-      sdrbrightness       = 0.96,     -- 日常桌面补光倍率（范围 1.0~2.0，偏暗可调至 1.3~1.4）
+      --sdrbrightness       = 0.96,     -- 日常桌面补光倍率（范围 1.0~2.0，偏暗可调至 1.3~1.4）
       --sdrsaturation       = 1.05,     -- 补偿 HDR 模式下的轻微泛白（若觉得过艳可改回 1.0）
       sdr_eotf            = "gamma22",-- 让网页/桌面 SDR 阴影对比度更接近传统显示器，不发灰
       sdr_min_luminance   = 0.005,    -- 保持纯净黑位，防止暗部泛灰

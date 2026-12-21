@@ -482,15 +482,21 @@ in
     --# end
     --# end, { auto_consuming = true, flags = "e" })
   '';
+
   environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = ''
     hl.monitor({
-      output   = "DP-3",
-      mode     = "2560x1600@240",
-      position = "0x0",
-      scale    = 1.0, -- 改成 1 即完全去掉缩放；推荐 1.25 或 1.5 实现自由小数缩放
+      output              = "DP-3",
+      mode                = "2560x1600@240",
+      position            = "0x0",
+      scale               = 1,       -- 填你目前使用的缩放比例
+      bitdepth            = 10,      -- 开启 10-bit 色深（HDR 必需）
+      cm                  = "hdr",   -- 开启 HDR 色彩管理
+      supports_wide_color = 1,       -- 强制开启广色域支持
+      supports_hdr        = 1,       -- 强制开启 HDR 支持
+      sdrbrightness       = 1.25,    -- 提升普通 SDR 网页/桌面的亮度映射（默认 1.0 会偏暗，可按需在 1.0~1.8 间微调）
+      sdrsaturation       = 1.05,    -- 微调 SDR 色彩饱和度，防止画面发灰（默认 1.0）
     })
   '';
-
 
   environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''
     hl.on("hyprland.start", function ()

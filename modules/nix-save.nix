@@ -77,7 +77,6 @@ let
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add -A 2>/dev/null || true
         
-        # 取得有變更的檔名（排除 tag.nix），去掉 .nix 副檔名，保留英數字與連字號 -
         CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9-\n')
         
         if [ -z "$CHANGED_FILES" ]; then
@@ -85,13 +84,10 @@ let
         else
           FILE_COUNT=$(echo "$CHANGED_FILES" | wc -l)
           if [ "$FILE_COUNT" -eq 1 ]; then
-            # 只有 1 個檔案變更時：大膽全取（首字母大寫，保留中間的 -，最多 10 字元）
             BUILD_TAG=$(echo "$CHANGED_FILES" | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,9))}')
           else
-            # 多個檔案變更時：取前 2 個檔名各取前 4 字元，中間用 - 連接（最多 9 字元）
             BUILD_TAG=$(echo "$CHANGED_FILES" | head -n 2 | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,3))}' | paste -sd '-' - | cut -c 1-10)
           fi
-          # 避免結尾剛好切在 - 符號上
           BUILD_TAG=$(echo "$BUILD_TAG" | sed 's/-$//')
           [ -z "$BUILD_TAG" ] && BUILD_TAG="Update"
         fi
@@ -102,6 +98,52 @@ let
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add /etc/nixos/tag.nix 2>/dev/null || true
       fi
+    }
+  '';
+
+  # 新增：編譯前秒級提取未編譯的 Hyprland 新配置並進行預檢
+  checkHyprlandHelper = ''
+    verify_hyprland_before_build() {
+      echo "🔍 [前置檢查] 正在提取並驗證最新的 Hyprland 配置..."
+      local host
+      host=$(hostname)
+      local tmp_conf="/tmp/hyprland-precheck-$USER.conf"
+      rm -f "$tmp_conf"
+
+      # 1. 若 /etc/nixos 內直接存放了原生 hyprland.conf 檔案
+      local raw_conf
+      raw_conf=$(find /etc/nixos -maxdepth 4 -name "hyprland.conf" 2>/dev/null | head -n 1)
+
+      if [ -n "$raw_conf" ]; then
+        cp "$raw_conf" "$tmp_conf"
+      # 2. 若透過 Nix / Home Manager 語法生成，直接用 nix eval 提取尚未編譯的新配置文本
+      elif [ -f /etc/nixos/flake.nix ]; then
+        ${pkgs.nix}/bin/nix eval --raw "/etc/nixos#nixosConfigurations.$host.config.home-manager.users.$USER.xdg.configFile.\"hypr/hyprland.conf\".text" > "$tmp_conf" 2>/dev/null || \
+        ${pkgs.nix}/bin/nix eval --raw "/etc/nixos#homeConfigurations.\"$USER@$host\".config.xdg.configFile.\"hypr/hyprland.conf\".text" > "$tmp_conf" 2>/dev/null || \
+        ${pkgs.nix}/bin/nix eval --raw "/etc/nixos#homeConfigurations.$USER.config.xdg.configFile.\"hypr/hyprland.conf\".text" > "$tmp_conf" 2>/dev/null || true
+      fi
+
+      if [ -s "$tmp_conf" ] && command -v Hyprland >/dev/null 2>&1; then
+        local check_out
+        if ! check_out=$(XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/tmp}" Hyprland --verify-config -c "$tmp_conf" 2>&1); then
+          echo "❌ 攔截成功！剛修改的 Hyprland 配置存在語法或載入錯誤（尚未開始編譯）："
+          echo "----------------------------------------"
+          echo "$check_out"
+          echo "----------------------------------------"
+          rm -f "$tmp_conf"
+          send_notify "critical" "🛑 Hyprland 配置有誤" "已阻止編譯！請先修復配置文件中的錯誤。" "dialog-error"
+          read -p "⚠️ 是否忽略錯誤並強行繼續編譯？ [y/N] " emergency
+          if [[ ! "$emergency" =~ ^[Yy]$ ]]; then
+            exit 1
+          fi
+        else
+          echo "✅ 新版 Hyprland 配置預檢通過！"
+        fi
+        rm -f "$tmp_conf"
+      else
+        echo "⚠️ 未提取到新配置文本（可能為純 Lua 配置或非 Flake 結構），跳過預檢。"
+      fi
+      echo "----------------------------------------"
     }
   '';
 
@@ -138,6 +180,7 @@ in
       #!/usr/bin/env bash
       ${notifyHelper}
       ${generateTagHelper}
+      ${checkHyprlandHelper}
 
       if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
           echo "⏪ 正在熱回滾測試狀態，恢復至健康世代..."
@@ -152,6 +195,9 @@ in
               exit 1
           fi
       fi
+
+      # 【最優先執行】尚未開始任何編譯前，先檢查新配置
+      verify_hyprland_before_build
 
       OFFLINE_FLAGS=""
       CUSTOM_PROXY=""
@@ -181,22 +227,7 @@ in
       fi
       echo "----------------------------------------"
 
-      if [ -f ~/.config/hypr/hyprland.lua ] || [ -f ~/.config/hypr/hyprland.conf ]; then
-          echo "🔍 正在進行 Hyprland 配置安全檢查..."
-          if ! Hyprland --verify-config >/dev/null 2>&1; then
-              echo "❌ 警告：Hyprland 配置文件存在語法或加載錯誤！"
-              send_notify "critical" "⚠️ Hyprland 配置檢查失敗" "發現語法或載入錯誤，已暫停測試編譯。" "dialog-warning"
-              read -p "⚠️ 是否忽略錯誤並強行繼續測試構建？ [y/N] " emergency
-              if [[ ! "$emergency" =~ ^[Yy]$ ]]; then
-                  exit 1
-              fi
-          else
-              echo "✅ Hyprland 配置文件檢查通過。"
-          fi
-      fi
-
       cd /etc/nixos
-      # 產生本次測試編譯代號
       generate_build_tag
 
       HOST=$(hostname)
@@ -246,105 +277,85 @@ in
             #!/usr/bin/env bash
             ${notifyHelper}
             ${generateTagHelper}
-
-            if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
-                echo "📜 當前系統歷史世代清單："
-                echo "----------------------------------------"
-                nixos-rebuild list-generations
-                exit 0
-            fi
-
-            if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
-                TARGET_GEN="$2"
-                
-                if [[ -n "$TARGET_GEN" && "$TARGET_GEN" =~ ^[0-9]+$ ]]; then
-                    read -p "⚠️ 確定要將系統回滾至第 $TARGET_GEN 世代嗎？ [y/N] " confirm_rb
-                    if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
-                        echo "📦 已取消回滾操作。"
-                        exit 0
-                    fi
-
-                    echo "⏪ 正在精準回滾至第 $TARGET_GEN 世代..."
-                    if sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation "$TARGET_GEN" && \
-                       sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch; then
-                        echo "✅ 成功回滾並切換至第 $TARGET_GEN 世代！"
-                        send_notify "normal" "⏪ 系統回滾成功" "已切換至第 $TARGET_GEN 世代。" "emblem-default"
-                    else
-                        echo "❌ 回滾至第 $TARGET_GEN 世代失敗，請使用 'nix-save -l' 檢查該世代是否存在！"
-                        send_notify "critical" "❌ 系統回滾失敗" "無法切換至第 $TARGET_GEN 世代。" "dialog-error"
-                        exit 1
-                    fi
-                else
-                    read -p "⚠️ 未指定號碼，確定要回滾至上一個世代 (Generation N-1) 嗎？ [y/N] " confirm_rb
-                    if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
-                        echo "📦 已取消回滾操作。"
-                        exit 0
-                    fi
-
-                    echo "⏪ 正在回滾至上一個世代 (Generation N-1)..."
-                    if sudo nixos-rebuild switch --rollback; then
-                        echo "✅ 成功回滾至上一代！"
-                        send_notify "normal" "⏪ 系統回滾成功" "已恢復至上一個系統世代。" "emblem-default"
-                    else
-                        echo "❌ 回滾失敗！"
-                        send_notify "critical" "❌ 系統回滾失敗" "無法回滾至上一代，請查看終端機。" "dialog-error"
-                        exit 1
-                    fi
-                fi
-
-                systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
-                exit 0
-            fi
-
-            OFFLINE_MODE=false
-            OFFLINE_FLAGS=""
-            CUSTOM_PROXY=""
-            AUTO_YES=true
-
-            for ((i=1; i<=$#; i++)); do
-              arg="''${!i}"
-              if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
-                  next_i=$((i+1))
-                  port="''${!next_i}"
-                  if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
-                      CUSTOM_PROXY="http://127.0.0.1:$port"
-                  fi
-              elif [[ "$arg" == "-y" || "$arg" == "--yes" ]]; then
-                  AUTO_YES=true
-              elif [[ "$arg" == "-n" || "$arg" == "--no-push" ]]; then
-                  AUTO_YES=false
-              fi
-            done
-
-            PROXY_URL="''${CUSTOM_PROXY:-$http_proxy}"
-
-            if [[ "$*" =~ "--offline" ]] || [[ "$*" =~ "-o" ]]; then
-                echo "✈️ 已開啟離線/無網路編譯模式 (禁用 substitute)"
-                OFFLINE_MODE=true
-                OFFLINE_FLAGS="--offline --option substitute false"
-            else
-                if [ -n "$PROXY_URL" ]; then
-                    echo "🌐 代理模式已生效: $PROXY_URL"
-                else
-                    echo "🌿 直連模式 (如需代理可使用 nix-save -p 7890)"
-                fi
-            fi
-            [ "$AUTO_YES" = true ] && echo "⚡ 自動同步模式已啟用 (-y)：編譯成功後將直接推送至 GitHub"
-            echo "----------------------------------------"
-
-            if [ -f ~/.config/hypr/hyprland.lua ] || [ -f ~/.config/hypr/hyprland.conf ]; then
-                echo "🔍 正在進行 Hyprland 配置安全檢查..."
-            if ! Hyprland --verify-config >/dev/null 2>&1; then
-      echo "❌ 警告：Hyprland 配置文件存在語法錯誤！"
-      send_notify "critical" "⚠️ Hyprland 配置檢查失敗" "發現語法錯誤，請確認是否強行繼續。" "dialog-warning"
-      read -p "⚠️ 是否強行繼續構建以覆蓋修復？ [y/N] " emergency
-      [[ ! "$emergency" =~ ^[Yy]$ ]] && exit 1
+      ${checkHyprlandHelper}
+      if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
+      echo "📜 當前系統歷史世代清單："
+      echo "----------------------------------------"
+      nixos-rebuild list-generations
+      exit 0
+      fi
+      if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
+      TARGET_GEN="$2"
+      if [[ -n "$TARGET_GEN" && "$TARGET_GEN" =~ ^[0-9]+$ ]]; then
+      read -p "⚠️ 確定要將系統回滾至第 $TARGET_GEN 世代嗎？ [y/N] " confirm_rb
+      if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
+      echo "📦 已取消回滾操作。"
+      exit 0
+      fi
+      echo "⏪ 正在精準回滾至第 $TARGET_GEN 世代..."
+      if sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation "$TARGET_GEN" && 
+      sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch; then
+      echo "✅ 成功回滾並切換至第 $TARGET_GEN 世代！"
+      send_notify "normal" "⏪ 系統回滾成功" "已切換至第 $TARGET_GEN 世代。" "emblem-default"
       else
-      echo "✅ Hyprland 配置文件檢查通過。"
+      echo "❌ 回滾至第 $TARGET_GEN 世代失敗，請使用 'nix-save -l' 檢查該世代是否存在！"
+      send_notify "critical" "❌ 系統回滾失敗" "無法切換至第 $TARGET_GEN 世代。" "dialog-error"
+      exit 1
+      fi
+      else
+      read -p "⚠️ 未指定號碼，確定要回滾至上一個世代 (Generation N-1) 嗎？ [y/N] " confirm_rb
+      if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
+      echo "📦 已取消回滾操作。"
+      exit 0
+      fi
+      echo "⏪ 正在回滾至上一個世代 (Generation N-1)..."
+      if sudo nixos-rebuild switch --rollback; then
+      echo "✅ 成功回滾至上一代！"
+      send_notify "normal" "⏪ 系統回滾成功" "已恢復至上一個系統世代。" "emblem-default"
+      else
+      echo "❌ 回滾失敗！"
+      send_notify "critical" "❌ 系統回滾失敗" "無法回滾至上一代，請查看終端機。" "dialog-error"
+      exit 1
       fi
       fi
+      systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+      exit 0
+      fi
+      # 【最優先執行】尚未開始任何編譯前，先檢查新配置
+      verify_hyprland_before_build
+      OFFLINE_MODE=false
+      OFFLINE_FLAGS=""
+      CUSTOM_PROXY=""
+      AUTO_YES=true
+      for ((i=1; i<=$#; i++)); do
+      arg="''${!i}"
+      if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
+      next_i=$((i+1))
+      port="''${!next_i}"
+      if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
+      CUSTOM_PROXY="http://127.0.0.1:$port"
+      fi
+      elif [[ "$arg" == "-y" || "$arg" == "--yes" ]]; then
+      AUTO_YES=true
+      elif [[ "$arg" == "-n" || "$arg" == "--no-push" ]]; then
+      AUTO_YES=false
+      fi
+      done
+      PROXY_URL="''${CUSTOM_PROXY:-$http_proxy}"
+      if [[ "$" =~ "--offline" ]] || [[ "$" =~ "-o" ]]; then
+      echo "✈️ 已開啟離線/無網路編譯模式 (禁用 substitute)"
+      OFFLINE_MODE=true
+      OFFLINE_FLAGS="--offline --option substitute false"
+      else
+      if [ -n "$PROXY_URL" ]; then
+      echo "🌐 代理模式已生效: $PROXY_URL"
+      else
+      echo "🌿 直連模式 (如需代理可使用 nix-save -p 7890)"
+      fi
+      fi
+      [ "$AUTO_YES" = true ] && echo "⚡ 自動同步模式已啟用 (-y)：編譯成功後將直接推送至 GitHub"
+      echo "----------------------------------------"
       cd /etc/nixos
-      # 在編譯前先根據 diff 產生代號並寫入 /etc/nixos/tag.nix
       generate_build_tag
       GIT_REMOTE=""
       GIT_URL=""
@@ -491,20 +502,5 @@ in
       exit 1
       fi
     '')
-    # # --- 4. trans-gui ---
-    # (pkgs.writeScriptBin "trans-gui" ''
-    #   #!${pkgs.bash}/bin/bash
-    #   grim -g "$(${pkgs.slurp}/bin/slurp)" /tmp/sel.png
-    #   tesseract /tmp/sel.png /tmp/out -l eng 2>/dev/null
-    #   result=$(${pkgs.crow-translate}/bin/crow -e bing -t zh-CN -b -f /tmp/out.txt 2>/dev/null)
-    #   echo "$result" | ${pkgs.wl-clipboard}/bin/wl-copy
-    #   echo "$result" | ${pkgs.yad}/bin/yad --text-info 
-    #   --title="翻譯結果" 
-    #   --width=600 
-    #   --height=350 
-    #   --fontname="Noto Sans CJK TC 18" 
-    #   --wrap 
-    #   --button="關閉":0
-    # '')
   ];
 }

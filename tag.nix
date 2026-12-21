@@ -1,1 +1,1 @@
-[ "Hyprland" ]
+[ "Nix-save" ]

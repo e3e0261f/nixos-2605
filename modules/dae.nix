@@ -267,10 +267,10 @@ in
           # # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
           # pname(Albion-Online, albion-online) -> dl
           # # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連
-          domain(suffix: albiononline.com) -> direct
-          domain(keyword: "albion.zone") -> direct
+          # domain(suffix: albiononline.com) -> direct
+          # domain(keyword: "albion.zone") -> direct
           # # 關鍵規則：將遊戲進程的 UDP 流量強制直連（解決高延遲）
-          pname(Albion-Online, albion-online) -> direct
+          # pname(Albion-Online, albion-online) -> direct
 
           # 1. 根據進程名稱強制走代理（針對 Linux / Wine / Proton 遊戲主程式）
           pname(lotroclient64.exe, lotroclient.exe, LotroLauncher.exe, wine64-preloader, wineserver) -> dl

@@ -307,7 +307,7 @@
 
   # 確保開機就載入 PS4/PS5 官方核心驅動，不會發生連上藍牙卻沒觸發驅動的問題
   # 載入 BBR 核心模組
-  boot.kernelModules = [ "tcp_bbr" "uinput" "hid-playstation" "hid_sony" ];
+  boot.kernelModules = [ "tcp_bbr" ];
 
     # --- 7. 使用者與 Git 設定 ---
   users.users."rhys" = {
@@ -378,7 +378,7 @@
 
 
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
-  boot.blacklistedKernelModules = [ "hid_playstation" ];
+  boot.blacklistedKernelModules = [ "" ];
     # 开启 uinput 支持，允许创建虚拟手柄
   hardware.uinput.enable = true;
   # 启用 input-remapper 服务（自带图形界面，方便映射左摇杆和开关快捷键）

@@ -1,1 +1,1 @@
-[ "Quickshell" ]
+[ "Dae-Nix" ]

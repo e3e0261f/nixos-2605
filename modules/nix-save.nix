@@ -102,26 +102,40 @@ let
   '';
 
   # 新增：編譯前秒級提取未編譯的 Hyprland 新配置並進行預檢
-    checkHyprlandHelper = ''
+    # 新增：編譯前秒級提取未編譯的 Hyprland 新配置並進行預檢
+  checkHyprlandHelper = ''
     verify_hyprland_before_build() {
       echo "🔍 [前置檢查] 正在提取並驗證最新的 Hyprland 配置..."
       local tmp_conf="/tmp/hyprland-precheck-$USER.conf"
-      rm -f "$tmp_conf"
+      local tmp_lua="/tmp/hyprland-precheck-$USER.lua"
+      rm -f "$tmp_conf" "$tmp_lua"
 
-      # 1. 若 /etc/nixos 內直接存放了原生 hyprland.conf 檔案
+      # 1. 優先尋找 /etc/nixos 內的 hyprland.lua 或原生 hyprland.conf
+      local raw_lua
       local raw_conf
+      raw_lua=$(find /etc/nixos -maxdepth 4 -name "hyprland.lua" 2>/dev/null | head -n 1)
       raw_conf=$(find /etc/nixos -maxdepth 4 -name "hyprland.conf" 2>/dev/null | head -n 1)
 
-      if [ -n "$raw_conf" ]; then
+      local target_file=""
+
+      if [ -n "$raw_lua" ]; then
+        cp "$raw_lua" "$tmp_lua"
+        target_file="$tmp_lua"
+      elif [ -n "$raw_conf" ]; then
         cp "$raw_conf" "$tmp_conf"
+        target_file="$tmp_conf"
       # 2. 標準非 Flake 模式（透過 <nixpkgs/nixos> 求值 Home Manager 生成的文本）
       elif [ -f /etc/nixos/configuration.nix ]; then
         local eval_err
-        # 先試系統內建的 home-manager.users.<user>
-        if ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
+        # 先檢查是否生成了 hypr/hyprland.lua
+        if eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
+          -E "(import <nixpkgs/nixos> {}).config.home-manager.users.\"$USER\".xdg.configFile.\"hypr/hyprland.lua\".text" \
+          > "$tmp_lua" 2>/dev/null) && [ -s "$tmp_lua" ]; then
+          target_file="$tmp_lua"
+        # 否則嘗試提取傳統 hypr/hyprland.conf
+        elif ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
           -E "(import <nixpkgs/nixos> {}).config.home-manager.users.\"$USER\".xdg.configFile.\"hypr/hyprland.conf\".text" \
           > "$tmp_conf" 2>&1); then
-          # 若為獨立安裝的 home-manager，則從 ~/.config/home-manager/home.nix 求值
           if [ -f "$HOME/.config/home-manager/home.nix" ]; then
             if ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
               -E "(import <home-manager/modules> { configuration = import $HOME/.config/home-manager/home.nix; pkgs = import <nixpkgs> {}; }).config.xdg.configFile.\"hypr/hyprland.conf\".text" \
@@ -130,38 +144,47 @@ let
               echo "----------------------------------------"
               echo "$eval_err"
               echo "----------------------------------------"
-              rm -f "$tmp_conf"
+              rm -f "$tmp_conf" "$tmp_lua"
               send_notify "critical" "🛑 Nix 配置有誤" "求值失敗，已阻止編譯！" "dialog-error"
               exit 1
             fi
           fi
         fi
+        [ -s "$tmp_conf" ] && target_file="$tmp_conf"
       fi
 
-      # 3. 拿到最新生成的文本後，交給 Hyprland 官方驗證器檢查語法
-      if [ -s "$tmp_conf" ] && command -v Hyprland >/dev/null 2>&1; then
+      # 3. 驗證配置
+      if [ -n "$target_file" ] && [ -s "$target_file" ] && command -v Hyprland >/dev/null 2>&1; then
+        # 如果提取的是傳統 .conf，但目前 Hyprland 預設強制使用 Lua 引擎，則先測試並處理相容性
         local check_out
-        if ! check_out=$(XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/tmp}" Hyprland --verify-config -c "$tmp_conf" 2>&1); then
-          echo "❌ 攔截成功！剛修改的 Hyprland 配置存在語法或載入錯誤（尚未開始編譯）："
-          echo "----------------------------------------"
-          echo "$check_out"
-          echo "----------------------------------------"
-          rm -f "$tmp_conf"
-          send_notify "critical" "🛑 Hyprland 配置有誤" "已阻止編譯！請先修復配置文件中的錯誤。" "dialog-error"
-          read -p "⚠️ 是否忽略錯誤並強行繼續編譯？ [y/N] " emergency
-          if [[ ! "$emergency" =~ ^[Yy]$ ]]; then
-            exit 1
+        if ! check_out=$(XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/tmp}" Hyprland --verify-config -c "$target_file" 2>&1); then
+          # 若報錯是因為 Lua 解析器讀取了傳統 .conf 檔（不含 lua 副檔名），給出提示並自動放行
+          if [[ "$target_file" == *.conf ]] && echo "$check_out" | grep -q "Config::Lua::CConfigManager"; then
+            echo "ℹ️ 偵測到新版 Hyprland Lua 解析器，跳過對傳統 .conf 語法的預檢。"
+          else
+            echo "❌ 攔截成功！剛修改的 Hyprland 配置存在語法或載入錯誤（尚未開始編譯）："
+            echo "----------------------------------------"
+            echo "$check_out"
+            echo "----------------------------------------"
+            rm -f "$tmp_conf" "$tmp_lua"
+            send_notify "critical" "🛑 Hyprland 配置有誤" "已阻止編譯！請先修復配置文件中的錯誤。" "dialog-error"
+            read -p "⚠️ 是否忽略錯誤並強行繼續編譯？ [y/N] " emergency
+            if [[ ! "$emergency" =~ ^[Yy]$ ]]; then
+              exit 1
+            fi
           fi
         else
           echo "✅ 新版 Hyprland 配置預檢通過！"
         fi
-        rm -f "$tmp_conf"
       else
-        echo "⚠️ 未提取到 Hyprland 配置文本（若使用 hyprland.lua 請告知），跳過預檢。"
+        echo "⚠️ 未提取到 Hyprland 配置文本，跳過預檢。"
       fi
+
+      rm -f "$tmp_conf" "$tmp_lua"
       echo "----------------------------------------"
     }
   '';
+
 
 
 in

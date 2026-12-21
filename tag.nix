@@ -1,1 +1,1 @@
-[ "Nix-save" ]
+[ "Hypr-Nix" ]

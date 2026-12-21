@@ -102,11 +102,9 @@ let
   '';
 
   # 新增：編譯前秒級提取未編譯的 Hyprland 新配置並進行預檢
-  checkHyprlandHelper = ''
+    checkHyprlandHelper = ''
     verify_hyprland_before_build() {
       echo "🔍 [前置檢查] 正在提取並驗證最新的 Hyprland 配置..."
-      local host
-      host=$(hostname)
       local tmp_conf="/tmp/hyprland-precheck-$USER.conf"
       rm -f "$tmp_conf"
 
@@ -116,13 +114,31 @@ let
 
       if [ -n "$raw_conf" ]; then
         cp "$raw_conf" "$tmp_conf"
-      # 2. 若透過 Nix / Home Manager 語法生成，直接用 nix eval 提取尚未編譯的新配置文本
-      elif [ -f /etc/nixos/flake.nix ]; then
-        ${pkgs.nix}/bin/nix eval --raw "/etc/nixos#nixosConfigurations.$host.config.home-manager.users.$USER.xdg.configFile.\"hypr/hyprland.conf\".text" > "$tmp_conf" 2>/dev/null || \
-        ${pkgs.nix}/bin/nix eval --raw "/etc/nixos#homeConfigurations.\"$USER@$host\".config.xdg.configFile.\"hypr/hyprland.conf\".text" > "$tmp_conf" 2>/dev/null || \
-        ${pkgs.nix}/bin/nix eval --raw "/etc/nixos#homeConfigurations.$USER.config.xdg.configFile.\"hypr/hyprland.conf\".text" > "$tmp_conf" 2>/dev/null || true
+      # 2. 標準非 Flake 模式（透過 <nixpkgs/nixos> 求值 Home Manager 生成的文本）
+      elif [ -f /etc/nixos/configuration.nix ]; then
+        local eval_err
+        # 先試系統內建的 home-manager.users.<user>
+        if ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
+          -E "(import <nixpkgs/nixos> {}).config.home-manager.users.\"$USER\".xdg.configFile.\"hypr/hyprland.conf\".text" \
+          > "$tmp_conf" 2>&1); then
+          # 若為獨立安裝的 home-manager，則從 ~/.config/home-manager/home.nix 求值
+          if [ -f "$HOME/.config/home-manager/home.nix" ]; then
+            if ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
+              -E "(import <home-manager/modules> { configuration = import $HOME/.config/home-manager/home.nix; pkgs = import <nixpkgs> {}; }).config.xdg.configFile.\"hypr/hyprland.conf\".text" \
+              > "$tmp_conf" 2>&1); then
+              echo "❌ Nix 配置語法或求值錯誤（尚未開始編譯）："
+              echo "----------------------------------------"
+              echo "$eval_err"
+              echo "----------------------------------------"
+              rm -f "$tmp_conf"
+              send_notify "critical" "🛑 Nix 配置有誤" "求值失敗，已阻止編譯！" "dialog-error"
+              exit 1
+            fi
+          fi
+        fi
       fi
 
+      # 3. 拿到最新生成的文本後，交給 Hyprland 官方驗證器檢查語法
       if [ -s "$tmp_conf" ] && command -v Hyprland >/dev/null 2>&1; then
         local check_out
         if ! check_out=$(XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/tmp}" Hyprland --verify-config -c "$tmp_conf" 2>&1); then
@@ -141,11 +157,12 @@ let
         fi
         rm -f "$tmp_conf"
       else
-        echo "⚠️ 未提取到新配置文本（可能為純 Lua 配置或非 Flake 結構），跳過預檢。"
+        echo "⚠️ 未提取到 Hyprland 配置文本（若使用 hyprland.lua 請告知），跳過預檢。"
       fi
       echo "----------------------------------------"
     }
   '';
+
 
 in
 {

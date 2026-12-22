@@ -493,7 +493,7 @@ in
       cm                  = "auto",    -- 全局开启 HDR auto wide
       supports_wide_color = 1,
       supports_hdr        = 1,
-      vrr                 = 3,        -- 3: 全屏游戏或视频时自动开启 VRR（比 2 更适合观影防撕裂）
+      --vrr                 = 3,        -- 3: 全屏游戏或视频时自动开启 VRR（比 2 更适合观影防撕裂）
 
       -- === 1. 日常 SDR 桌面补光与色彩补偿 ===
       --sdrbrightness       = 0.96,     -- 日常桌面补光倍率（范围 1.0~2.0，偏暗可调至 1.3~1.4）

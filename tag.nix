@@ -1,1 +1,1 @@
-[ "Hyprland" ]
+[ "Conf-Kana" ]

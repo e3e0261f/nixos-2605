@@ -101,92 +101,6 @@ let
     }
   '';
 
-  # 新增：編譯前秒級提取未編譯的 Hyprland 新配置並進行預檢
-    # 新增：編譯前秒級提取未編譯的 Hyprland 新配置並進行預檢
-  checkHyprlandHelper = ''
-    verify_hyprland_before_build() {
-      echo "🔍 [前置檢查] 正在提取並驗證最新的 Hyprland 配置..."
-      local tmp_conf="/tmp/hyprland-precheck-$USER.conf"
-      local tmp_lua="/tmp/hyprland-precheck-$USER.lua"
-      rm -f "$tmp_conf" "$tmp_lua"
-
-      # 1. 優先尋找 /etc/nixos 內的 hyprland.lua 或原生 hyprland.conf
-      local raw_lua
-      local raw_conf
-      raw_lua=$(find /etc/nixos -maxdepth 4 -name "hyprland.lua" 2>/dev/null | head -n 1)
-      raw_conf=$(find /etc/nixos -maxdepth 4 -name "hyprland.conf" 2>/dev/null | head -n 1)
-
-      local target_file=""
-
-      if [ -n "$raw_lua" ]; then
-        cp "$raw_lua" "$tmp_lua"
-        target_file="$tmp_lua"
-      elif [ -n "$raw_conf" ]; then
-        cp "$raw_conf" "$tmp_conf"
-        target_file="$tmp_conf"
-      # 2. 標準非 Flake 模式（透過 <nixpkgs/nixos> 求值 Home Manager 生成的文本）
-      elif [ -f /etc/nixos/configuration.nix ]; then
-        local eval_err
-        # 先檢查是否生成了 hypr/hyprland.lua
-        if eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
-          -E "(import <nixpkgs/nixos> {}).config.home-manager.users.\"$USER\".xdg.configFile.\"hypr/hyprland.lua\".text" \
-          > "$tmp_lua" 2>/dev/null) && [ -s "$tmp_lua" ]; then
-          target_file="$tmp_lua"
-        # 否則嘗試提取傳統 hypr/hyprland.conf
-        elif ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
-          -E "(import <nixpkgs/nixos> {}).config.home-manager.users.\"$USER\".xdg.configFile.\"hypr/hyprland.conf\".text" \
-          > "$tmp_conf" 2>&1); then
-          if [ -f "$HOME/.config/home-manager/home.nix" ]; then
-            if ! eval_err=$(${pkgs.nix}/bin/nix-instantiate --eval --raw \
-              -E "(import <home-manager/modules> { configuration = import $HOME/.config/home-manager/home.nix; pkgs = import <nixpkgs> {}; }).config.xdg.configFile.\"hypr/hyprland.conf\".text" \
-              > "$tmp_conf" 2>&1); then
-              echo "❌ Nix 配置語法或求值錯誤（尚未開始編譯）："
-              echo "----------------------------------------"
-              echo "$eval_err"
-              echo "----------------------------------------"
-              rm -f "$tmp_conf" "$tmp_lua"
-              send_notify "critical" "🛑 Nix 配置有誤" "求值失敗，已阻止編譯！" "dialog-error"
-              exit 1
-            fi
-          fi
-        fi
-        [ -s "$tmp_conf" ] && target_file="$tmp_conf"
-      fi
-
-      # 3. 驗證配置
-      if [ -n "$target_file" ] && [ -s "$target_file" ] && command -v Hyprland >/dev/null 2>&1; then
-        # 如果提取的是傳統 .conf，但目前 Hyprland 預設強制使用 Lua 引擎，則先測試並處理相容性
-        local check_out
-        if ! check_out=$(XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/tmp}" Hyprland --verify-config -c "$target_file" 2>&1); then
-          # 若報錯是因為 Lua 解析器讀取了傳統 .conf 檔（不含 lua 副檔名），給出提示並自動放行
-          if [[ "$target_file" == *.conf ]] && echo "$check_out" | grep -q "Config::Lua::CConfigManager"; then
-            echo "ℹ️ 偵測到新版 Hyprland Lua 解析器，跳過對傳統 .conf 語法的預檢。"
-          else
-            echo "❌ 攔截成功！剛修改的 Hyprland 配置存在語法或載入錯誤（尚未開始編譯）："
-            echo "----------------------------------------"
-            echo "$check_out"
-            echo "----------------------------------------"
-            rm -f "$tmp_conf" "$tmp_lua"
-            send_notify "critical" "🛑 Hyprland 配置有誤" "已阻止編譯！請先修復配置文件中的錯誤。" "dialog-error"
-            read -p "⚠️ 是否忽略錯誤並強行繼續編譯？ [y/N] " emergency
-            if [[ ! "$emergency" =~ ^[Yy]$ ]]; then
-              exit 1
-            fi
-          fi
-        else
-          echo "✅ 新版 Hyprland 配置預檢通過！"
-        fi
-      else
-        echo "⚠️ 未提取到 Hyprland 配置文本，跳過預檢。"
-      fi
-
-      rm -f "$tmp_conf" "$tmp_lua"
-      echo "----------------------------------------"
-    }
-  '';
-
-
-
 in
 {
   # 1. 限制開機引導選單最多只顯示最近 20 個版本
@@ -220,7 +134,6 @@ in
       #!/usr/bin/env bash
       ${notifyHelper}
       ${generateTagHelper}
-      ${checkHyprlandHelper}
 
       if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
           echo "⏪ 正在熱回滾測試狀態，恢復至健康世代..."
@@ -235,9 +148,6 @@ in
               exit 1
           fi
       fi
-
-      # 【最優先執行】尚未開始任何編譯前，先檢查新配置
-      verify_hyprland_before_build
 
       OFFLINE_FLAGS=""
       CUSTOM_PROXY=""
@@ -317,62 +227,63 @@ in
             #!/usr/bin/env bash
             ${notifyHelper}
             ${generateTagHelper}
-      ${checkHyprlandHelper}
-      if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
-      echo "📜 當前系統歷史世代清單："
-      echo "----------------------------------------"
-      nixos-rebuild list-generations
-      exit 0
-      fi
-      if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
-      TARGET_GEN="$2"
-      if [[ -n "$TARGET_GEN" && "$TARGET_GEN" =~ ^[0-9]+$ ]]; then
-      read -p "⚠️ 確定要將系統回滾至第 $TARGET_GEN 世代嗎？ [y/N] " confirm_rb
-      if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
-      echo "📦 已取消回滾操作。"
-      exit 0
-      fi
-      echo "⏪ 正在精準回滾至第 $TARGET_GEN 世代..."
-      if sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation "$TARGET_GEN" && 
-      sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch; then
-      echo "✅ 成功回滾並切換至第 $TARGET_GEN 世代！"
-      send_notify "normal" "⏪ 系統回滾成功" "已切換至第 $TARGET_GEN 世代。" "emblem-default"
-      else
-      echo "❌ 回滾至第 $TARGET_GEN 世代失敗，請使用 'nix-save -l' 檢查該世代是否存在！"
-      send_notify "critical" "❌ 系統回滾失敗" "無法切換至第 $TARGET_GEN 世代。" "dialog-error"
-      exit 1
-      fi
-      else
-      read -p "⚠️ 未指定號碼，確定要回滾至上一個世代 (Generation N-1) 嗎？ [y/N] " confirm_rb
-      if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
-      echo "📦 已取消回滾操作。"
-      exit 0
-      fi
-      echo "⏪ 正在回滾至上一個世代 (Generation N-1)..."
-      if sudo nixos-rebuild switch --rollback; then
-      echo "✅ 成功回滾至上一代！"
-      send_notify "normal" "⏪ 系統回滾成功" "已恢復至上一個系統世代。" "emblem-default"
-      else
-      echo "❌ 回滾失敗！"
-      send_notify "critical" "❌ 系統回滾失敗" "無法回滾至上一代，請查看終端機。" "dialog-error"
-      exit 1
-      fi
-      fi
-      systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
-      exit 0
-      fi
-      # 【最優先執行】尚未開始任何編譯前，先檢查新配置
-      verify_hyprland_before_build
-      OFFLINE_MODE=false
-      OFFLINE_FLAGS=""
-      CUSTOM_PROXY=""
-      AUTO_YES=true
-      for ((i=1; i<=$#; i++)); do
-      arg="''${!i}"
-      if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
-      next_i=$((i+1))
-      port="''${!next_i}"
-      if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
+
+            if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
+              echo "📜 當前系統歷史世代清單："
+              echo "----------------------------------------"
+              nixos-rebuild list-generations
+              exit 0
+            fi
+
+            if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
+              TARGET_GEN="$2"
+              if [[ -n "$TARGET_GEN" && "$TARGET_GEN" =~ ^[0-9]+$ ]]; then
+                read -p "⚠️ 確定要將系統回滾至第 $TARGET_GEN 世代嗎？ [y/N] " confirm_rb
+                if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
+                  echo "📦 已取消回滾操作。"
+                  exit 0
+                fi
+                echo "⏪ 正在精準回滾至第 $TARGET_GEN 世代..."
+                if sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation "$TARGET_GEN" && \
+                   sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch; then
+                  echo "✅ 成功回滾並切換至第 $TARGET_GEN 世代！"
+                  send_notify "normal" "⏪ 系統回滾成功" "已切換至第 $TARGET_GEN 世代。" "emblem-default"
+                else
+                  echo "❌ 回滾至第 $TARGET_GEN 世代失敗，請使用 'nix-save -l' 檢查該世代是否存在！"
+                  send_notify "critical" "❌ 系統回滾失敗" "無法切換至第 $TARGET_GEN 世代。" "dialog-error"
+                  exit 1
+                fi
+              else
+                read -p "⚠️ 未指定號碼，確定要回滾至上一個世代 (Generation N-1) 嗎？ [y/N] " confirm_rb
+                if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
+                  echo "📦 已取消回滾操作。"
+                  exit 0
+                fi
+                echo "⏪ 正在回滾至上一個世代 (Generation N-1)..."
+                if sudo nixos-rebuild switch --rollback; then
+                  echo "✅ 成功回滾至上一代！"
+                  send_notify "normal" "⏪ 系統回滾成功" "已恢復至上一個系統世代。" "emblem-default"
+                else
+                  echo "❌ 回滾失敗！"
+                  send_notify "critical" "❌ 系統回滾失敗" "無法回滾至上一代，請查看終端機。" "dialog-error"
+                  exit 1
+                fi
+              fi
+              systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+              exit 0
+            fi
+
+            OFFLINE_MODE=false
+            OFFLINE_FLAGS=""
+            CUSTOM_PROXY=""
+            AUTO_YES=true
+
+            for ((i=1; i<=$#; i++)); do
+              arg="''${!i}"
+              if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
+                next_i=$((i+1))
+                port="''${!next_i}"
+                if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
       CUSTOM_PROXY="http://127.0.0.1:$port"
       fi
       elif [[ "$arg" == "-y" || "$arg" == "--yes" ]]; then

@@ -3,6 +3,11 @@
 {
   boot.kernelModules = [ "uinput" ];
   hardware.uinput.enable = true;
+ # 确保 kanata 服务拥有完整的 uinput 与 input 权限
+  users.groups.uinput = { };
+  systemd.services.kanata-global-ad.serviceConfig = {
+    SupplementaryGroups = [ "input" "uinput" ];
+  };
 
   services.kanata = {
     enable = true;

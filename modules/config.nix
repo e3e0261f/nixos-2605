@@ -38,12 +38,11 @@
       ./discord.nix
       ./fonts.nix
       ./fish.nix
-      # ./a.nix
       ./git.nix
       ./defaults.nix
       ./ollama.nix
       ./BlueZ.nix
-      ./kanata.nix
+      # ./kanata.nix
       # ./openmega.nix
       # =======================================================
       # ⭐️ 軟體安裝分層控制中心（在新電腦上裝機時由上往下解封）

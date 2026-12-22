@@ -490,7 +490,7 @@ in
       position            = "0x0",
       scale               = 1.0,
       bitdepth            = 10,
-      cm                  = "auto",    -- 全局开启 HDR auto wide
+      cm                  = "wide",    -- 全局开启 HDR auto wide
       supports_wide_color = 1,
       supports_hdr        = 1,
       --vrr                 = 3,        -- 3: 全屏游戏或视频时自动开启 VRR（比 2 更适合观影防撕裂）

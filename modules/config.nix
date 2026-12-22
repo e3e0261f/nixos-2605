@@ -4,7 +4,7 @@
 { config, pkgs, lib, ... }:
 
 {
-  environment.systemPackages = with pkgs; [
+    environment.systemPackages = with pkgs; [
     # a command install
     # inputs.a-cli.packages.${pkgs.system}.default
     # helix git dae fish kitty git-crypt

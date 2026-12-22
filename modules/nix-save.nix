@@ -9,7 +9,7 @@ let
     }
     function p32(v) {
       p16(v % 65536)
-      p16(int(v / 65536) % 65536)
+      p16(int(v / 65536) % 256)
     }
     function warm_note(t, f, tau, atk,    env, tone) {
       if (t < 0) return 0
@@ -70,15 +70,13 @@ let
     }
   '';
 
-  # 自動分析 git diff 並產生 <= 10 字元代號（保留 - 符號）寫入 /etc/nixos/tag.nix
   generateTagHelper = ''
     generate_build_tag() {
       BUILD_TAG="Update"
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add -A 2>/dev/null || true
-        
         CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9-\n')
-        
+
         if [ -z "$CHANGED_FILES" ]; then
           BUILD_TAG="NoChange"
         else
@@ -93,7 +91,6 @@ let
         fi
       fi
 
-      echo "🏷️ 本次編譯抽象代號: $BUILD_TAG"
       echo "[ \"$BUILD_TAG\" ]" > /etc/nixos/tag.nix
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add /etc/nixos/tag.nix 2>/dev/null || true
@@ -103,10 +100,8 @@ let
 
 in
 {
-  # 1. 限制開機引導選單最多只顯示最近 20 個版本
   boot.loader.systemd-boot.configurationLimit = 20;
 
-  # 2. 每週自動保留最新 20 個歷史紀錄，刪除多餘的並釋放空間
   systemd.services.nix-keep-20-generations = {
     description = "Keep only the last 20 NixOS generations";
     serviceConfig.Type = "oneshot";
@@ -136,101 +131,98 @@ in
       ${generateTagHelper}
 
       if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
-          echo "⏪ 正在熱回滾測試狀態，恢復至健康世代..."
-          if sudo /nix/var/nix/profiles/system/bin/switch-to-configuration test; then
-              echo "✅ 已成功還原！所有臨時測試變更已撤銷。"
-              systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
-              send_notify "normal" "⏪ NixOS 熱回滾完成" "已撤銷臨時測試變更，恢復健康狀態。" "system-reboot"
-              exit 0
-          else
-              echo "❌ 熱回滾失敗！建議直接重開機 (sudo reboot)。"
-              send_notify "critical" "❌ NixOS 熱回滾失敗" "請檢查終端機報錯或手動重開機。" "dialog-error"
-              exit 1
-          fi
+        echo "  [Rollback] Reverting temporary test state..."
+        if sudo /nix/var/nix/profiles/system/bin/switch-to-configuration test; then
+          echo "  [Done]     System restored to healthy generation."
+          systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+          send_notify "normal" "NixOS Rollback" "Temporary test changes reverted." "system-reboot"
+          exit 0
+        else
+          echo "  [Error]    Rollback failed. Consider running 'sudo reboot'."
+          send_notify "critical" "Rollback Failed" "Please check terminal output or reboot." "dialog-error"
+          exit 1
+        fi
       fi
 
+      OFFLINE_MODE=false
       OFFLINE_FLAGS=""
       CUSTOM_PROXY=""
 
       for ((i=1; i<=$#; i++)); do
-          arg="''${!i}"
-          if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
-              next_i=$((i+1))
-              port="''${!next_i}"
-              if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
-                  CUSTOM_PROXY="http://127.0.0.1:$port"
-              fi
-          fi
+        arg="''${!i}"
+        if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
+          next_i=$((i+1))
+          port="''${!next_i}"
+          [[ -n "$port" && "$port" =~ ^[0-9]+$ ]] && CUSTOM_PROXY="http://127.0.0.1:$port"
+        fi
       done
 
       PROXY_URL="''${CUSTOM_PROXY:-$http_proxy}"
-
+      NET_LABEL="Direct"
       if [[ "$*" =~ "--offline" ]] || [[ "$*" =~ "-o" ]]; then
-          echo "✈️ 已開啟離線/無網路編譯模式 (禁用 substitute)"
-          OFFLINE_FLAGS="--offline --option substitute false"
-      else
-          if [ -n "$PROXY_URL" ]; then
-              echo "🌐 代理模式已生效: $PROXY_URL"
-          else
-              echo "🌿 直連模式 (如需代理可使用 nix-test -p 7890)"
-          fi
+        OFFLINE_MODE=true
+        OFFLINE_FLAGS="--offline --option substitute false"
+        NET_LABEL="Offline"
+      elif [ -n "$PROXY_URL" ]; then
+        NET_LABEL="Proxy ($PROXY_URL)"
       fi
-      echo "----------------------------------------"
 
       cd /etc/nixos
       generate_build_tag
 
       HOST=$(hostname)
       BUILD_TARGET=""
+      ARCH_LABEL="Standard"
       HAS_STANDALONE_HM=false
 
       if [ -f /etc/nixos/flake.nix ]; then
-          echo "❄️ 偵測到 flake.nix，自動啟用 Flake 模式 (.#$HOST)"
-          BUILD_TARGET="--flake .#$HOST"
-          if grep -q "homeConfigurations" /etc/nixos/flake.nix && command -v home-manager >/dev/null 2>&1; then
-              HAS_STANDALONE_HM=true
-          fi
+        BUILD_TARGET="--flake .#$HOST"
+        ARCH_LABEL="Flake (.#$HOST)"
+        grep -q "homeConfigurations" /etc/nixos/flake.nix && command -v home-manager >/dev/null 2>&1 && HAS_STANDALONE_HM=true
       else
-          echo "📦 未偵測到 flake.nix，使用標準 NixOS 模式"
-          if [ -f "$HOME/.config/home-manager/home.nix" ] && command -v home-manager >/dev/null 2>&1; then
-              HAS_STANDALONE_HM=true
-          fi
+        [ -f "$HOME/.config/home-manager/home.nix" ] && command -v home-manager >/dev/null 2>&1 && HAS_STANDALONE_HM=true
       fi
 
+      ACTION_CMD="nixos-rebuild test''${BUILD_TARGET:+ $BUILD_TARGET}"
+
+      echo ""
+      echo "  ────────────────── NixOS Test ───────────────────"
+      printf "  %-6s : %s\n" "Tag"    "$BUILD_TAG"
+      printf "  %-6s : %s | %s | Ephemeral\n" "Mode" "$ARCH_LABEL" "$NET_LABEL"
+      printf "  %-6s : %s\n" "Action" "$ACTION_CMD"
+      echo "  ─────────────────────────────────────────────────"
+
       START_TIME=$SECONDS
-      echo "🧪 正在執行安全測試 (nixos-rebuild test $BUILD_TARGET)..."
       if sudo http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" nixos-rebuild test $BUILD_TARGET $OFFLINE_FLAGS; then
-          ELAPSED=$((SECONDS - START_TIME))
-          echo "✅ NixOS 測試成功！目前效果已臨時生效。"
-          if [ "$HAS_STANDALONE_HM" = true ]; then
-              echo "🏠 偵測到獨立 Home Manager，正在同步測試用戶配置..."
-              if [ -f /etc/nixos/flake.nix ]; then
-                  http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch --flake "/etc/nixos#$USER@$HOST" $OFFLINE_FLAGS || \
-                  http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch --flake "/etc/nixos#$USER" $OFFLINE_FLAGS || true
-              else
-                  http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch $OFFLINE_FLAGS || true
-              fi
+        ELAPSED=$((SECONDS - START_TIME))
+        if [ "$HAS_STANDALONE_HM" = true ]; then
+          echo "  [Sync]   Applying Home Manager user configuration..."
+          if [ -f /etc/nixos/flake.nix ]; then
+            http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch --flake "/etc/nixos#$USER@$HOST" $OFFLINE_FLAGS || \
+            http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch --flake "/etc/nixos#$USER" $OFFLINE_FLAGS || true
+          else
+            http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch $OFFLINE_FLAGS || true
           fi
-          systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
-          play_success_sound
-          send_notify "normal" "✅ nix-test 完成 [$BUILD_TAG]" "系統測試環境已臨時生效（耗時 ''${ELAPSED} 秒）。" "emblem-default"
+        fi
+        systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+        play_success_sound
+        echo "  [Done]   Test active [$BUILD_TAG] in ''${ELAPSED}s."
+        send_notify "normal" "nix-test Ready [$BUILD_TAG]" "Temporary environment active (''${ELAPSED}s)." "emblem-default"
       else
-          ELAPSED=$((SECONDS - START_TIME))
-          echo "❌ 測試失敗，請檢查報錯。"
-          send_notify "critical" "❌ nix-test 失敗 [$BUILD_TAG]" "編譯過程中發生錯誤（耗時 ''${ELAPSED} 秒），請查看終端機。" "dialog-error"
-          exit 1
+        ELAPSED=$((SECONDS - START_TIME))
+        echo "  [Error]  Test failed [$BUILD_TAG] after ''${ELAPSED}s."
+        send_notify "critical" "nix-test Failed [$BUILD_TAG]" "Build failed after ''${ELAPSED}s." "dialog-error"
+        exit 1
       fi
     '')
 
-    # --- 2. nix-save (支援 -y / --yes 自動上傳) ---
+    # --- 2. nix-save ---
     (pkgs.writeShellScriptBin "nix-save" ''
             #!/usr/bin/env bash
             ${notifyHelper}
             ${generateTagHelper}
 
             if [ "$1" = "--list" ] || [ "$1" = "-l" ]; then
-              echo "📜 當前系統歷史世代清單："
-              echo "----------------------------------------"
               nixos-rebuild list-generations
               exit 0
             fi
@@ -238,34 +230,26 @@ in
             if [ "$1" = "--rollback" ] || [ "$1" = "-r" ]; then
               TARGET_GEN="$2"
               if [[ -n "$TARGET_GEN" && "$TARGET_GEN" =~ ^[0-9]+$ ]]; then
-                read -p "⚠️ 確定要將系統回滾至第 $TARGET_GEN 世代嗎？ [y/N] " confirm_rb
-                if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
-                  echo "📦 已取消回滾操作。"
-                  exit 0
-                fi
-                echo "⏪ 正在精準回滾至第 $TARGET_GEN 世代..."
+                read -p "  [Confirm] Rollback to generation $TARGET_GEN? [y/N] " confirm_rb
+                [[ ! "$confirm_rb" =~ ^[Yy]$ ]] && echo "  [Cancel] Rollback aborted." && exit 0
                 if sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation "$TARGET_GEN" && \
                    sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch; then
-                  echo "✅ 成功回滾並切換至第 $TARGET_GEN 世代！"
-                  send_notify "normal" "⏪ 系統回滾成功" "已切換至第 $TARGET_GEN 世代。" "emblem-default"
+                  echo "  [Done]    Switched to generation $TARGET_GEN."
+                  send_notify "normal" "NixOS Rollback" "Switched to generation $TARGET_GEN." "emblem-default"
                 else
-                  echo "❌ 回滾至第 $TARGET_GEN 世代失敗，請使用 'nix-save -l' 檢查該世代是否存在！"
-                  send_notify "critical" "❌ 系統回滾失敗" "無法切換至第 $TARGET_GEN 世代。" "dialog-error"
+                  echo "  [Error]   Failed to switch to generation $TARGET_GEN."
+                  send_notify "critical" "Rollback Failed" "Unable to switch to generation $TARGET_GEN." "dialog-error"
                   exit 1
                 fi
               else
-                read -p "⚠️ 未指定號碼，確定要回滾至上一個世代 (Generation N-1) 嗎？ [y/N] " confirm_rb
-                if [[ ! "$confirm_rb" =~ ^[Yy]$ ]]; then
-                  echo "📦 已取消回滾操作。"
-                  exit 0
-                fi
-                echo "⏪ 正在回滾至上一個世代 (Generation N-1)..."
+                read -p "  [Confirm] Rollback to previous generation (N-1)? [y/N] " confirm_rb
+                [[ ! "$confirm_rb" =~ ^[Yy]$ ]] && echo "  [Cancel] Rollback aborted." && exit 0
                 if sudo nixos-rebuild switch --rollback; then
-                  echo "✅ 成功回滾至上一代！"
-                  send_notify "normal" "⏪ 系統回滾成功" "已恢復至上一個系統世代。" "emblem-default"
+                  echo "  [Done]    Reverted to previous generation."
+                  send_notify "normal" "NixOS Rollback" "Reverted to previous generation." "emblem-default"
                 else
-                  echo "❌ 回滾失敗！"
-                  send_notify "critical" "❌ 系統回滾失敗" "無法回滾至上一代，請查看終端機。" "dialog-error"
+                  echo "  [Error]   Rollback failed."
+                  send_notify "critical" "Rollback Failed" "Unable to revert to previous generation." "dialog-error"
                   exit 1
                 fi
               fi
@@ -283,9 +267,7 @@ in
               if [[ "$arg" == "-p" || "$arg" == "--proxy" ]]; then
                 next_i=$((i+1))
                 port="''${!next_i}"
-                if [[ -n "$port" && "$port" =~ ^[0-9]+$ ]]; then
-      CUSTOM_PROXY="http://127.0.0.1:$port"
-      fi
+                [[ -n "$port" && "$port" =~ ^[0-9]+$ ]] && CUSTOM_PROXY="http://127.0.0.1:$port"
       elif [[ "$arg" == "-y" || "$arg" == "--yes" ]]; then
       AUTO_YES=true
       elif [[ "$arg" == "-n" || "$arg" == "--no-push" ]]; then
@@ -293,58 +275,58 @@ in
       fi
       done
       PROXY_URL="''${CUSTOM_PROXY:-$http_proxy}"
+      NET_LABEL="Direct"
       if [[ "$" =~ "--offline" ]] || [[ "$" =~ "-o" ]]; then
-      echo "✈️ 已開啟離線/無網路編譯模式 (禁用 substitute)"
       OFFLINE_MODE=true
       OFFLINE_FLAGS="--offline --option substitute false"
-      else
-      if [ -n "$PROXY_URL" ]; then
-      echo "🌐 代理模式已生效: $PROXY_URL"
-      else
-      echo "🌿 直連模式 (如需代理可使用 nix-save -p 7890)"
+      NET_LABEL="Offline"
+      elif [ -n "$PROXY_URL" ]; then
+      NET_LABEL="Proxy ($PROXY_URL)"
       fi
-      fi
-      [ "$AUTO_YES" = true ] && echo "⚡ 自動同步模式已啟用 (-y)：編譯成功後將直接推送至 GitHub"
-      echo "----------------------------------------"
       cd /etc/nixos
       generate_build_tag
       GIT_REMOTE=""
       GIT_URL=""
       GIT_BRANCH=""
+      SYNC_LABEL="Local Only"
       if [ -d /etc/nixos/.git ]; then
       GIT_REMOTE=$(${pkgs.git}/bin/git remote 2>/dev/null | head -n 1)
       if [ -n "$GIT_REMOTE" ]; then
       GIT_URL=$(${pkgs.git}/bin/git remote get-url "$GIT_REMOTE" 2>/dev/null || true)
       GIT_BRANCH=$(${pkgs.git}/bin/git symbolic-ref --short HEAD 2>/dev/null || echo "main")
-      echo "🐙 偵測到 GitHub 倉庫: $GIT_URL ($GIT_REMOTE/$GIT_BRANCH)"
+      if [ "$OFFLINE_MODE" = true ]; then
+      SYNC_LABEL="Skip Push (Offline)"
+      elif [ "$AUTO_YES" = true ]; then
+      SYNC_LABEL="Auto-Push"
       else
-      echo "📁 偵測到本地 Git 倉庫（尚未綁定遠端 GitHub URL）"
+      SYNC_LABEL="Ask Push"
       fi
-      else
-      echo "📁 未偵測到 Git 倉庫，僅執行本地系統構建"
+      fi
       fi
       HOST=$(hostname)
       BUILD_TARGET=""
+      ARCH_LABEL="Standard"
       HAS_STANDALONE_HM=false
       if [ -f /etc/nixos/flake.nix ]; then
-      echo "❄️ 偵測到 flake.nix，自動啟用 Flake 模式 (.#$HOST)"
       BUILD_TARGET="--flake .#$HOST"
-      if grep -q "homeConfigurations" /etc/nixos/flake.nix && command -v home-manager >/dev/null 2>&1; then
-      HAS_STANDALONE_HM=true
-      fi
+      ARCH_LABEL="Flake (.#$HOST)"
+      grep -q "homeConfigurations" /etc/nixos/flake.nix && command -v home-manager >/dev/null 2>&1 && HAS_STANDALONE_HM=true
       else
-      echo "📦 未偵測到 flake.nix，使用標準 NixOS 模式"
-      if [ -f "$HOME/.config/home-manager/home.nix" ] && command -v home-manager >/dev/null 2>&1; then
-      HAS_STANDALONE_HM=true
+      [ -f "$HOME/.config/home-manager/home.nix" ] && command -v home-manager >/dev/null 2>&1 && HAS_STANDALONE_HM=true
       fi
-      fi
+      ACTION_CMD="nixos-rebuild switch''${BUILD_TARGET:+ $BUILD_TARGET}"
+      echo ""
+      echo "  ────────────────── NixOS Rebuild ──────────────────"
+      printf "  %-6s : %s\n" "Tag"    "$BUILD_TAG"
+      printf "  %-6s : %s | %s | %s\n" "Mode" "$ARCH_LABEL" "$NET_LABEL" "$SYNC_LABEL"
+      [ -n "$GIT_URL" ] && printf "  %-6s : %s/%s (%s)\n" "Remote" "$GIT_REMOTE" "$GIT_BRANCH" "$GIT_URL"
+      printf "  %-6s : %s\n" "Action" "$ACTION_CMD"
+      echo "  ───────────────────────────────────────────────────"
       START_TIME=$SECONDS
-      echo "正在執行正式構建 (nixos-rebuild switch $BUILD_TARGET)..."
       if sudo http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" nixos-rebuild switch $BUILD_TARGET $OFFLINE_FLAGS; then
       ELAPSED=$((SECONDS - START_TIME))
-      echo "✅ NixOS 構建並生成新世代成功！[代號: $BUILD_TAG]"
       if [ "$HAS_STANDALONE_HM" = true ]; then
-      echo "🏠 偵測到獨立 Home Manager，正在同步套用用戶配置..."
+      echo "  [Sync]   Applying Home Manager user configuration..."
       if [ -f /etc/nixos/flake.nix ]; then
       http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch --flake "/etc/nixos#$USER@$HOST" $OFFLINE_FLAGS || 
       http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" home-manager switch --flake "/etc/nixos#$USER" $OFFLINE_FLAGS || true
@@ -354,20 +336,16 @@ in
       fi
       systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
       play_success_sound
-      if [ -z "$GIT_URL" ]; then
-      send_notify "normal" "✅ nix-save 完成 [$BUILD_TAG]" "新世代已成功啟動（耗時 ''${ELAPSED} 秒）。" "emblem-default"
-      exit 0
-      fi
-      if [ "$OFFLINE_MODE" = true ]; then
-      echo "✈️ 當前為離線模式，已跳過 GitHub 同步。"
-      send_notify "normal" "✅ nix-save 離線完成 [$BUILD_TAG]" "新世代已啟動（耗時 ''${ELAPSED} 秒），已跳過遠端同步。" "emblem-default"
+      if [ -z "$GIT_URL" ] || [ "$OFFLINE_MODE" = true ]; then
+      echo "  [Done]   Build active [$BUILD_TAG] in ''${ELAPSED}s."
+      send_notify "normal" "nix-save Ready [$BUILD_TAG]" "New generation active (''${ELAPSED}s)." "emblem-default"
       exit 0
       fi
       if [ "$AUTO_YES" = true ]; then
       confirm="Y"
       else
-      send_notify "normal" "✅ nix-save 完成 [$BUILD_TAG]" "新世代已啟動（耗時 ''${ELAPSED} 秒），請確認是否推送 GitHub。" "emblem-default"
-      read -p "🚀 是否同步至 GitHub ($GIT_REMOTE/$GIT_BRANCH)? [Y/n] " confirm
+      send_notify "normal" "nix-save Ready [$BUILD_TAG]" "Generation active (''${ELAPSED}s). Confirm push." "emblem-default"
+      read -p "  [Push]   Sync to $GIT_REMOTE/$GIT_BRANCH? [Y/n] " confirm
       confirm=''${confirm:-Y}
       fi
       if [[ "$confirm" =~ ^[Yy]$ ]]; then
@@ -377,26 +355,24 @@ in
       fi
       current_date=$(date "+%Y-%m-%d %H:%M:%S")
       if ! ${pkgs.git}/bin/git diff --cached --quiet; then
-      ${pkgs.git}/bin/git commit -m "[$BUILD_TAG] Save config: $current_date"
-      else
-      echo "ℹ️ 沒有新的檔案變更需要 Commit。"
+      ${pkgs.git}/bin/git commit -m "[$BUILD_TAG] Save config: $current_date" >/dev/null
       fi
-      echo "正在上傳至 $GIT_REMOTE ($GIT_BRANCH)..."
+      echo "  [Push]   Uploading to $GIT_REMOTE/$GIT_BRANCH..."
       if http_proxy="$PROXY_URL" https_proxy="$PROXY_URL" ${pkgs.git}/bin/git push -u "$GIT_REMOTE" "$GIT_BRANCH"; then
-      echo "🎉 全部完成！已同步至 GitHub。"
-      send_notify "normal" "🎉 編譯並同步完成 [$BUILD_TAG]" "新世代已啟動並推送至 $GIT_REMOTE/$GIT_BRANCH（耗時 ''${ELAPSED} 秒）。" "emblem-default"
+      echo "  [Done]   Build & sync complete [$BUILD_TAG] in ''${ELAPSED}s."
+      send_notify "normal" "Build & Sync Done [$BUILD_TAG]" "Pushed to $GIT_REMOTE/$GIT_BRANCH (''${ELAPSED}s)." "emblem-default"
       else
-      echo "❌ Git 推送失敗！嘗試手動執行 'git push' 查看原因。"
-      send_notify "critical" "❌ GitHub 推送失敗" "系統已編譯完成，但 git push 發生錯誤。" "dialog-error"
+      echo "  [Error]  Git push failed. Run 'git push' manually to inspect."
+      send_notify "critical" "Git Push Failed" "System built, but git push encountered an error." "dialog-error"
       exit 1
       fi
       else
-      echo "📦 已取消同步。設定檔僅保存在本地。"
+      echo "  [Done]   Saved locally [$BUILD_TAG] in ''${ELAPSED}s (push skipped)."
       fi
       else
       ELAPSED=$((SECONDS - START_TIME))
-      echo "❌ 構建失敗，取消後續動作。"
-      send_notify "critical" "❌ nix-save 編譯失敗 [$BUILD_TAG]" "編譯過程中發生錯誤（耗時 ''${ELAPSED} 秒），已取消後續操作。" "dialog-error"
+      echo "  [Error]  Build failed [$BUILD_TAG] after ''${ELAPSED}s."
+      send_notify "critical" "nix-save Failed [$BUILD_TAG]" "Build failed after ''${ELAPSED}s." "dialog-error"
       exit 1
       fi
     '')
@@ -407,35 +383,39 @@ in
       ${notifyHelper}
       cd /etc/nixos
       if [ ! -d /etc/nixos/.git ]; then
-      echo "❌ /etc/nixos 不是 Git 倉庫，無法從 GitHub 還原！"
+      echo "  [Error]  /etc/nixos is not a Git repository."
       exit 1
       fi
       GIT_REMOTE=$(${pkgs.git}/bin/git remote 2>/dev/null | head -n 1)
       if [ -z "$GIT_REMOTE" ]; then
-      echo "❌ 未偵測到遠端 GitHub 倉庫設定 (git remote 為空)！"
+      echo "  [Error]  No Git remote configured."
       exit 1
       fi
       GIT_URL=$(${pkgs.git}/bin/git remote get-url "$GIT_REMOTE")
       GIT_BRANCH=$(${pkgs.git}/bin/git symbolic-ref --short HEAD 2>/dev/null || echo "main")
-      echo "🐙 偵測到 GitHub 倉庫: $GIT_URL ($GIT_REMOTE/$GIT_BRANCH)"
       TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
       BACKUP_DIR="/etc/nixos/old/backup_$TIMESTAMP"
-      mkdir -p "$BACKUP_DIR"
-      echo "📦 正在備份目前配置至 $BACKUP_DIR ..."
-      find . -maxdepth 1 ! -name "." ! -name ".git" ! -name "old" ! -name "README.md" -exec mv {} "$BACKUP_DIR/" ;
-      echo "🔄 正在與遠端倉庫同步 ($GIT_REMOTE/$GIT_BRANCH)..."
-      ${pkgs.git}/bin/git fetch "$GIT_REMOTE" "$GIT_BRANCH"
-      ${pkgs.git}/bin/git reset --hard "$GIT_REMOTE/$GIT_BRANCH"
       HOST=$(hostname)
       BUILD_TARGET=""
+      ARCH_LABEL="Standard"
       if [ -f /etc/nixos/flake.nix ]; then
-      echo "❄️ 偵測到 flake.nix，使用 Flake 模式 (.#$HOST)"
       BUILD_TARGET="--flake .#$HOST"
-      else
-      echo "📦 未偵測到 flake.nix，使用標準 NixOS 模式"
+      ARCH_LABEL="Flake (.#$HOST)"
       fi
+      ACTION_CMD="nixos-rebuild switch''${BUILD_TARGET:+ $BUILD_TARGET}"
+      echo ""
+      echo "  ────────────────── NixOS Restore ──────────────────"
+      printf "  %-6s : %s/%s (%s)\n" "Remote" "$GIT_REMOTE" "$GIT_BRANCH" "$GIT_URL"
+      printf "  %-6s : %s\n" "Backup" "$BACKUP_DIR"
+      printf "  %-6s : %s\n" "Mode"   "$ARCH_LABEL"
+      printf "  %-6s : %s\n" "Action" "$ACTION_CMD"
+      echo "  ───────────────────────────────────────────────────"
+      mkdir -p "$BACKUP_DIR"
+      find . -maxdepth 1 ! -name "." ! -name ".git" ! -name "old" ! -name "README.md" -exec mv {} "$BACKUP_DIR/" ;
+      echo "  [Fetch]  Syncing from $GIT_REMOTE/$GIT_BRANCH..."
+      ${pkgs.git}/bin/git fetch "$GIT_REMOTE" "$GIT_BRANCH"
+      ${pkgs.git}/bin/git reset --hard "$GIT_REMOTE/$GIT_BRANCH"
       START_TIME=$SECONDS
-      echo "🚀 同步完成！準備執行系統構建..."
       if sudo nixos-rebuild switch $BUILD_TARGET; then
       ELAPSED=$((SECONDS - START_TIME))
       if [ -f /etc/nixos/flake.nix ] && grep -q "homeConfigurations" /etc/nixos/flake.nix && command -v home-manager >/dev/null 2>&1; then
@@ -444,12 +424,12 @@ in
       home-manager switch || true
       fi
       systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
-      echo "✨ 系統已成功恢復為遠端最新版本。"
       play_success_sound
-      send_notify "normal" "✨ nix-load 還原完成" "系統已同步遠端最新配置並重建成功（耗時 ''${ELAPSED} 秒）。" "emblem-default"
+      echo "  [Done]   Restore & rebuild complete in ''${ELAPSED}s."
+      send_notify "normal" "nix-load Complete" "System restored from remote (''${ELAPSED}s)." "emblem-default"
       else
-      echo "❌ 構建失敗，備份保存在 $BACKUP_DIR。"
-      send_notify "critical" "❌ nix-load 構建失敗" "已將舊配置備份至 $BACKUP_DIR。" "dialog-error"
+      echo "  [Error]  Rebuild failed. Previous config preserved at $BACKUP_DIR."
+      send_notify "critical" "nix-load Failed" "Backup saved at $BACKUP_DIR." "dialog-error"
       exit 1
       fi
     '')

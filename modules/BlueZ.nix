@@ -69,7 +69,8 @@
         # 必须为 false：联发科 MT7925 开启 FastConnectable 易触发 ACL handle 丢失导致芯片重启
         FastConnectable = false;
         Privacy = "device";             # 修复 BLE 手柄地址解析导致的无法自动回连
-        JustWorksRepairing = "always";  # 允许已配对手柄无缝重连，避免 Xbox 等进入断连死循环
+        # JustWorksRepairing = "always";  # 允许已配对手柄无缝重连，避免 Xbox 等进入断连死循环
+        JustWorksRepairing = "confirm";
         # Class = "0x000100";             # 声明为桌面工作站类型，提高手柄兼容度
         Class = "0x1c0104";
       };

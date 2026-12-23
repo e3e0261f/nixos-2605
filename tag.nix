@@ -1,1 +1,1 @@
-[ "Hyprland" ]
+[ "Duns-Hypr" ]

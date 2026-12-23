@@ -650,21 +650,26 @@ in
     },
     })
 
-        -- ================= 复制下面这段，追加到你原本 Hyprland 配置中任意一个 lua 段落（如 default.lua）末尾 =================
-    hl.curve("slowDropWhoosh", { type = "bezier", points = { {0.75, 0.0}, {1.0, 0.35} } })
+    -- 1. 前段匀速缓慢下滑，末尾加速的曲线
+    hl.curve("toastGlide", { type = "bezier", points = { {0.25, 0.1}, {0.85, 0.3} } })
+    -- 2. 退场瞬间“咻”一下加速向下隐身消失的曲线
+    hl.curve("whooshOut",  { type = "bezier", points = { {0.7, 0.0},  {1.0, 0.2} } })
 
+    -- 【关键修正】不要在 layer_rule 里写死 animation = "slide top"，否则会强制把退场也变成往上滑！
     hl.layer_rule({
       name = "dunst_pretty",
       match = { namespace = "^notifications$" },
       blur = true,
       ignore_alpha = 0.2,
-      animation = "slide bottom",
     })
 
-    hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,  bezier = "easeOutQuint",   style = "fade" })
-    hl.animation({ leaf = "layersOut",     enabled = true, speed = 18, bezier = "slowDropWhoosh", style = "slide bottom" })
-    hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 16, bezier = "slowDropWhoosh" })
+    -- 【方向锁定】入场从上往下滑 (slide top)，退场往最底下加速滑走 (slide bottom)
+    hl.animation({ leaf = "layersIn", enabled = true, speed = 100, bezier = "toastGlide", style = "slide top" })
+    hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 4,   bezier = "linear" })
+    hl.animation({ leaf = "layersOut",     enabled = true, speed = 3,   bezier = "whooshOut",  style = "slide bottom" })
+    hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 3,   bezier = "whooshOut" })
 
+    
   '';
   environment.etc."xdg/MYHYprLUa/INPUT.lua".text = ''
     hl.config({

@@ -12,7 +12,7 @@
   environment.etc."xdg/dunst/dunstrc".text = ''
     [global]
     monitor = 0
-    follow = none             # 必須為 none，確保固定出現在螢幕正中偏下
+    follow = none             # 必須為 none，確保固定在螢幕水平正中央軌跡下滑
 
     # --- 顯示更多數據量：動態寬高、超限折疊提示與歷史紀錄 ---
     width = (400, 750)        # 動態寬度：遇到長日誌或大段數據自動撐大到 750px
@@ -21,10 +21,10 @@
     indicate_hidden = yes     # 超出 5 條時顯示 "(+N more)" 折疊提示
     history_length = 50       # 保留最近 50 條歷史通知（可用 dunstctl history-pop 調出）
 
-    # --- 精準定位在螢幕中間稍微偏下（適配你的 2560x1600 螢幕） ---
-    # 設為 bottom-center 後，配合 Hyprland 的 slide bottom 退出動畫會完美順著下方滑出螢幕底部
+    # --- 精準定位（配合 Hyprland 十分之六出現 -> 15秒慢滑 -> 十分之八咻一下消失） ---
+    # 適配 2560x1600 螢幕：終點設在從上往下十分之八（1600 × 0.2 = 320px）
     origin = bottom-center
-    offset = (0, 600)         # 螢幕高度 1600 的一半是 800，距離底部 600 剛好在「中間偏下」
+    offset = (0, 320)
     scale = 0
 
     # --- 富文本與長文本完整換行 ---
@@ -43,7 +43,7 @@
     mouse_middle_click = close_all               # 中鍵點擊：清空所有通知
     mouse_right_click = close_current            # 右鍵點擊：僅關閉當前通知
 
-    # --- 外觀與字體（保留 Nord 配色與圓角） ---
+    # --- 外觀與字體（Nord 配色與圓角） ---
     corner_radius = 12
     frame_width = 2
     frame_color = "#88C0D0"
@@ -52,29 +52,30 @@
     horizontal_padding = 15
     font = JetBrainsMono Nerd Font 11
 
+    # --- 統一 15 秒倒計時（與 Hyprland 15 秒慢速下滑動畫嚴格同步） ---
     [urgency_low]
     background = "#2E3440"
     foreground = "#D8DEE9"
     frame_color = "#4C566A"
-    timeout = 15              # 靜止停留 15 秒後向下滑走消失
+    timeout = 15
 
     [urgency_normal]
     background = "#2E3440"
     foreground = "#ECEFF4"
     frame_color = "#88C0D0"
-    timeout = 15              # 靜止停留 15 秒後向下滑走消失
+    timeout = 15
 
     [urgency_critical]
     background = "#3B4252"
     foreground = "#ECEFF4"
     frame_color = "#BF616A"
-    timeout = 0
+    timeout = 15
 
-    # --- 專屬規則：藍牙配對/傳檔通知永不超時，確保你有充足時間點擊確認 ---
+    # --- 專屬規則：藍牙通知（綠色邊框，同樣享受 15 秒下滑消失，不卡在螢幕中間） ---
     [blueman]
     appname = blueman
     frame_color = "#A3BE8C"
-    timeout = 0
+    timeout = 15
   '';
 
   # 3. 確保使用者的 ~/.config/dunst/dunstrc 永遠指向系統設定

@@ -39,14 +39,14 @@
     text-color=#e2e8f0ff
     progress-color=over #bb9af7aa
 
-    # --- 超時與點擊互動 ---
+    # --- 超時與點擊互動（已恢復 mako 官方預設值）---
     actions=1
     default-timeout=6000
     ignore-timeout=0
     max-history=15
-    on-button-left=dismiss
-    on-button-right=invoke-default-action
-    on-button-middle=dismiss-all
+    on-button-left=invoke-default-action
+    on-button-right=dismiss
+    on-button-middle=none
 
     # --- 彩蛋：複製成功提示變成精緻翡翠綠 ---
     [summary~=".*已复制.*"]

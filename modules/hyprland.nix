@@ -41,6 +41,21 @@ in
     };
   };
 
+    environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''
+    hl.on("hyprland.start", function ()
+    hl.exec_cmd("wpctl set-profile 122 1 && wpctl set-profile 122 16")
+    hl.exec_cmd("uwsm app -- wall-random")
+    hl.exec_cmd("uwsm app -- quickshell -d")
+    hl.exec_cmd("uwsm app -- google-chrome")
+    hl.exec_cmd("uwsm app -- qpwgraph")
+    hl.exec_cmd("uwsm app -- discord")
+    hl.exec_cmd("kitty --title magic_bot")
+    -- 🟢 Launch Chinese input method (Fcitx5) automatically
+    hl.exec_cmd("uwsm app -- fcitx5 -d")
+    hl.exec_cmd("uwsm app -- dunst")
+    end)
+  '';
+
   # 2. Place your Lua config files into /etc/xdg/MYHYprLUa/
   # Hyprland/Lua will read from /etc/xdg/ automatically if ~/.config/MYHYprLUa/ doesn't exist
   environment.etc."xdg/MYHYprLUa/default.lua".text = ''
@@ -507,20 +522,6 @@ in
     })
   '';
 
-  environment.etc."xdg/MYHYprLUa/AUTOSTART.lua".text = ''
-    hl.on("hyprland.start", function ()
-    hl.exec_cmd("wpctl set-profile 122 1 && wpctl set-profile 122 16")
-    hl.exec_cmd("uwsm app -- wall-random")
-    hl.exec_cmd("uwsm app -- quickshell -d")
-    hl.exec_cmd("uwsm app -- google-chrome")
-    hl.exec_cmd("uwsm app -- qpwgraph")
-    hl.exec_cmd("uwsm app -- discord")
-    hl.exec_cmd("kitty --title magic_bot")
-    -- 🟢 Launch Chinese input method (Fcitx5) automatically
-    hl.exec_cmd("uwsm app -- fcitx5 -d")
-    hl.exec_cmd("uwsm app -- dunst")
-    end)
-  '';
   environment.etc."xdg/MYHYprLUa/ENVIRONMENT.lua".text = ''
     hl.env("XCURSOR_SIZE", "24")
     hl.env("HYPRCURSOR_SIZE", "24")
@@ -649,26 +650,6 @@ in
     focus_on_activate       = false,
     },
     })
-
-    -- 1. 前段匀速缓慢下滑，末尾加速的曲线
-    hl.curve("toastGlide", { type = "bezier", points = { {0.25, 0.1}, {0.85, 0.3} } })
-    -- 2. 退场瞬间“咻”一下加速向下隐身消失的曲线
-    hl.curve("whooshOut",  { type = "bezier", points = { {0.7, 0.0},  {1.0, 0.2} } })
-
-    -- 【关键修正】不要在 layer_rule 里写死 animation = "slide top"，否则会强制把退场也变成往上滑！
-    hl.layer_rule({
-      name = "dunst_pretty",
-      match = { namespace = "^notifications$" },
-      blur = true,
-      ignore_alpha = 0.2,
-    })
-
-    -- 【方向锁定】入场从上往下滑 (slide top)，退场往最底下加速滑走 (slide bottom)
-    hl.animation({ leaf = "layersIn", enabled = true, speed = 100, bezier = "toastGlide", style = "slide top" })
-    hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 4,   bezier = "linear" })
-    hl.animation({ leaf = "layersOut",     enabled = true, speed = 3,   bezier = "whooshOut",  style = "slide bottom" })
-    hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 3,   bezier = "whooshOut" })
-
     
   '';
   environment.etc."xdg/MYHYprLUa/INPUT.lua".text = ''

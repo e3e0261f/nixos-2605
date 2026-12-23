@@ -80,7 +80,7 @@ in
     [blueman]
     appname = blueman
     frame_color = "#A3BE8C"
-    timeout = 15
+    timeout = 5
 
     # --- 触发自动半透明脚本 ---
     [auto_fade]

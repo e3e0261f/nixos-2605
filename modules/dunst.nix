@@ -1,5 +1,15 @@
 { pkgs, ... }:
 
+let
+  # 编写一个极简自动调透明脚本：通知出现 3 秒后变为 80% 透明（opacity 0.2）
+  dunstFadeScript = pkgs.writeShellScript "dunst-fade.sh" ''
+    # 新通知刚弹出时，立刻恢复 100% 不透明清晰显示
+    ${pkgs.hyprland}/bin/hyprctl keyword layerrule "opacity 1.0 override, notifications" >/dev/null 2>&1
+    sleep 3
+    # 3 秒后变为 80% 透明度（即不透明度 0.2），安静挂在屏幕上不挡游戏/代码视线
+    ${pkgs.hyprland}/bin/hyprctl keyword layerrule "opacity 0.2 override, notifications" >/dev/null 2>&1
+  '';
+in
 {
   environment.systemPackages = with pkgs; [
     dunst
@@ -18,6 +28,7 @@
     notification_limit = 5
     indicate_hidden = yes
     history_length = 50
+    stack_duplicates = true
 
     # --- 位置：固定在屏幕正中稍微偏下（2560x1600 屏幕的十分之六处） ---
     origin = bottom-center
@@ -47,7 +58,7 @@
     horizontal_padding = 15
     font = JetBrainsMono Nerd Font 11
 
-    # --- 停留 15 秒后自动消失 ---
+    # --- 停留 15 秒后自动完全消失 ---
     [urgency_low]
     background = "#2E3440"
     foreground = "#D8DEE9"
@@ -70,6 +81,11 @@
     appname = blueman
     frame_color = "#A3BE8C"
     timeout = 15
+
+    # --- 触发自动半透明脚本 ---
+    [auto_fade]
+    summary = "*"
+    script = ${dunstFadeScript}
   '';
 
   systemd.user.tmpfiles.rules = [

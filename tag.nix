@@ -1,1 +1,1 @@
-[ "Duns-Hypr" ]
+[ "Dunst" ]

@@ -518,7 +518,7 @@ in
     hl.exec_cmd("kitty --title magic_bot")
     -- 🟢 Launch Chinese input method (Fcitx5) automatically
     hl.exec_cmd("uwsm app -- fcitx5 -d")
-    hl.exec_cmd("uwsm app -- mako")
+    hl.exec_cmd("uwsm app -- dunst")
     end)
   '';
   environment.etc."xdg/MYHYprLUa/ENVIRONMENT.lua".text = ''

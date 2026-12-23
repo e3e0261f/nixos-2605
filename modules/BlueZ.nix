@@ -2,7 +2,7 @@
 
 {
   # ============================================================================
-  # 一、联发科 MT7925 蓝牙芯片稳定性修复（保持原样）
+  # 一、联发科 MT7925 蓝牙芯片稳定性修复（保留，防止硬件提前休眠）
   # ============================================================================
   boot.kernelParams = [
     "btusb.enable_autosuspend=0"
@@ -12,21 +12,20 @@
   '';
 
   # ============================================================================
-  # 二、游戏手柄内核驱动模块（保持原样）
+  # 二、游戏手柄内核驱动模块（保留，解决手柄识别的核心）
   # ============================================================================
   boot.kernelModules = [
-    "led_class_multicolor"
-    "hid-playstation"
-    "hid_sony"
-    "hid_nintendo"
-    "xpad"
-    "hidp"
-    "uinput"
-    "uhid"
+    "led_class_multicolor" # PS4/PS5 多彩灯条前置依赖
+    "hid-playstation"      # PS4 (DualShock 4) / PS5 (DualSense) 官方内核驱动
+    "hid_sony"             # PS3 及老款索尼设备
+    "hid_nintendo"         # Nintendo Switch Pro / Joy-Con
+    "xpad"                 # 有线 Xbox 及兼容第三方手柄
+    "uinput"               # Steam Input / 虚拟手柄必需
+    "uhid"                 # 用户态 HID 设备支持（BlueZ 默认模式使用）
   ];
 
   # ============================================================================
-  # 三、全平台手柄权限与增强服务（保持原样）
+  # 三、全平台手柄权限与增强服务（保留）
   # ============================================================================
   hardware.steam-hardware.enable = true;
   hardware.xpadneo.enable = true;
@@ -37,7 +36,7 @@
   ];
 
   # ============================================================================
-  # 四、BlueZ 蓝牙协议栈（兼顾游戏手柄秒连 + 手机正常配对传输）
+  # 四、BlueZ 蓝牙协议栈与外设休眠设置
   # ============================================================================
   hardware.bluetooth = {
     enable = true;
@@ -45,40 +44,18 @@
 
     settings = {
       General = {
-        Experimental = true;
-        ControllerMode = "dual";
-        FastConnectable = false;
-        Privacy = "device";
-        # 【修改 1】改为 confirm：恢复标准安全数字核对，避免安卓/荣耀手机配对时协商冲突
-        JustWorksRepairing = "confirm";
-        # 【修改 2】改为 0x1c0104：向手机声明电脑支持音频、网络与文件传输服务，同时兼容手柄
-        Class = "0x1c0104";
-      };
-
-      LE = {
-        # 【修改 3】放宽 BLE 轮询间隔（7.5ms -> 15ms~30ms）：避免蓝牙鼠标/手柄把 MT7925 射频通道占满导致手机 Page Timeout
-        MinConnectionInterval = 12;
-        MaxConnectionInterval = 24;
-        ConnectionLatency = 0;
-      };
-
-      Policy = {
-        AutoEnable = true;
-        # 【修改 4】删掉 ReconnectAttempts 和 ReconnectIntervals：
-        # 防止电脑在手机省电自动断开后无限疯狂重连；手柄按 PS/Xbox 键依然可以主动回连电脑
+        Experimental = true;     # 保留电量显示
+        FastConnectable = false; # 保留 MT7925 防崩溃修复
       };
     };
 
+    # 【新增核心设置】将蓝牙鼠标、键盘的闲置休眠超时设为 10 分钟
     input = {
       General = {
-        UserspaceHID = lib.mkForce false;
-        ClassicBondedOnly = lib.mkForce false;
+        IdleTimeout = 10; # 单位：分钟（10 表示闲置 10 分钟无操作才断开，设为 0 则永不主动断开）
       };
     };
   };
 
-  # ============================================================================
-  # 五、补全图形界面管理与手机文件传输（OBEX）服务
-  # ============================================================================
   services.blueman.enable = true;
 }

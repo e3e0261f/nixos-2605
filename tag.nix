@@ -1,1 +1,1 @@
-[ "Bluez" ]
+[ "Blue-Conf" ]

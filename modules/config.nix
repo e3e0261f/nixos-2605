@@ -31,7 +31,8 @@
       ./kitty.nix
       ./auth.nix
       ./fuzzel.nix
-      ./mako.nix
+      # ./mako.nix
+      ./dunst.nix
       ./alarm.nix
       ./chrome.nix
       ./dev.nix

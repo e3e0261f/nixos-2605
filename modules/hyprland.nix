@@ -649,6 +649,22 @@ in
     focus_on_activate       = false,
     },
     })
+
+        -- ================= 复制下面这段，追加到你原本 Hyprland 配置中任意一个 lua 段落（如 default.lua）末尾 =================
+    hl.curve("slowDropWhoosh", { type = "bezier", points = { {0.75, 0.0}, {1.0, 0.35} } })
+
+    hl.layer_rule({
+      name = "dunst_pretty",
+      match = { namespace = "^notifications$" },
+      blur = true,
+      ignore_alpha = 0.2,
+      animation = "slide bottom",
+    })
+
+    hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,  bezier = "easeOutQuint",   style = "fade" })
+    hl.animation({ leaf = "layersOut",     enabled = true, speed = 18, bezier = "slowDropWhoosh", style = "slide bottom" })
+    hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 16, bezier = "slowDropWhoosh" })
+
   '';
   environment.etc."xdg/MYHYprLUa/INPUT.lua".text = ''
     hl.config({

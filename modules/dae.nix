@@ -216,7 +216,7 @@ in
              qtype(aaaa) -> reject
              qname(geosite:cn) -> ali
              qname(suffix: llguanglisf.com) -> apex_doh
-             fallback: gg
+             fallback: ocf
            }
            response {
              fallback: accept

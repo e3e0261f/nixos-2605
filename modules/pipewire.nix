@@ -125,7 +125,7 @@ in
         }
       ];
     };
-
+    
     extraConfig.pipewire-pulse."99-chrome-pulse-routing" = {
       "stream.rules" = [
         {
@@ -210,6 +210,46 @@ in
               "target.object" = "alsa_output.pci-0000_00_1b.0.pro-output-0";
               "node.autoconnect" = true;
               "node.latency" = "2048/48000";
+            };
+          };
+        }
+      ];
+    };
+
+    # 仅追加 filter-chain 配置文件，自动与你现有的 pipewire.nix 合并
+    extraConfig.pipewire."99-master-limiter" = {
+      "context.modules" = [
+        {
+          name = "libpipewire-module-filter-chain";
+          args = {
+            "node.description" = "Master Limiter (护耳总限幅器)";
+            "media.name" = "Master Limiter";
+            "filter.graph" = {
+              nodes = [
+                {
+                  type = "ladspa";
+                  name = "limiter";
+                  plugin = "${pkgs.ladspaPlugins}/lib/ladspa/fast_lookahead_limiter_1913.so";
+                  label = "fastLookaheadLimiter";
+                  control = {
+                    "Input gain (dB)" = 0.0;
+                    "Limit (dB)" = -2.0;      # 绝对物理上限，任何声音都不会超过 -2dB
+                    "Release time (s)" = 0.3; # 压限后平滑恢复时间（秒）
+                  };
+                }
+              ];
+            };
+            "capture.props" = {
+              "node.name" = "effect_input.master_limiter";
+              "media.class" = "Audio/Sink";
+              "audio.channels" = 2;
+              "audio.position" = [ "FL" "FR" ];
+            };
+            "playback.props" = {
+              "node.name" = "effect_output.master_limiter";
+              "node.passive" = true;
+              "audio.channels" = 2;
+              "audio.position" = [ "FL" "FR" ];
             };
           };
         }

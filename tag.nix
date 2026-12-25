@@ -1,1 +1,1 @@
-[ "Quickshell" ]
+[ "Hyprland" ]

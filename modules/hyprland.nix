@@ -501,7 +501,7 @@ in
 
   environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = ''
     hl.monitor({
-      output              = "DP-2",
+      output              = "DP",
       mode                = "2560x1600@240",
  --     position            = "0x0",
       scale               = 1.0,

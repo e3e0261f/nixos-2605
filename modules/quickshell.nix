@@ -46,26 +46,28 @@ in
 
   systemd.user.services.quickshell = {
     description = "Quickshell 1px Ambient HUD";
-    partOf = [ "graphical-session.target" ];
+    # 移除 partOf，避免显示器休眠/重连或会话目标抖动时被连带发送 SIGTERM 停止
     after = [ "graphical-session.target" ];
     wantedBy = [ "graphical-session.target" ];
-    # 使用 lib.mkForce 覆盖 NixOS 默认生成的 PATH
     environment.PATH = lib.mkForce fullPath;
     serviceConfig = {
       ExecStart = "${qsDir}/launch-single.sh";
-      Restart = "on-failure";
+      # 改为 always：配合 launch-single.sh 的单实例锁，任何原因退出（含 SIGTERM）都会在 2 秒后安全拉起
+      Restart = "always";
       RestartSec = 2;
+      # 防止短时间内异常崩溃导致触发 systemd 默认的重启次数限制
+      StartLimitIntervalSec = 0;
     };
   };
 
   systemd.user.services.vault-guardian = {
     description = "Vault Guardian Resident Watchdog (Cyber-NOte & Quickshell)";
-    after = [ "default.target" ];
-    wantedBy = [ "default.target" ];
+    # 改为在图形会话就绪后启动，确保能继承 WAYLAND_DISPLAY 环境变量以正常守护 Quickshell
+    after = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
     unitConfig = {
       ConditionPathExists = "${qsDir}/vault-guardian";
     };
-    # 同样加上 lib.mkForce，否则接下来会报 vault-guardian 的同名冲突
     environment.PATH = lib.mkForce fullPath;
     serviceConfig = {
       ExecStart = "${qsDir}/vault-guardian --daemon";

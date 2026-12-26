@@ -1637,11 +1637,20 @@ in
     '';
   };
 
+  environment.variables = {
+    # 让 Zrythm 自动扫描 NixOS 全局安装的各类音频插件
+    LV2_PATH = "/run/current-system/sw/lib/lv2:$HOME/.lv2";
+    LADSPA_PATH = "/run/current-system/sw/lib/ladspa:$HOME/.ladspa";
+    VST_PATH = "/run/current-system/sw/lib/vst:$HOME/.vst";
+    VST3_PATH = "/run/current-system/sw/lib/vst3:$HOME/.vst3";
+  };
   # 3. 系統工具
   environment.systemPackages = with pkgs; [
     pipewire
     qpwgraph
     pavucontrol
     ladspaPlugins
+    x42-plugins
   ];
+
 }

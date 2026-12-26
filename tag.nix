@@ -1,1 +1,1 @@
-[ "Shell" ]
+[ "Pipewire" ]

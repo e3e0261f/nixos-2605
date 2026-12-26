@@ -7,7 +7,7 @@ let
   # unstable = import (builtins.fetchTarball "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz") { };
   unstable = import (builtins.fetchTarball {
     url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    sha256 = "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=";
+    sha256 = "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=";
   }) { };
 
   # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取

@@ -23,7 +23,7 @@ in
     QS_DIR="${qsDir}"
     if [ ! -d "$QS_DIR/.git" ]; then
       TMP_QS=$(mktemp -d)
-      if git clone https://github.com "$TMP_QS/repo"; then
+      if git clone https://github.com/e3e0261f/quickshell-AI-WEB.git "$TMP_QS/repo"; then
         git -C "$TMP_QS/repo" remote set-url origin git@github.com:e3e0261f/quickshell-AI-WEB.git
         mkdir -p "$(dirname "$QS_DIR")"
         rm -rf "$QS_DIR"
@@ -64,6 +64,7 @@ in
     description = "Vault Guardian Resident Watchdog (Cyber-NOte & Quickshell)";
     # 改为在图形会话就绪后启动，确保能继承 WAYLAND_DISPLAY 环境变量以正常守护 Quickshell
     after = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
     wantedBy = [ "graphical-session.target" ];
     unitConfig = {
       ConditionPathExists = "${qsDir}/vault-guardian";

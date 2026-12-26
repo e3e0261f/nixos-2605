@@ -3,7 +3,7 @@
 let
   unstable = import (builtins.fetchTarball {
     url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    sha256 = "1nxm48dj89igdk4zayx0p2b2g0narhk0028gqjcjaqf99cndr8dx";
+    sha256 = "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=";
   }) {
     config = {
       allowUnfree = config.nixpkgs.config.allowUnfree or pkgs.config.allowUnfree or false;

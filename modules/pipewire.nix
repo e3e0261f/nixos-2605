@@ -1651,6 +1651,7 @@ in
     pavucontrol
     ladspaPlugins
     x42-plugins
+    zrythm
   ];
 
 }

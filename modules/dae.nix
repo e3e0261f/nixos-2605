@@ -101,11 +101,6 @@ in
 
       subscription {
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY'
-          # my_sub: 'https://103.23.88.108/sub?target=clash&url=https://103.23.88.108/link/CEYCDf96zE5dU6gY&insert=false&config=http%3A%2F%2F103.23.88.108%2FACL4SSR_Online_Full_NoAuto1.ini&filename=%E5%87%A0%E9%B8%A1%E6%96%B0%E7%89%88%E8%AE%A2%E9%98%85&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=true&fdn=false&new_name=true&filename=Jiji'
-          # my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
-          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=4'
-          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?sub=3'
-          # my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
       }
 
       node {
@@ -120,40 +115,6 @@ in
         tw_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14128?sni=1g92k8qh.frontlesscodes.com'
         tw_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14129?sni=b4nrhqh8.frontlesscodes.com'
         tw_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14130?sni=84chrii9.frontlesscodes.com'
-
-        # 香港 (20)
-        # hk_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14101?sni=9fxw0ksh.frontlesscodes.com'
-        # hk_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14102?sni=6d1dj2ao.frontlesscodes.com'
-        # hk_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14103?sni=5iljw8hk.frontlesscodes.com'
-        # hk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14104?sni=ojfz36v.frontlesscodes.com'
-        # hk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14105?sni=1c215eoq.frontlesscodes.com'
-        # hk_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14106?sni=91dienzy.frontlesscodes.com'
-        # hk_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14107?sni=75ks8cbb.frontlesscodes.com'
-        # hk_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14108?sni=2npni1hu.frontlesscodes.com'
-        # hk_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14109?sni=4kimuqcb.frontlesscodes.com'
-        # hk_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14110?sni=8e6kmumr.frontlesscodes.com'
-        # hk_11: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14111?sni=4qm3hbvl.frontlesscodes.com'
-        # hk_12: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14112?sni=4c2h6vf6.frontlesscodes.com'
-        # hk_13: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14113?sni=4id57ga6.frontlesscodes.com'
-        # hk_14: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14114?sni=6q4whagf.frontlesscodes.com'
-        # hk_15: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14115?sni=dq1gll8z.frontlesscodes.com'
-        # hk_16: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14116?sni=7zb4ma5q.frontlesscodes.com'
-        # hk_17: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14117?sni=cn1aqugk.frontlesscodes.com'
-        # hk_18: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14118?sni=d18s7ede.frontlesscodes.com'
-        # hk_19: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14119?sni=5jsqklri.frontlesscodes.com'
-        # hk_20: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14120?sni=6owf92hd.frontlesscodes.com'
-
-        # 新加坡 (10)
-        # sg_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14131?sni=czflzrch.frontlesscodes.com'
-        # sg_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14132?sni=4h2qwzz7.frontlesscodes.com'
-        # sg_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14133?sni=9gv17uzp.frontlesscodes.com'
-        # sg_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14134?sni=1rh91bze.frontlesscodes.com'
-        # sg_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14135?sni=76qpqzls.frontlesscodes.com'
-        # sg_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14136?sni=as9zat77.frontlesscodes.com'
-        # sg_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14137?sni=bzthgnaq.frontlesscodes.com'
-        # sg_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14138?sni=56i7z1ux.frontlesscodes.com'
-        # sg_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14139?sni=7mjsktlj.frontlesscodes.com'
-        # sg_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14140?sni=d2d1srdk.frontlesscodes.com'
 
         # 日本 (10)
         jp_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14141?sni=9qaqulg.frontlesscodes.com'
@@ -186,13 +147,6 @@ in
         uk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14164?sni=bqli2ayi.frontlesscodes.com'
         uk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14165?sni=de3ism8c.frontlesscodes.com'
 
-        # 馬來西亞 (5)
-        # my_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14166?sni=b7gn28qn.frontlesscodes.com'
-        # my_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14167?sni=8a09ztrp.frontlesscodes.com'
-        # my_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14168?sni=cdn8o37r.frontlesscodes.com'
-        # my_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14169?sni=9vmykfk4.frontlesscodes.com'
-        # my_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14170?sni=2u2s9r88.frontlesscodes.com'
-
         # 土耳其 (2)
         tr_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14197?sni=crkykeu0.frontlesscodes.com'
         tr_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14198?sni=cbp1angk.frontlesscodes.com'
@@ -204,7 +158,8 @@ in
        dns {
          upstream {
            ali: 'udp://223.5.5.5:53'
-           cf: 'https://cloudflare-dns.com'
+           clf: 'https://cloudflare-dns.com'
+           cf: 'tcp+udp://1.1.1.1:53'
            gg: 'tcp+udp://8.8.8.8:53'
            ocf: 'tcp+udp://${bestOpennicIp}:53'
            oocf: 'tcp+udp://95.216.99.249:53'
@@ -217,7 +172,7 @@ in
              # qname(geosite:cn) -> ali
              qname(geosite:cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
              qname(suffix: llguanglisf.com) -> apex_doh
-             fallback: oocf
+             fallback: cf
            }
            response {
              fallback: accept

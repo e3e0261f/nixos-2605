@@ -102,6 +102,7 @@ in
       subscription {
           my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
           my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
+          my_sub: 'https://w1.wenliandy.com/s/f6577aeae13cee0aae50085b1fd363d8'
       }
 
       # node {

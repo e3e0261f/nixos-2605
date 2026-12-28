@@ -303,7 +303,7 @@ in
           dip(geoip:cn) -> direct
 
           # 補充特定直連域名
-          domain(suffix: z.luxury, suffix: rockey-repo.org) -> direct(must)
+          domain(suffix: z.luxury, flweba01, e-ix, wenliandl, guodongcloud, suffix: rockey-repo.org) -> direct(must)
           domain(suffix: edu.cn) -> direct(must)
           domain(suffix: valve.net) -> direct(must)
           domain(suffix: cloudflare.com) -> direct

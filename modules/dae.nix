@@ -53,7 +53,7 @@ in
           enable_local_tcp_fast_redirect: true
             # The LAN interface to bind. Use it if you want to proxy LAN.
             # Multiple interfaces split by ",".
-          lan_interface: wlp8s0, auto
+            # lan_interface: wlp8s0, auto
             # The WAN interface to bind. Use it if you want to proxy localhost.
             # Multiple interfaces split by ",". Use "auto" to auto detect.
           wan_interface: auto
@@ -76,9 +76,9 @@ in
             # 配置刷新时间
           check_interval: 1060s
             # 探測超時時間
-          check_tolerance: 50ms
+          check_tolerance: 150ms
           tcp_check_url: 'http://1.1.1.1'
-          udp_check_dns: '8.8.8.8:53'
+          udp_check_dns: 'dns.google:53,8.8.8.8'
           check_dns_tcp: false
             # 確保健康檢查網址穩定且支援雙棧或純 v4
             # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful

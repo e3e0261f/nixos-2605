@@ -3,7 +3,7 @@
 let
   unstable = import (builtins.fetchTarball {
     url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    sha256 = "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=";
+    sha256 = "sha256-ImXzMF0uU8QIoXfKlrcpfTsa22ICVBPxGHyh2TgRhAQ=";
   }) {
     config = {
       allowUnfree = config.nixpkgs.config.allowUnfree or pkgs.config.allowUnfree or false;
@@ -502,7 +502,8 @@ in
   environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = ''
     hl.monitor({
       output              = "DP-1",
-      mode                = "2560x1600@240",
+ --   mode                = "2560x1600@240",
+      mode                = "1280x800@240",
  --     position            = "0x0",
       scale               = 1.0,
       bitdepth            = 10,

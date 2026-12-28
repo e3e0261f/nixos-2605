@@ -382,7 +382,7 @@ in
           domain(suffix: chatgpt) -> google_ai
 
           # ⭐️【第 3 級】：開發與特定應用走代理
-          pname(git) -> for1
+          pname(git, ssh) -> for1
           domain(suffix: github.com, suffix: gitlab.com, suffix: githubusercontent.com) -> for1
           domain(suffix: gitee.com) -> direct
           domain(suffix: itch.io) -> google_ai

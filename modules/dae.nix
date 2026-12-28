@@ -172,7 +172,7 @@ in
              # qname(geosite:cn) -> ali
              qname(geosite:cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
              qname(suffix: llguanglisf.com) -> apex_doh
-             fallback: cf
+             fallback: gg
            }
            response {
              fallback: accept

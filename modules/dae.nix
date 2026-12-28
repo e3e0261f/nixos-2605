@@ -100,7 +100,7 @@ in
       }
 
       subscription {
-          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY'
+          my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
       }
 
       node {

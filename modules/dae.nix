@@ -78,7 +78,7 @@ in
             # 探測超時時間
           check_tolerance: 150ms
           tcp_check_url: 'http://1.1.1.1'
-          udp_check_dns: 'dns.google:53,8.8.8.8'
+          udp_check_dns: '8.8.8.8:53'
           check_dns_tcp: false
             # 確保健康檢查網址穩定且支援雙棧或純 v4
             # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful

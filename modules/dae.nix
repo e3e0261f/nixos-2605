@@ -43,54 +43,21 @@ in
           dial_mode: domain
           log_level: info
           tproxy_port: 7890
-            # Enable fast redirect for local TCP connections. There is a known kernel issue that breaks certain clients/proxies, such as nadoo/glider. Users may enable this experimental option at their own risks.
           enable_local_tcp_fast_redirect: true
-            # The LAN interface to bind. Use it if you want to proxy LAN.
-            # Multiple interfaces split by ",".
-            # lan_interface: wlp8s0, auto
-            # The WAN interface to bind. Use it if you want to proxy localhost.
-            # Multiple interfaces split by ",". Use "auto" to auto detect.
           wan_interface: auto
-            # Automatically configure Linux kernel parameters like ip_forward and send_redirects. Check out
-            # https://github.com/daeuniverse/dae/blob/main/docs/en/user-guide/kernel-parameters.md to see what will dae do.
           auto_config_kernel_parameter: true
-            # 尝试把 DNS 监听绑定到本地回环地址
-            # dns_listen: 127.0.0.1:53 
           tproxy_port_protect: true
-            # This DNS will be used to check UDP connectivity of nodes. And if dns_upstream below contains tcp, it also be used to check
-            # TCP DNS connectivity of nodes.
-            # First is URL, others are IP addresses if given.
-            # This DNS should have both IPv4 and IPv6 if you have double stack in local.
-            # udp_check_dns: 'dns.google:53'
-            # udp_check_dns: 'dns.google:53,8.8.8.8,2001:4860:4860::8888'
-            # The HTTP request method to `tcp_check_url`. Use 'HEAD' by default because some server implementations bypass
-            # accounting for this kind of traffic.
-          tcp_check_http_method: HEAD
-          tcp_check_url: 'gettr.com'
-          udp_check_dns: '8.8.8.8:53'
-            # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
-            # 配置刷新时间
+          # 只保留 IPv4 探针，彻底避免无意义的 tcp6/udp6 波动
+          tcp_check_url: 'http://cp.cloudflare.com,1.1.1.1'
+          udp_check_dns: 'dns.google:53,8.8.8.8'
           check_interval: 60s
-            # 探測超時時間
           check_tolerance: 150ms
-          # check_dns_tcp: false
-            # 確保健康檢查網址穩定且支援雙棧或純 v4
-            # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
-            # in high latency LAN network.
           sniffing_timeout: 100ms
-            # TLS implementation. tls is to use Go's crypto/tls. utls is to use uTLS, which can imitate browser's Client Hello.
           tls_implementation: utls
-            # The Client Hello ID for uTLS to imitate. This takes effect only if tls_implementation is utls.
-            # See more: https://github.com/daeuniverse/dae/blob/331fa23c16/component/outbound/transport/tls/utls.go#L17
           utls_imitate: chrome_auto
-            # Multipath TCP (MPTCP) support. If is true, dae will try to use MPTCP to connect all nodes, but it will only take
-            # effects when the node supports MPTCP. It can use for load balance and failover to multiple interfaces and IPs.
           mptcp: false
-            # The maximum bandwidth for accessing the Internet. It is useful for some specific protocols (e.g., Hysteria2),
-            # which will perform better with bandwith information provided. The unit can be b, kb, mb, gb, tb or bytes per second.
-            # supported formats: https://v2.hysteria.network/docs/advanced/Full-Client-Config/#bandwidth
-          bandwidth_max_tx: '50 mbps' # uplink, or '200 m' or '200 mb' or '200 mbps' or 25000000(which is 200/8*1000*1000)
-          bandwidth_max_rx: '1 gbps' # downlink, or '1 g' or '1 gb' or '1 gbps' or 125000000(which is 1000/8*1000*1000)
+          bandwidth_max_tx: '50 mbps'
+          bandwidth_max_rx: '1 gbps'
       }
 
       # node {
@@ -109,30 +76,28 @@ in
       # =======================================================
       # ⭐️ 穩定極速 DNS 解析
       # =======================================================
-       dns {
-         upstream {
-           ali: 'udp://223.5.5.5:53'
-           clf: 'https://cloudflare-dns.com'
-           cf: 'tcp+udp://1.1.1.1:53'
-           gg: 'tcp+udp://8.8.8.8:53'
-           ocf: 'tcp+udp://${bestOpennicIp}:53'
-           oocf: 'tcp+udp://95.216.99.249:53'
-          # apex_doh: 'https://fldv1.apiv2.a047.com/api-v2/AbXxDO0KgeEiu1lHNYNCvBNac5Tn7I1lyHtrr6xB0h042JdeH0wc2e0lv1swmlqfpY5tiYyK5ude'
-         }
-         routing {
-           request {
-             qtype(https) -> reject
-             qtype(aaaa) -> reject
-             # qname(geosite:cn) -> ali
-             qname(geosite:cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
-             # qname(suffix: llguanglisf.com) -> apex_doh
-             fallback: ocf
-           }
-           response {
-             fallback: accept
-           }
-         }
-       }
+      dns {
+        upstream {
+          ali: 'tcp+udp://223.5.5.5:53'
+          tx: 'tcp+udp://119.29.29.29:53'
+          gg: 'tcp+udp://8.8.8.8:53'
+          clf: 'https://1.1.1.1/dns-query'
+          ocf: 'tcp+udp://${bestOpennicIp}:53'
+        }
+        routing {
+          request {
+            qtype(https) -> reject
+            qtype(aaaa) -> reject
+            # 把 suffix: cn 也加上，确保国内及中转域名秒解析
+            qname(geosite:cn, suffix: cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
+            # 海外解析走 8.8.8.8（下面 routing 已移除 8.8.8.8 直连，会安全走代理出去）
+            fallback: gg
+          }
+          response {
+            fallback: accept
+          }
+        }
+      }
       # =======================================================
       # ⭐️ 核心節點池
       # =======================================================
@@ -160,188 +125,74 @@ in
       # =======================================================
       routing {
           ipversion(6) -> block
-          
-            # 1. 讓鏡像站域名走直連
+
+          # 1. 内网与系统基础进程必须最优先直连
+          dip(geoip:private) -> direct(must)
+          pname(NetworkManager, nm-dispatcher, dhcpcd, systemd-resolved, systemd-networkd, wpa_supplicant, iwd, dae, nix) -> direct(must)
+
+          # 2. 国内 DNS 服务器必须直连防回环（注意：不要把 8.8.8.8 放进来，让它走代理）
+          dip(223.5.5.5, 223.6.6.6, 119.29.29.29) -> direct
+
+          # 3. 锁死 Ollama 及其模型存储域名走直连（如果你查到的 ps comm 有别的名字，补进这里）
+          pname(.ollama-wrapped, ollama, ollama-cuda, ollama-rocm, ollama-vulkan) -> direct(must)
+          domain(suffix: ollama.com, suffix: ollama.ai, suffix: cloudflarestorage.com) -> direct
+
+          # 4. 其余下载与特定应用直连
           domain(suffix: hf-mirror.com) -> direct
+          pname(aria2c) -> direct
+          pname(gix, Counter-Strike, Team, tf_linux64) -> direct(must)
+          pname(Wow.exe, Agent.exe, Battle.net.exe, wine, wineserver, winedevice.exe) -> direct
+          domain(keyword: "akamaitechnologies") -> direct
+          domain(suffix: albiononline.com) -> direct
+          pname(Albion-Online, albion-online) -> direct
+          domain(suffix: hoyoverse.com, suffix: mihoyo.com, suffix: yuanshen.com) -> direct
+          domain(keyword: autopatch) -> direct
+          domain(keyword: dl.flathub.org, keyword: hinet.net, keyword: "argotunnel.com") -> direct
 
-          # 2. 【最關鍵】鎖死整個下載程序不准走代理！
-          pname(.ollama-wrapped, ollama) -> direct
+          # 5. NixOS 与国内镜像直连
+          domain(suffix: nixos.org, suffix: nixos.org.cn, suffix: cachix.org) -> direct
+          domain(suffix: tsinghua.edu.cn, suffix: ustc.edu.cn, suffix: sjtu.edu.cn, suffix: edu.cn, suffix: gitee.com) -> direct
 
-          # 1. R 星啟動器與網域改走代理 (for1)
+          # 6. 国内域名与 IP 全直连
+          domain(geosite:cn) -> direct
+          dip(geoip:cn) -> direct
+          domain(suffix: z.luxury, suffix: rockey-repo.org, suffix: valve.net, suffix: cloudflare.com) -> direct
+
+          # 7. 游戏与特定代理规则
           pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, PlayGTAV.exe) -> for1
           domain(suffix: rockstargames.com, suffix: rsg.sc) -> for1
-
-          # 或是透過網域分流
-          domain(suffix: rockstargames.com, suffix: rsg.sc) -> direct
-
-          # # 其餘由遊戲進程發出的流量（如 TCP 登入驗證、更新下載）走代理
-          # pname(Albion-Online, albion-online) -> dl
-          # # 1. Albion Online：登入與網頁走代理，遊戲世界(UDP)走直連
-          domain(suffix: albiononline.com) -> direct
-          # domain(keyword: "albion.zone") -> direct
-          # # 關鍵規則：將遊戲進程的 UDP 流量強制直連（解決高延遲）
-          pname(Albion-Online, albion-online) -> direct
-
-          # 1. 根據進程名稱強制走代理（針對 Linux / Wine / Proton 遊戲主程式）
-          pname(lotroclient64.exe, lotroclient.exe, LotroLauncher.exe, wine64-preloader, wineserver) -> dl
-          # 2. 根據《指環王OL》官方網域與美服伺服器 IP 段走代理（雙重保險）
+          pname(lotroclient64.exe, lotroclient.exe, LotroLauncher.exe, wine64-preloader) -> dl
           domain(suffix: lotro.com, suffix: standingstonegames.com, suffix: turbine.com) -> dl
           dip(198.252.160.0/24) -> dl
 
-          
-          # 确保给 Flatpak 的本地流量放行
-          domain(keyword: dl.flathub.org) -> direct
-          domain(keyword: hinet.net) -> direct
-          
-          domain(keyword: "argotunnel.com") -> direct
-          domain(keyword: "cloudflare.com") -> dl
-          pname(gix, Counter-Strike) -> direct(must)
-          pname(Team, tf_linux64) -> direct
-          # wow
-          domain(keyword: "akamaitechnologies") -> direct
-          pname(Wow.exe, Agent.exe) -> direct
-          pname(Battle.net.exe) -> direct
-          pname(wine, wineserver, winedevice.exe) -> direct
-          
-          # 2. Steam 流量精準分流
-          # 下載伺服器域名字尾匹配（直連）
-          domain(suffix: steamcontent.com) -> direct
-          domain(suffix: steampipe.akamaized.net) -> direct
-          domain(suffix: steam4shared.com) -> direct
-          # Steam 官方更新與內容 CDN 全部強制走代理 (for1)
-          domain(suffix: steamstatic.com) -> for1
-          domain(suffix: steampowered.com) -> for1
-          domain(suffix: steamcommunity.com) -> for1
-          domain(suffix: steamusercontent.com) -> for1
-          domain(suffix: fastly.net) -> for1
-          domain(suffix: steamstatic.com) -> for1
-          domain(keyword: "steamstatic.com") -> for1
-          domain(keyword: "pornhub") -> dl
-          domain(keyword: "github") -> for1
-    
-          # 【修正】Steam 國內下載/語音直連
+          # 8. Steam 分流
           domain(geosite: steam@cn) -> direct
-          # 让原神 / HoYoPlay 的下载与更新服务器走本地直连
-          domain(suffix: hoyoverse.com, suffix: mihoyo.com, suffix: yuanshen.com) -> direct
-          domain(keyword: autopatch) -> direct
-          domain(keyword: deploy.static.akamaitechnologies.com) -> direct
-          domain(suffix: winehq.org) -> for1
+          domain(suffix: steamcontent.com, suffix: steampipe.akamaized.net, suffix: steam4shared.com) -> direct
+          domain(suffix: steamstatic.com, suffix: steampowered.com, suffix: steamcommunity.com, suffix: steamusercontent.com, suffix: fastly.net) -> for1
 
-          # 【修正】Steam 商店、社群、圖片 CDN 強制走代理
-          # domain(geosite: steam) -> for1
-          # domain(suffix: steamstatic.com) -> for1
-          # domain(suffix: steampowered.com) -> for1
-          # domain(suffix: steamcommunity.com) -> for1
-          # domain(suffix: steamusercontent.com) -> for1
-          # domain(suffix: akamaized.net) -> direct
-          # domain(suffix: steamloopback.host) -> for1
-          # domain(suffix: steamapi-a.akamaihd.net) -> for1
-          # domain(suffix: valve-networks.com) -> for1
-          # domain(suffix: valvesoftware.com) -> for1
+          # 9. Discord & 开发工具
+          domain(suffix: discord.gg, suffix: discord.com, suffix: discordapp.com, suffix: discordapp.net, suffix: discord.media) -> for1
+          domain(suffix: github.com, suffix: gitlab.com, suffix: githubusercontent.com, suffix: mega.nz, suffix: winehq.org, suffix: grok.com) -> for1
+          domain(keyword: "github") -> for1
+          domain(keyword: "pornhub") -> dl
+          pname(git, ssh, curl, wget, google-chrome, chrome, discord, fi6s) -> for1
 
-          # 3. 强制让本地的网络管理器（NetworkManager）和系统内核流量直连
-          pname(NetworkManager, nm-dispatcher, dhcpcd, systemd-resolved, systemd-networkd, wpa_supplicant, iwd, dae, tf_linux64, nix) -> direct(must)
+          # 10. Google AI 专属池
+          domain(suffix: aistudio.google.com, suffix: google.com, suffix: google.dev, suffix: ai.google.dev) -> google_ai
+          domain(suffix: gstatic.com, suffix: googleapis.com, suffix: googleusercontent.com, suffix: gemini.google.com) -> google_ai
+          domain(suffix: makersuite.google.com, suffix: alkalimakersuite.googleapis.com, suffix: generativelanguage.googleapis.com, suffix: clients6.google.com) -> google_ai
+          domain(suffix: chatgpt.com, suffix: openai.com, suffix: itch.io) -> google_ai
 
-          # DNS直連防回環
-           dip(223.5.5.5, 223.6.6.6, 119.29.29.29, 8.8.8.8, 192.168.1.0/24, 192.168.2.0/24, 192.168.99.0/24) -> direct
-           dip(95.216.99.249, 104.64.128.211, 172.104.178.107, 103.1.184.110) -> direct
-          
-          # 22 port
-          dip(192.168.2.0/24) && dport(22) -> google_ai
-          # dport(22) -> for1
-
-          # ⭐️【第 1 級：核心修復 3】正式加入 Geo 國內流量全直連！
-          # （不管台灣節點卡死成什麼樣，所有國內網站 100% 走本機千兆直連，絕不掉線！）
-          domain(geosite:cn) -> direct
-          dip(geoip:cn) -> direct
-
-          # 補充特定直連域名
-          domain(suffix: z.luxury, flweba01, e-ix, wenliandl, guodongcloud, suffix: rockey-repo.org) -> direct(must)
-          domain(suffix: edu.cn) -> direct(must)
-          domain(suffix: valve.net) -> direct(must)
-          domain(suffix: cloudflare.com) -> direct
-          domain(suffix: grok.com) -> for1
-
-              # 1. 将 NixOS 官方及核心域名全部设置为直连
-          domain(suffix: nixos.org) -> direct
-          domain(suffix: nixos.org.cn) -> direct
-          domain(suffix: cachix.org) -> direct  # 如果你用了 cachix 缓存
-
-          # 2. 如果你使用了国内的镜像站，也必须确保它们直连
-          domain(suffix: tsinghua.edu.cn) -> direct
-          domain(suffix: ustc.edu.cn) -> direct
-          domain(suffix: sjtu.edu.cn) -> direct
-
-          # 1. Discord 核心全家桶（API + Gateway WebSocket + 媒体 CDN）
-          domain(suffix: discord.gg) -> for1
-          domain(suffix: discord.com) -> for1
-          domain(suffix: discordapp.com) -> for1
-          domain(suffix: discordapp.net) -> for1
-          domain(suffix: discord.media) -> for1
-          domain(suffix: gateway.discord.gg) -> for1
-
-          # ⭐️【第 2 級】：Google AI 專屬池
-          domain(suffix: aistudio.google.com) -> google_ai
-          domain(suffix: google, suffix: google.dev, suffix: ai.google.dev) -> google_ai
-          domain(suffix: gstatic.com, suffix: googleapis.com) -> google_ai
-          domain(suffix: googleusercontent.com, suffix: gemini.google.com) -> google_ai
-          domain(suffix: makersuite.google.com, suffix: alkalimakersuite.googleapis.com) -> google_ai
-          domain(suffix: generativelanguage.googleapis.com, suffix: clients6.google.com) -> google_ai
-          domain(suffix: chatgpt) -> google_ai
-
-          # ⭐️【第 3 級】：開發與特定應用走代理
-          pname(git, ssh) -> for1
-          domain(suffix: github.com, suffix: gitlab.com, suffix: githubusercontent.com) -> for1
-          domain(suffix: gitee.com) -> direct
-          domain(suffix: itch.io) -> google_ai
-          pname(curl, wget) -> for1
-          # 修正筆誤：google-chrome 是進程名 (pname)，不是 domain
-          pname(google-chrome, chrome, discord) -> for1
-          domain(suffix: mega.nz) -> for1
-          domain(suffix:discord) -> for1
-          # 直连下载会遭遇严重的GFW丢包、连接重置和反复重试。
-          # 这进一步打烂Wi-Fi 吞吐，导致 dae 的后台探测包彻底发不出去。
-          # pname(aria2c) && !domain(geosite:cn) -> for1
-          pname(aria2c) -> direct
-          pname(fi6s) -> for1
-
-          dip(geoip:private) -> direct(must)
-
-      # =====================================================================
-      # 黑暗企业与不透明遥测数据内核级封锁列表 (Block List for Core Telemetry)
-      # =====================================================================
-          # # 1. 高通 (Qualcomm) 基带影子通道阻断
-          # domain(suffix: izatcloud.net) -> block
-          domain(suffix: xtrapath1.izatcloud.net) -> block
-          domain(suffix: xtrapath2.izatcloud.net) -> block
-          domain(suffix: xtrapath3.izatcloud.net) -> block
-          domain(suffix: cloud.izatcloud.net) -> block
-          
-          # 2. 英伟达 (NVIDIA) 显卡不透明遥测阻断
-          domain(suffix: telemetry.nvidia.com) -> block
-          domain(suffix: events.gfe.nvidia.com) -> block
-          domain(suffix: gfe.nvidia.com) -> block
-          domain(suffix: accounts.nvgs.nvidia.com) -> block
+          # 11. 遥测屏蔽列表
+          domain(suffix: xtrapath1.izatcloud.net, suffix: xtrapath2.izatcloud.net, suffix: xtrapath3.izatcloud.net, suffix: cloud.izatcloud.net) -> block
+          domain(suffix: telemetry.nvidia.com, suffix: events.gfe.nvidia.com, suffix: gfe.nvidia.com, suffix: accounts.nvgs.nvidia.com) -> block
           dip(216.228.112.0/20) -> block
-
-          # # 3. 英特尔 (Intel) ME 硬件级中控端口内核拦截
-          # # Intel ME 常驻本地 16992(明文) 和 16993(TLS) 端口进行影子管理
           dport(16992, 16993) -> block
-
-          # # 4. 苹果 (Apple) 系统级设备行为回执阻断
-          domain(suffix: ocsp.apple.com) -> block
-          domain(suffix: metrics.apple.com) -> block
-          domain(suffix: api-global.apple-cloudkit.com) -> block
-
-          # # 5. 谷歌 (Google) 数据收割与遥测阻断
-          domain(suffix: android.bugreport.google.com) -> block
-          domain(suffix: telemetry.google.com) -> block
-
-          # # 6. 国家级骨干网监与反诈数据闸口阻断
-          domain(suffix: sgic.gov.cn) -> block
-          domain(suffix: miit.gov.cn) -> block
+          domain(suffix: ocsp.apple.com, suffix: metrics.apple.com, suffix: api-global.apple-cloudkit.com) -> block
+          domain(suffix: android.bugreport.google.com, suffix: telemetry.google.com) -> block
+          domain(suffix: sgic.gov.cn, suffix: miit.gov.cn) -> block
           domain(keyword: fanzha) -> block
-          # ⭐️【終極兜底】：國外未知流量走 1倍 for1 省錢池！
+
           fallback: for1
       }
     '';

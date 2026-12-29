@@ -226,10 +226,13 @@
     "swiotlb" = 131072;    # 將彈跳緩衝區從 64MB 強制擴容至 256MB，徹底杜絕 buffer full！
   };
 
+  # 禁用 mt7925e 的 PCIe ASPM（需重启生效，或 sudo modprobe -r mt7925e && sudo modprobe mt7925e）
   # 1. 声卡底层驱动参数：禁用硬件休眠，指定 ALC1150 初始化模型
   boot.extraModprobeConfig = ''
     options snd_hda_intel power_save=0 power_save_controller=N
     options snd_hda_codec_realtek model=alc1150
+    options mt7925e disable_aspm=1
+
   '';
 
   # 开启容器基础支持
@@ -380,7 +383,7 @@
 
 
   # 禁用校验极其严格的新版驱动，逼迫系统使用宽容度更高的旧版 hid-sony 驱动
-  boot.blacklistedKernelModules = [ "" ];
+  # boot.blacklistedKernelModules = [ "" ];
     # 开启 uinput 支持，允许创建虚拟手柄
   hardware.uinput.enable = true;
   # 启用 input-remapper 服务（自带图形界面，方便映射左摇杆和开关快捷键）

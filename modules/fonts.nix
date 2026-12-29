@@ -68,16 +68,17 @@ in
   fonts.packages = with pkgs; [
     # 1. 苹果风开源门面西文字体（Inter）
     inter
-    
+
     # 2. 核心中文字库（为 Inter 补齐汉字）
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
     noto-fonts-color-emoji
-    
-    # 3. 终端与代码专用等宽字体（更纱黑体）
+
+    # 3. 终端与代码专用等宽字体（更纱黑体）+ Nerd Fonts 纯图标库
     sarasa-gothic
-    
-    # 4. 老游戏/Steam 必备兼容字体
+    nerd-fonts.symbols-only
+
+    # 4. 老游戏/Steam 必备兼容字体 & 补充等宽字体
     wqy_zenhei
     jetbrains-mono
     redhat-official-fonts
@@ -89,18 +90,19 @@ in
 
     defaultFonts = {
       # UI 与常规无衬线字体：
-      # 物理逻辑：先吃 Inter（英文变苹果风），Inter 没汉字自动向右借字（Noto Sans CJK TC 繁体）
       sansSerif = [
         "Inter"                 # 英文、数字呈现纯正苹果质感
         "Noto Sans CJK TC"      # 汉字无缝回退，绝不缺字
         "Noto Sans CJK SC"
         "WenQuanYi Zen Hei"
+        "Symbols Nerd Font"
       ];
 
       # 代码与终端等宽
       monospace = [
         "Sarasa Mono TC"
         "Sarasa Mono SC"
+        "Symbols Nerd Font Mono"
         "DejaVu Sans Mono"
       ];
 
@@ -112,20 +114,24 @@ in
       emoji = [ "Noto Color Emoji" ];
     };
 
-    # 【核心防御】：这里选项名为 localConf，底层将直接注入 /etc/fonts/local.conf
+    # 【核心修复】：必须包裹在完整的 <?xml ...?><fontconfig>...</fontconfig> 中
     localConf = ''
-      <match target="pattern">
-        <test name="family"><string>Arial</string></test>
-        <edit name="family" mode="append" binding="same">
-          <string>WenQuanYi Zen Hei</string>
-        </edit>
-      </match>
-      <match target="pattern">
-        <test name="family"><string>Tahoma</string></test>
-        <edit name="family" mode="append" binding="same">
-          <string>WenQuanYi Zen Hei</string>
-        </edit>
-      </match>
+      <?xml version="1.0"?>
+      <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+      <fontconfig>
+        <match target="pattern">
+          <test name="family"><string>Arial</string></test>
+          <edit name="family" mode="append" binding="same">
+            <string>WenQuanYi Zen Hei</string>
+          </edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>Tahoma</string></test>
+          <edit name="family" mode="append" binding="same">
+            <string>WenQuanYi Zen Hei</string>
+          </edit>
+        </match>
+      </fontconfig>
     '';
   };
 }

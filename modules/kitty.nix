@@ -1,3 +1,4 @@
+# /etc/nixos/modules/kitty.nix
 { pkgs, ... }:
 
 {
@@ -11,9 +12,10 @@
   };
 
   environment.etc."xdg/kitty/kitty.conf".text = ''
-    # 1. 字體設定
-    font_family SFMono Nerd Font
+    # 1. 字體設定（主字體用 Sarasa Mono TC，所有 Nerd Fonts v3 圖示強制交給 Symbols Nerd Font Mono）
+    font_family Sarasa Mono TC
     font_size 16
+    symbol_map U+23FB-U+23FE,U+2665,U+26A1,U+2B58,U+E000-U+E00A,U+E0A0-U+E0C8,U+E0CA,U+E0CC-U+E0D7,U+E200-U+E2A9,U+E300-U+E3E3,U+E5FA-U+E6B7,U+E700-U+E8EF,U+EA60-U+EC1E,U+ED00-U+EFCE,U+F000-U+F2FF,U+F300-U+F375,U+F400-U+F533,U+F0001-U+F1AF0 Symbols Nerd Font Mono
 
     # 2. 視窗與外觀設定
     confirm_os_window_close 0

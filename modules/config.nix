@@ -410,7 +410,11 @@
   # swapDevices = [ { device = "/swapfile"; } ];
   # 开启休眠支持
   boot.resumeDevice = "/dev/nvme0n1p2"; # 这里的设备名要对应你挂载 / 的分区
-  boot.kernelParams = [ "resume=/dev/nvme0n1p2" ];
+  boot.kernelParams = [
+    "resume=/dev/nvme0n1p2"
+    "pcie_aspm.policy=performance"
+    "swiotlb=262144"   # 把 DMA 缓冲池从默认 64MB(32768) 扩大到 512MB(262144)
+  ];
   # --- 1. 核心與驅動 ---
   services.gnome.gnome-keyring.enable = true;
   # boot.kernelPackages = pkgs.linuxPackages_zen;

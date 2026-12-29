@@ -66,13 +66,13 @@ in
             # The HTTP request method to `tcp_check_url`. Use 'HEAD' by default because some server implementations bypass
             # accounting for this kind of traffic.
           tcp_check_http_method: HEAD
+          tcp_check_url: 'http://cp.cloudflare.com,http://www.gstatic.com/generate_204'
+          udp_check_dns: '8.8.8.8:53'
             # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
             # 配置刷新时间
           check_interval: 60s
             # 探測超時時間
           check_tolerance: 150ms
-          tcp_check_url: 'http://1.1.1.1'
-          udp_check_dns: '8.8.8.8:53'
           # check_dns_tcp: false
             # 確保健康檢查網址穩定且支援雙棧或純 v4
             # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
@@ -155,11 +155,22 @@ in
           }
 
       }
+      group {
+        proxy {
+          policy: min_moving_avg
+        }
+        gettr_group {
+          policy: min_moving_avg
+          tcp_check_url: 'https://gettr.com'
+          tcp_check_http_method: HEAD
+        }
+      }
 
       # =======================================================
       # ⭐️ 路由分流規則（嚴格從上到下匹配）
       # =======================================================
       routing {
+          domain(suffix: 'gettr.com') -> gettr_group
           ipversion(6) -> block
           
             # 1. 讓鏡像站域名走直連
@@ -217,7 +228,6 @@ in
           domain(suffix: fastly.net) -> for1
           domain(suffix: steamstatic.com) -> for1
           domain(keyword: "steamstatic.com") -> for1
-          domain(keyword: "gettr.com") -> dl
           domain(keyword: "pornhub") -> dl
           domain(keyword: "github") -> for1
     

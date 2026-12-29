@@ -290,6 +290,7 @@
     enable = true;
     extraCompatPackages = with pkgs; [
       proton-ge-bin
+      gamescope
     ];
   };
   hardware.steam-hardware.enable = true;

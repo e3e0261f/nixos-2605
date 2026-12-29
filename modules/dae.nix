@@ -155,22 +155,11 @@ in
           }
 
       }
-      group {
-        proxy {
-          policy: min_moving_avg
-        }
-        gettr_group {
-          policy: min_moving_avg
-          tcp_check_url: 'https://gettr.com'
-          tcp_check_http_method: HEAD
-        }
-      }
 
       # =======================================================
       # ⭐️ 路由分流規則（嚴格從上到下匹配）
       # =======================================================
       routing {
-          domain(suffix: 'gettr.com') -> gettr_group
           ipversion(6) -> block
           
             # 1. 讓鏡像站域名走直連

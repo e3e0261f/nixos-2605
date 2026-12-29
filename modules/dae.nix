@@ -4,12 +4,6 @@
 { config, pkgs, lib, ... }:   # 1️⃣ 這裡原本只有 { pkgs, lib, ... }:，要加上 config
 
 let
-  # unstable = import (builtins.fetchTarball "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz") { };
-  unstable = import (builtins.fetchTarball {
-    url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    sha256 = "sha256-ImXzMF0uU8QIoXfKlrcpfTsa22ICVBPxGHyh2TgRhAQ=";
-  }) { };
-
   # 直接使用絕對路徑讀取，無論你的 dae 設定寫在 configuration.nix 還是 modules/ 裡都能精準讀取
   bestOpennicIp =
     if builtins.pathExists /etc/nixos/modules/opennic-tester/best_opennic.txt
@@ -36,7 +30,7 @@ in
 
   services.dae = {
     enable = true;
-    package = unstable.dae;   # ⭐ 服務與上面的指令都會一起變成 2.1.3
+    package = pkgs.dae;
     assets = [
       pkgs.v2ray-geoip
       pkgs.v2ray-domain-list-community
@@ -74,12 +68,12 @@ in
           tcp_check_http_method: HEAD
             # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
             # 配置刷新时间
-          check_interval: 1060s
+          check_interval: 60s
             # 探測超時時間
           check_tolerance: 150ms
           tcp_check_url: 'http://1.1.1.1'
           udp_check_dns: '8.8.8.8:53'
-          check_dns_tcp: false
+          # check_dns_tcp: false
             # 確保健康檢查網址穩定且支援雙棧或純 v4
             # Timeout to waiting for first data sending for sniffing. It is always 0 if dial_mode is ip. Set it higher is useful
             # in high latency LAN network.

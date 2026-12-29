@@ -1,15 +1,5 @@
 { config, pkgs, lib, ... }:
 
-let
-  unstable = import (builtins.fetchTarball {
-    url = "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    sha256 = "sha256-ImXzMF0uU8QIoXfKlrcpfTsa22ICVBPxGHyh2TgRhAQ=";
-  }) {
-    config = {
-      allowUnfree = config.nixpkgs.config.allowUnfree or pkgs.config.allowUnfree or false;
-    };
-  };
-in
 {
   # Hyprland 桌面會話與入口
   services.hypridle.enable = true;
@@ -23,7 +13,7 @@ in
     # 1. 確保 Hyprland 與其專屬 Portal 完整啟用，並明確指定路由順序
   xdg.portal = {
     enable = true;
-    configPackages = [ unstable.hyprland ];
+    configPackages =  [ pkgs.hyprland ];
     # 关键修改 1：改为 false（或直接删掉这一行），让外部链接直接走系统默认的 mimeapps，不经过 portal 弹窗！
     xdgOpenUsePortal = false; 
     config.common = {

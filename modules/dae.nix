@@ -47,7 +47,8 @@ in
           wan_interface: auto
           auto_config_kernel_parameter: true
           tproxy_port_protect: true
-          # 只保留 IPv4 探针，彻底避免无意义的 tcp6/udp6 波动
+          # 只保留 IPv4 探针，彻底避免无意义的 tcp6/udp6 波动  # 保持 HEAD 方法即可，省流量且响应快
+          tcp_check_http_method: HEAD
           tcp_check_url: 'http://cp.cloudflare.com,1.1.1.1'
           udp_check_dns: 'dns.google:53,8.8.8.8'
           check_interval: 60s
@@ -59,11 +60,6 @@ in
           bandwidth_max_tx: '50 mbps'
           bandwidth_max_rx: '1 gbps'
       }
-
-      # node {
-      #   # 台灣 (10)
-      #   tw_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14121?sni=doa9wox4.frontlesscodes.com'
-      # }
 
       subscription {
           my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'

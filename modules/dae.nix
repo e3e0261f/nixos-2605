@@ -99,60 +99,19 @@ in
           bandwidth_max_rx: '1 gbps' # downlink, or '1 g' or '1 gb' or '1 gbps' or 125000000(which is 1000/8*1000*1000)
       }
 
-      subscription {
-          my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
-          my_sub: 'https://link.rockey-repo.org/link/CEYCDf96zE5dU6gY?clash=2'
-          my_sub: 'https://w1.wenliandy.com/s/f6577aeae13cee0aae50085b1fd363d8'
-      }
-
       # node {
       #   # 台灣 (10)
       #   tw_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14121?sni=doa9wox4.frontlesscodes.com'
-      #   tw_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14122?sni=97v2dh1r.frontlesscodes.com'
-      #   tw_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14123?sni=df3uvvqt.frontlesscodes.com'
-      #   tw_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14124?sni=1ir4rc1n.frontlesscodes.com'
-      #   tw_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14125?sni=44ir23ga.frontlesscodes.com'
-      #   tw_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14126?sni=zm47dnh.frontlesscodes.com'
-      #   tw_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14127?sni=a3490c9k.frontlesscodes.com'
-      #   tw_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14128?sni=1g92k8qh.frontlesscodes.com'
-      #   tw_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14129?sni=b4nrhqh8.frontlesscodes.com'
-      #   tw_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14130?sni=84chrii9.frontlesscodes.com'
-
-      #   # 日本 (10)
-      #   jp_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14141?sni=9qaqulg.frontlesscodes.com'
-      #   jp_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14142?sni=bh2gyh7o.frontlesscodes.com'
-      #   jp_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14143?sni=i5eu871.frontlesscodes.com'
-      #   jp_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14144?sni=8km2ohrd.frontlesscodes.com'
-      #   jp_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14145?sni=c11wr0x9.frontlesscodes.com'
-      #   jp_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14146?sni=b4e0hxun.frontlesscodes.com'
-      #   jp_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14147?sni=dhca4v5p.frontlesscodes.com'
-      #   jp_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14148?sni=29g0dt6.frontlesscodes.com'
-      #   jp_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14149?sni=duizni4j.frontlesscodes.com'
-      #   jp_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14150?sni=9r9vkiqn.frontlesscodes.com'
-
-      #   # 美國 (10)
-      #   us_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14151?sni=aay64bg3.frontlesscodes.com'
-      #   us_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14152?sni=clksglbj.frontlesscodes.com'
-      #   us_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14153?sni=5kqdavcr.frontlesscodes.com'
-      #   us_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14154?sni=9storl8b.frontlesscodes.com'
-      #   us_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14155?sni=2cvk3jgr.frontlesscodes.com'
-      #   us_06: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14156?sni=2bexx397.frontlesscodes.com'
-      #   us_07: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14157?sni=a80g1c8q.frontlesscodes.com'
-      #   us_08: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14158?sni=73maxcmu.frontlesscodes.com'
-      #   us_09: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14159?sni=bgrwfv4x.frontlesscodes.com'
-      #   us_10: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14160?sni=9gk7qddy.frontlesscodes.com'
-
-      #   # 英國 (5)
-      #   uk_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14161?sni=ccc5v4ra.frontlesscodes.com'
-      #   uk_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14162?sni=51b57i9b.frontlesscodes.com'
-      #   uk_03: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14163?sni=9krmvtay.frontlesscodes.com'
-      #   uk_04: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14164?sni=bqli2ayi.frontlesscodes.com'
-      #   uk_05: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14165?sni=de3ism8c.frontlesscodes.com'
-
-      #   # 土耳其 (2)
-      #   tr_01: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14197?sni=crkykeu0.frontlesscodes.com'
-      #   tr_02: 'anytls://f087bafe-4ddc-4a2f-a9b5-546941c24cef@axtuapp-vhrvz4zqn.lmigz21pc.llguanglisf.com:14198?sni=cbp1angk.frontlesscodes.com'
       # }
+
+      subscription {
+          my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
+          my_sub: 'https://w1.wenliandy.com/s/f6577aeae13cee0aae50085b1fd363d8'
+          my_sub: 'https://birch.niva.fyi/s/9a7097e819fec6d7638728784dd91f3a'
+          my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/clash.yaml'
+          my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/clash.yaml'
+          my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/v2.txt'
+      }
 
       # =======================================================
       # ⭐️ 穩定極速 DNS 解析

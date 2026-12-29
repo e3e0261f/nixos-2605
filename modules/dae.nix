@@ -66,7 +66,7 @@ in
             # The HTTP request method to `tcp_check_url`. Use 'HEAD' by default because some server implementations bypass
             # accounting for this kind of traffic.
           tcp_check_http_method: HEAD
-          tcp_check_url: 'http://cp.cloudflare.com,http://www.gstatic.com/generate_204'
+          tcp_check_url: 'gettr.com'
           udp_check_dns: '8.8.8.8:53'
             # 🌟【核心降級修復】縮短健康度探測間隔與超時時間
             # 配置刷新时间

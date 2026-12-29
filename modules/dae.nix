@@ -103,8 +103,7 @@ in
           my_sub: 'https://w1.wenliandy.com/s/f6577aeae13cee0aae50085b1fd363d8'
           my_sub: 'https://birch.niva.fyi/s/9a7097e819fec6d7638728784dd91f3a'
           my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/clash.yaml'
-          my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/clash.yaml'
-          my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/v2.txt'
+          # my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/v2.txt'
       }
 
       # =======================================================

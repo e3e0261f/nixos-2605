@@ -77,6 +77,11 @@ in
     # 3. 终端与代码专用等宽字体（更纱黑体）+ Nerd Fonts 纯图标库
     sarasa-gothic
     nerd-fonts.symbols-only
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.fira-code
+    nerd-fonts.caskaydia-cove
+    nerd-fonts.hack
+    nerd-fonts.meslo-lg
 
     # 4. 老游戏/Steam 必备兼容字体 & 补充等宽字体
     wqy_zenhei

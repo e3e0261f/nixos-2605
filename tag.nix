@@ -1,1 +1,1 @@
-[ "Hyprland" ]
+[ "Apps-heavy" ]

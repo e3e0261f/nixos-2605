@@ -2,40 +2,43 @@
 { config, pkgs, ... }:
 let
   # =========================================================================
-  # 🎛️ 錄音棚頂部總控調音台（修改下面參數後跑 nix-test 即可生效）
+  # 🎛️ 錄音棚頂部總控調音台（改完跑 nix-test 即可生效）
   # =========================================================================
 
-  # 1. 低延遲時鐘與硬體緩衝
+  # 1. 低延遲時鐘與聲卡防破音緩衝（兼顧低延遲與零雜音）
   clockRate = 48000;
-  clockQuantum = 256;         # 日常 256 (5.3ms)；想壓到極限可改 128 (2.67ms)
-  minQuantum = 64;
-  alsaHeadroom = 0;           # 0 延遲最低；若重負載偶爾輕微噼啪聲，可改 64 或 128
-  alsaPeriodSize = 0;         # 0 表示跟隨 clockQuantum 自動縮放
-  jackLatency = "128/48000";
+  clockQuantum = 256;         # 256 (5.33ms) 穩又快
+  minQuantum = 128;           # 禁止降到 64，防止 ALC1150 破音
+  alsaHeadroom = 128;         # 給板載聲卡 +2.67ms 安全餘量，專治噼啪聲
+  alsaPeriodSize = 0;         # 0 = 跟隨 clockQuantum 自動適配
+  alsaPeriodNum = 3;          # 3 個硬件週期緩衝，更抗抖動
+  jackLatency = "256/48000";
 
-  # 2. 500% 放大器基準倍率（平時可在 pavucontrol 拉滑塊 0%~100% 實時縮放）
+  # 2. 500% 放大器基準倍率（平時在 pavucontrol 拉滑塊 0%~100% 實時縮放）
   boosterMult = 5.0;          # 5.0 = 500%，可改 3.0 ~ 10.0
 
-  # 3. 空間卷積脈衝菜單（平時可在 pavucontrol 拉滑塊實時調混響大小）
+  # 3. 空間卷積大場地菜單（取消註釋任意一行即可切換，平時在 pavucontrol 拉滑塊調混響大小）
   irDir = "/home/rhys/DOwn/EAsyeffects-main/FokkevanSaane";
-  Schellingwoude = "${irDir}/Schellingwoude.wav";
-  spatialGain = 1.0;
-  hallIrFile = "${irDir}/05Hall5.wav";
-  hallGain = 1.0;
-  sofaFile = "/home/rhys/DOwn/EAsyeffects-main/dtf_nh2.sofa";
+  hallIrFile = "${irDir}/05Hall5.wav";                        # 機皇金色大廳（預設）
+  # hallIrFile = "${irDir}/Schellingwoude.wav";              # 歐洲古大教堂
+  # hallIrFile = "${irDir}/Buiksloot Rear.wav";              # 大教堂後排聽音位
+  # hallIrFile = "${irDir}/Transformatorhuis wide.wav";      # 巨型挑高展廳
+  # hallIrFile = "${irDir}/Factory Hall.wav";                # 巨型工業廠房
+  # hallIrFile = "${irDir}/Forest 2.wav";                    # 森林自然聲場
+  hallGain = 0.25;            # 25% 濕聲基準增益，避免與主聲疊加超過 0dB 破音
 
-  # 4. 固定人聲鏈參數（已合體為單一零跳數模塊 Studio_Vocal_Chain）
-  # 4a. 前級硬裁剪失真/破音（設為 1.0 與 0.0 = 純淨直通；想開你圖裡的破音可改為 3.0 與 12.0）
+  # 4. 固定人聲鏈參數（已合體為單一模塊 Studio_Vocal_Chain）
+  # 4a. 前級硬裁剪失真/破音（1.0 與 0.0 = 純淨直通；想開硬裁剪破音改 3.0 與 12.0）
   overdriveMult = 1.0;
   overdriveGain = 0.0;
   overdriveFreq = 1500.0;
 
-  # 4b. 噪聲門限 Gate（已調整為防鎖喉平滑設定；將 gateRange 設為 0.0 即完全關閉門限）
-  gateThreshold = -60.0;      # 低於 -60dB 才開始關門（不再切斷尾音）
+  # 4b. 噪聲門限 Gate（防鎖喉平滑設定；gateRange 設 0.0 = 徹底關閉門限）
+  gateThreshold = -60.0;
   gateAttackMs = 2.0;
-  gateHoldMs = 300.0;         # 字與字之間停頓 300ms 內不關門
-  gateDecayMs = 400.0;        # 緩慢關門過渡
-  gateRange = -12.0;          # 關門時只壓低 12dB（絕不砍成死靜音；0.0 = 徹底關閉門限）
+  gateHoldMs = 300.0;
+  gateDecayMs = 400.0;
+  gateRange = -12.0;
 
   # 4c. 參數均衡 EQ（80Hz 高通去悶 + 3kHz 人聲清晰度）
   eqHighpassHz = 80.0;
@@ -44,7 +47,7 @@ let
 
   # 4d. 電子管溫暖飽和 Valve
   tubeCharacter = 0.4;
-  tubeDrive = 0.0;            # 0.0 ~ 1.0，想加電子管溫暖染色可改 0.2 ~ 0.5
+  tubeDrive = 0.0;
 
   # 4e. SC4 立體聲壓縮器
   compThreshold = -18.0;
@@ -53,8 +56,8 @@ let
   compReleaseMs = 150.0;
   compMakeupGain = 3.0;
 
-  # 4f. 終級防爆磚牆限幅器
-  limiterLimitDb = -0.5;
+  # 4f. 終級防爆磚牆限幅器（留 3dB 餘量給並聯混響疊加，徹底消除削波破音）
+  limiterLimitDb = -3.0;
   limiterReleaseSec = 0.05;
 in
 {
@@ -131,9 +134,9 @@ in
 
     extraConfig.pipewire-pulse."99-studio-pulse" = {
       "pulse.properties" = {
-        "pulse.min.req" = "128/48000";
+        "pulse.min.req" = "${toString minQuantum}/48000";
         "pulse.default.req" = "${toString clockQuantum}/48000";
-        "pulse.min.quantum" = "128/48000";
+        "pulse.min.quantum" = "${toString minQuantum}/48000";
       };
     };
 
@@ -187,7 +190,7 @@ in
       ];
     };
 
-    # 物理聲卡純雙聲道（FL/FR）+ 解鎖低延遲 ALSA 緩衝 + 藍牙隔離直通
+    # 物理聲卡純雙聲道（FL/FR）+ 適度防破音餘量 + 藍牙隔離直通
     wireplumber.extraConfig."10-pro-audio-card" = {
       "monitor.alsa.rules" = [
         {
@@ -213,7 +216,7 @@ in
               ];
               "api.alsa.headroom" = alsaHeadroom;
               "api.alsa.period-size" = alsaPeriodSize;
-              "api.alsa.period-num" = 2;
+              "api.alsa.period-num" = alsaPeriodNum;
               "priority.session" = 2000;
               "priority.driver" = 2000;
             };
@@ -256,58 +259,12 @@ in
       ];
     };
 
-    # 護耳總限幅器（日常桌面放歌護耳用）
-    extraConfig.pipewire."99-master-limiter" = {
-      "context.modules" = [
-        {
-          name = "libpipewire-module-filter-chain";
-          args = {
-            "node.description" = "Master Limiter (护耳总限幅器)";
-            "media.name" = "Master Limiter";
-            "filter.graph" = {
-              nodes = [
-                {
-                  type = "ladspa";
-                  name = "limiter";
-                  plugin = "${pkgs.ladspaPlugins}/lib/ladspa/fast_lookahead_limiter_1913.so";
-                  label = "fastLookaheadLimiter";
-                  control = {
-                    "Input gain (dB)" = 0.0;
-                    "Limit (dB)" = -2.0;
-                    "Release time (s)" = 0.3;
-                  };
-                }
-              ];
-            };
-            "capture.props" = {
-              "node.name" = "effect_input.master_limiter";
-              "media.class" = "Audio/Sink";
-              "audio.channels" = 2;
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-            };
-            "playback.props" = {
-              "node.name" = "effect_output.master_limiter";
-              "node.passive" = true;
-              "audio.channels" = 2;
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-            };
-          };
-        }
-      ];
-    };
-
     # =======================================================
-    # 🎚️ 錄音棚核心模塊（固定人聲鏈合體 + 獨立 500% 放大 + 獨立空間卷積）
+    # 🎚️ 錄音棚核心模塊（僅保留 500% 放大 + 合體人聲鏈 + 空間卷積）
     # =======================================================
     extraConfig.pipewire."99-studio-modules" = {
       "context.modules" = [
-        # 1. ⭐️ 獨立 500%~1000% 音頻放大器（pavucontrol 單獨滑塊控制推力，自帶防爆限幅）
+        # 1. 獨立 500%~1000% 音頻放大器（pavucontrol 滑塊控制，自帶 -2dB 防爆限幅）
         {
           name = "libpipewire-module-filter-chain";
           flags = [
@@ -342,7 +299,7 @@ in
                   name = "limiter";
                   control = {
                     "Input gain (dB)" = 0.0;
-                    "Limit (dB)" = -0.5;
+                    "Limit (dB)" = -2.0;
                     "Release time (s)" = 0.05;
                   };
                 }
@@ -369,7 +326,7 @@ in
             "capture.props" = {
               "node.name" = "Audio_Booster_In";
               "media.class" = "Audio/Sink";
-              "node.latency" = "128/48000";
+              "node.latency" = "${toString clockQuantum}/48000";
               "audio.channels" = 2;
               "audio.position" = [
                 "FL"
@@ -389,7 +346,7 @@ in
           };
         }
 
-        # 2. ⭐️ 固定合體人聲鏈：Overdrive(可選) -> Gate -> EQ -> Tube -> SC4 壓縮 -> 磚牆限幅
+        # 2. 固定合體人聲鏈：Overdrive(可選) -> Gate -> EQ -> Tube -> SC4 壓縮 -> 磚牆限幅
         {
           name = "libpipewire-module-filter-chain";
           flags = [
@@ -401,7 +358,6 @@ in
             "media.name" = "Studio_Vocal_Chain";
             "filter.graph" = {
               nodes = [
-                # (1) 可選硬裁剪前級（頂部變數 1.0/0.0 即直通）
                 {
                   type = "builtin";
                   label = "linear";
@@ -439,7 +395,6 @@ in
                   };
                 }
 
-                # (2) 雙聲道防鎖喉平滑門限
                 {
                   type = "ladspa";
                   plugin = "gate_1410";
@@ -467,7 +422,6 @@ in
                   };
                 }
 
-                # (3) 參數 EQ
                 {
                   type = "builtin";
                   label = "bq_highpass";
@@ -507,7 +461,6 @@ in
                   };
                 }
 
-                # (4) 電子管溫暖飽和
                 {
                   type = "ladspa";
                   plugin = "valve_1209";
@@ -529,7 +482,6 @@ in
                   };
                 }
 
-                # (5) SC4 立體聲壓縮器
                 {
                   type = "ladspa";
                   plugin = "sc4_1882";
@@ -546,7 +498,6 @@ in
                   };
                 }
 
-                # (6) 磚牆防爆限幅器
                 {
                   type = "ladspa";
                   plugin = "fast_lookahead_limiter_1913";
@@ -633,7 +584,7 @@ in
             "capture.props" = {
               "node.name" = "Studio_Vocal_In";
               "media.class" = "Audio/Sink";
-              "node.latency" = "128/48000";
+              "node.latency" = "${toString clockQuantum}/48000";
               "audio.channels" = 2;
               "audio.position" = [
                 "FL"
@@ -653,7 +604,7 @@ in
           };
         }
 
-        # 3. ⭐️ 獨立空間卷積 1：Hall5 大廳混響（pavucontrol 單獨滑塊控制混響比例）
+        # 3. 獨立空間卷積（pavucontrol 單獨滑塊控制混響比例）
         {
           name = "libpipewire-module-filter-chain";
           flags = [
@@ -661,7 +612,7 @@ in
             "nofail"
           ];
           args = {
-            "node.description" = "Fokke van Saane Hall5";
+            "node.description" = "Spatial Convolver (空間卷積)";
             "media.name" = "Hall5 Wet Reverb";
             "filter.graph" = {
               nodes = [
@@ -698,7 +649,7 @@ in
             "capture.props" = {
               "node.name" = "Hall5_Soundstage_Sink";
               "media.class" = "Audio/Sink";
-              "node.latency" = "128/48000";
+              "node.latency" = "${toString clockQuantum}/48000";
               "audio.channels" = 2;
               "audio.position" = [
                 "FL"
@@ -707,168 +658,7 @@ in
             };
             "playback.props" = {
               "node.name" = "Hall5_Soundstage_Output";
-              "node.description" = "Fokke van Saane Hall5 (Out)";
-              "node.passive" = true;
-              "audio.channels" = 2;
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-            };
-          };
-        }
-
-        # 4. ⭐️ 獨立空間卷積 2：大教堂虛擬音箱（給桌面聽歌用）
-        {
-          name = "libpipewire-module-filter-chain";
-          flags = [
-            "ifexists"
-            "nofail"
-          ];
-          args = {
-            "node.description" = "OUT · STUDIO · MONITOR";
-            "media.name" = "Studio_Monitor_Spatializer";
-            "filter.graph" = {
-              nodes = [
-                {
-                  type = "builtin";
-                  label = "convolver";
-                  name = "spatFL";
-                  config = {
-                    filename = Schellingwoude;
-                    channel = 0;
-                    gain = spatialGain;
-                  };
-                }
-                {
-                  type = "builtin";
-                  label = "convolver";
-                  name = "spatFR";
-                  config = {
-                    filename = Schellingwoude;
-                    channel = 1;
-                    gain = spatialGain;
-                  };
-                }
-              ];
-              inputs = [
-                "spatFL:In"
-                "spatFR:In"
-              ];
-              outputs = [
-                "spatFL:Out"
-                "spatFR:Out"
-              ];
-            };
-            "capture.props" = {
-              "node.name" = "Studio_Spatial_In";
-              "media.class" = "Audio/Sink";
-              "audio.channels" = 2;
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-            };
-            "playback.props" = {
-              "node.name" = "Studio_Spatial_Out";
-              "node.passive" = true;
-              "audio.channels" = 2;
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-              "target.object" = "alsa_output.pci-0000_00_1b.0.pro-output-0";
-            };
-          };
-        }
-
-        # 5. SOFA 虛擬監聽空間化
-        {
-          name = "libpipewire-module-filter-chain";
-          flags = [
-            "ifexists"
-            "nofail"
-          ];
-          args = {
-            "node.description" = "FX · SOFA · MONITORS";
-            "media.name" = "Studio_SOFA_Monitors";
-            "filter.graph" = {
-              nodes = [
-                {
-                  type = "sofa";
-                  label = "spatializer";
-                  name = "spFL";
-                  config = {
-                    filename = sofaFile;
-                  };
-                  control = {
-                    "Azimuth" = 30.0;
-                    "Elevation" = 0.0;
-                    "Radius" = 1.2;
-                  };
-                }
-                {
-                  type = "sofa";
-                  label = "spatializer";
-                  name = "spFR";
-                  config = {
-                    filename = sofaFile;
-                  };
-                  control = {
-                    "Azimuth" = 330.0;
-                    "Elevation" = 0.0;
-                    "Radius" = 1.2;
-                  };
-                }
-                {
-                  type = "builtin";
-                  label = "mixer";
-                  name = "mixL";
-                }
-                {
-                  type = "builtin";
-                  label = "mixer";
-                  name = "mixR";
-                }
-              ];
-              links = [
-                {
-                  output = "spFL:Out L";
-                  input = "mixL:In 1";
-                }
-                {
-                  output = "spFL:Out R";
-                  input = "mixR:In 1";
-                }
-                {
-                  output = "spFR:Out L";
-                  input = "mixL:In 2";
-                }
-                {
-                  output = "spFR:Out R";
-                  input = "mixR:In 2";
-                }
-              ];
-              inputs = [
-                "spFL:In"
-                "spFR:In"
-              ];
-              outputs = [
-                "mixL:Out"
-                "mixR:Out"
-              ];
-            };
-            "capture.props" = {
-              "node.name" = "Studio_SOFA_In";
-              "media.class" = "Audio/Sink";
-              "audio.channels" = 2;
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-            };
-            "playback.props" = {
-              "node.name" = "Studio_SOFA_Out";
+              "node.description" = "Spatial Convolver (Out)";
               "node.passive" = true;
               "audio.channels" = 2;
               "audio.position" = [
@@ -883,8 +673,8 @@ in
   };
 
   # =======================================================
-  # 🔗 開機 / 重啟 PipeWire 自動按正確的 output_FL/FR 接線（免去手動重連）
-  # =========================================================================
+  # 🔗 開機 / 重啟 PipeWire 自動按正確的 output_FL/FR 接線
+  # =======================================================
   systemd.user.services.studio-auto-patch = {
     description = "Auto-patch PipeWire Low-Latency Studio Vocal Chain";
     wantedBy = [
@@ -907,7 +697,6 @@ in
     script = ''
       PW_LINK="${pkgs.pipewire}/bin/pw-link"
 
-      # 等待物理聲卡與虛擬節點註冊完成（最多等 10 秒）
       for i in $(seq 1 20); do
         if $PW_LINK -o 2>/dev/null | grep -q "Studio_Vocal_Out:output_FL" && \
            $PW_LINK -i 2>/dev/null | grep -q "Studio_Vocal_Mic:input_FL" && \
@@ -931,7 +720,7 @@ in
       $PW_LINK "Studio_Vocal_Out:output_FL" "Studio_Vocal_Mic:input_FL" 2>/dev/null || true
       $PW_LINK "Studio_Vocal_Out:output_FR" "Studio_Vocal_Mic:input_FR" 2>/dev/null || true
 
-      # 4. Hall5 空間卷積並聯混音送進耳機與虛擬麥（在 pavucontrol 調 Hall5 滑塊即可自由混響，0% 不會斷麥）
+      # 4. 空間卷積並聯混音送進耳機與虛擬麥
       $PW_LINK "Studio_Vocal_Out:output_FL" "Hall5_Soundstage_Sink:playback_FL" 2>/dev/null || true
       $PW_LINK "Studio_Vocal_Out:output_FR" "Hall5_Soundstage_Sink:playback_FR" 2>/dev/null || true
       $PW_LINK "Hall5_Soundstage_Output:output_FL" "alsa_output.pci-0000_00_1b.0.pro-output-0:playback_FL" 2>/dev/null || true

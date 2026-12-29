@@ -1,1 +1,1 @@
-[ "Apps-heavy" ]
+[ "Apps-dev" ]

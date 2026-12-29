@@ -118,6 +118,7 @@ in
     };
 
     # ⭐️ 瀏覽器錄音自動連接最終人聲輸出 (Studio_Vocal_Out)
+    # ⭐️ 瀏覽器錄音自動連接最終雙聲道虛擬麥 (Studio_Vocal_Mic)
     extraConfig.pipewire-pulse."99-chrome-pulse-routing" = {
       "stream.rules" = [
         {
@@ -129,8 +130,29 @@ in
           ];
           actions = {
             update-props = {
-              "target.object" = "Studio_Vocal_Out";
+              "target.object" = "Studio_Vocal_Mic";
             };
+          };
+        }
+      ];
+    };
+
+    # ⭐️ 獨立的雙聲道虛擬麥克風（給 Chrome / Discord / OBS 採集）
+    extraConfig.pipewire."98-virtual-mic" = {
+      "context.objects" = [
+        {
+          factory = "adapter";
+          args = {
+            "factory.name" = "support.null-audio-sink";
+            "node.name" = "Studio_Vocal_Mic";
+            "node.description" = "Studio Vocal Chain (Final Stereo Mic)";
+            "media.class" = "Audio/Source/Virtual";
+            "audio.channels" = 2;
+            "audio.position" = [ "FL" "FR" ];
+            "object.linger" = true;
+            "monitor.passthrough" = true;
+            "priority.session" = 4000;
+            "priority.driver" = 4000;
           };
         }
       ];
@@ -455,13 +477,21 @@ in
               "node.name" = "Studio_Vocal_In";
               "media.class" = "Audio/Sink";
               "node.latency" = "128/48000";
+              "audio.channels" = 2;
+              "audio.position" = [
+                "FL"
+                "FR"
+              ];
             };
             "playback.props" = {
               "node.name" = "Studio_Vocal_Out";
-              "node.description" = "Studio Vocal Chain (Final Mic)";
-              "media.class" = "Audio/Source/Virtual";
-              "priority.session" = 4000;
-              "priority.driver" = 4000;
+              "node.description" = "FX · STUDIO · VOCAL CHAIN (Out)";
+              "node.passive" = true;
+              "audio.channels" = 2;
+              "audio.position" = [
+                "FL"
+                "FR"
+              ];
             };
           };
         }

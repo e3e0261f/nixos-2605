@@ -36,18 +36,54 @@ let
         echo "  copyfile -t <檔案>          - 自動追加 .txt 後綴複製 (Apple 懶人模式)"
         echo "  copyfile <檔案> .txt        - 自動追加 .txt 後綴"
         echo "  copyfile <檔案> <新檔名>    - 自訂完整新檔名複製"
+        echo "  <指令> | copyfile [檔名]    - 將管道輸出轉存為 TXT 檔案並複製 (預設自動命名)"
     }
 
+    MIME_TYPE="text/uri-list"
+    MODE_NAME="可在 Dolphin / Discord / 瀏覽器 直接 Ctrl+V 貼上"
+
+    # 🌟 新增：檢測是否為管道 (Stdin) 輸入模式 (標準輸入不是終端機)
+    if [ ! -t 0 ]; then
+        if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+            show_help
+            exit 0
+        fi
+
+        # 過濾掉可能習慣性輸入的 -t / --txt 參數
+        if [ "$1" = "-t" ] || [ "$1" = "--txt" ]; then
+            shift
+        fi
+
+        # 決定檔名：若有傳入檔名則使用該檔名，否則自動生成時間戳 .txt
+        if [ -n "$1" ]; then
+            TARGET_NAME="$1"
+        else
+            TARGET_NAME="pipe_$(date +%Y%m%d_%H%M%S).txt"
+        fi
+
+        TARGET_PATH="$CACHE_DIR/$TARGET_NAME"
+        rm -f "$TARGET_PATH"
+
+        # 將管道內容寫入暫存檔案
+        cat > "$TARGET_PATH" || notify_err "無法寫入管道內容至暫存快取"
+
+        # 若管道完全沒有輸出內容，給出提示避免誤貼空檔案
+        if [ ! -s "$TARGET_PATH" ]; then
+            notify_err "管道輸出為空，已取消複製"
+        fi
+
+        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t "$MIME_TYPE"
+        notify_ok "已將管道輸出轉為檔案：$TARGET_NAME" "$MODE_NAME"
+        exit 0
+    fi
+
+    # --- 以下為原有的檔案參數模式 ---
     if [ $# -eq 0 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
         show_help
         exit 0
     fi
 
-    MIME_TYPE="text/uri-list"
-    MODE_NAME="可在 Dolphin / Discord / 瀏覽器 直接 Ctrl+V 貼上"
-
     AUTO_TXT=0
-    # 檢查是否啟用 -t 或 --txt 標籤
     if [ "$1" = "-t" ] || [ "$1" = "--txt" ]; then
         AUTO_TXT=1
         shift
@@ -66,7 +102,7 @@ let
         rm -f "$TARGET_PATH"
         cp -L "$SRC_ABS" "$TARGET_PATH" || notify_err "無法寫入暫存快取"
 
-        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t text/uri-list
+        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t "$MIME_TYPE"
         notify_ok "已自動轉為 TXT：$SRC_BASE ➜ $TARGET_NAME" "$MODE_NAME"
         exit 0
     fi
@@ -78,7 +114,7 @@ let
         rm -f "$TARGET_PATH"
         cp -L "$SRC_ABS" "$TARGET_PATH" || notify_err "無法寫入暫存快取"
 
-        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t text/uri-list
+        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t "$MIME_TYPE"
         notify_ok "已追加後綴：$SRC_BASE ➜ $TARGET_NAME" "$MODE_NAME"
         exit 0
     fi
@@ -90,7 +126,7 @@ let
         rm -f "$TARGET_PATH"
         cp -L "$SRC_ABS" "$TARGET_PATH" || notify_err "無法寫入暫存快取"
 
-        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t text/uri-list
+        echo "file://$TARGET_PATH" | ${pkgs.wl-clipboard}/bin/wl-copy -t "$MIME_TYPE"
         notify_ok "已改名複製：$SRC_BASE ➜ $TARGET_NAME" "$MODE_NAME"
         exit 0
     fi
@@ -104,7 +140,7 @@ let
         for file in "$@"; do
             echo "file://$(${pkgs.coreutils}/bin/realpath "$file")"
         done
-    } | ${pkgs.wl-clipboard}/bin/wl-copy -t text/uri-list
+    } | ${pkgs.wl-clipboard}/bin/wl-copy -t "$MIME_TYPE"
 
     if [ $# -eq 1 ]; then
         notify_ok "已複製檔案：$SRC_BASE" "$MODE_NAME"

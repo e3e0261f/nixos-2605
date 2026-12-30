@@ -70,8 +70,9 @@ in
     inter
 
     # 2. 核心中文字库（为 Inter 补齐汉字）
-    noto-fonts-cjk-sans
-    noto-fonts-cjk-serif
+    # ⭐️ 关键：换成静态版 CJK，彻底避开 -VF.otf.ttc 可变字体坑！
+    noto-fonts-cjk-sans-static
+    noto-fonts-cjk-serif-static
     noto-fonts-color-emoji
 
     # 3. 终端与代码专用等宽字体（更纱黑体）+ Nerd Fonts 纯图标库
@@ -92,6 +93,7 @@ in
 
   fonts.fontconfig = {
     enable = true;
+    cache32Bit = true;
 
     defaultFonts = {
       # UI 与常规无衬线字体：
@@ -120,21 +122,55 @@ in
     };
 
     # 【核心修复】：必须包裹在完整的 <?xml ...?><fontconfig>...</fontconfig> 中
+    
     localConf = ''
       <?xml version="1.0"?>
       <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
       <fontconfig>
+        <!-- 当任何程序明确要求中文语言时，强制优先用 Noto Sans CJK TC（含完整英文+繁简汉字），压过 Inter -->
+        <match target="pattern">
+          <test name="lang" compare="contains"><string>zh</string></test>
+          <edit name="family" mode="prepend" binding="strong">
+            <string>Noto Sans CJK TC</string>
+          </edit>
+        </match>
+
+        <!-- 游戏与 Windows 程序最常点名的字体，直接强映射到自带完整中英文的字库 -->
+        <match target="pattern">
+          <test name="family"><string>Microsoft YaHei</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>Noto Sans CJK SC</string></edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>Microsoft YaHei UI</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>Noto Sans CJK SC</string></edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>微软雅黑</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>Noto Sans CJK SC</string></edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>SimHei</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>Noto Sans CJK SC</string></edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>SimSun</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>Noto Sans CJK SC</string></edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>NSimSun</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>Noto Sans CJK SC</string></edit>
+        </match>
         <match target="pattern">
           <test name="family"><string>Arial</string></test>
-          <edit name="family" mode="append" binding="same">
-            <string>WenQuanYi Zen Hei</string>
-          </edit>
+          <edit name="family" mode="assign" binding="strong"><string>WenQuanYi Zen Hei</string></edit>
         </match>
         <match target="pattern">
           <test name="family"><string>Tahoma</string></test>
-          <edit name="family" mode="append" binding="same">
-            <string>WenQuanYi Zen Hei</string>
-          </edit>
+          <edit name="family" mode="assign" binding="strong"><string>WenQuanYi Zen Hei</string></edit>
+        </match>
+        <match target="pattern">
+          <test name="family"><string>Verdana</string></test>
+          <edit name="family" mode="assign" binding="strong"><string>WenQuanYi Zen Hei</string></edit>
         </match>
       </fontconfig>
     '';

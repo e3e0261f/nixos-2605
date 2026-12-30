@@ -288,12 +288,26 @@
   #   };
   # };
   #
+  #
+  i18n.defaultLocale = "en_US.UTF-8"; # 保持系统英文界面（若想系统也变中文可改 "zh_CN.UTF-8" 或 "zh_TW.UTF-8"）
+  i18n.supportedLocales = [
+    "en_US.UTF-8/UTF-8"
+    "zh_CN.UTF-8/UTF-8"
+    "zh_TW.UTF-8/UTF-8"
+  ];
     # 1. Steam 與手把基礎設施（必須開啟 uinput）
   programs.steam = {
     enable = true;
     extraCompatPackages = with pkgs; [
       proton-ge-bin
       gamescope
+    ];
+    fontPackages = with pkgs; [
+      noto-fonts-cjk-sans-static
+      noto-fonts-cjk-serif-static
+      wqy_microhei
+      wqy_zenhei
+      liberation_ttf
     ];
   };
   hardware.steam-hardware.enable = true;

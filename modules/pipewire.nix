@@ -34,7 +34,7 @@ let
   overdriveFreq = 1500.0;
 
   # 4b. 噪聲門限 Gate（防鎖喉平滑設定；gateRange 設 0.0 = 徹底關閉門限）
-  gateThreshold = -60.0;
+  gateThreshold = -70.0;
   gateAttackMs = 2.0;
   gateHoldMs = 300.0;
   gateDecayMs = 400.0;

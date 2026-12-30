@@ -166,18 +166,23 @@ in
           domain(suffix: steamcontent.com, suffix: steampipe.akamaized.net, suffix: steam4shared.com) -> direct
           domain(suffix: steamstatic.com, suffix: steampowered.com, suffix: steamcommunity.com, suffix: steamusercontent.com, suffix: fastly.net) -> for1
 
-          # 9. Discord & 开发工具
+          # 9. Discord & 开发工具（移除 google-chrome/chrome，避免截胡后续域名规则）
           domain(suffix: discord.gg, suffix: discord.com, suffix: discordapp.com, suffix: discordapp.net, suffix: discord.media) -> for1
           domain(suffix: github.com, suffix: gitlab.com, suffix: githubusercontent.com, suffix: mega.nz, suffix: winehq.org, suffix: grok.com) -> for1
           domain(keyword: "github") -> for1
           domain(keyword: "pornhub") -> dl
-          pname(git, ssh, curl, wget, google-chrome, chrome, discord, fi6s) -> for1
+          pname(git, ssh, curl, wget, discord, fi6s) -> for1
 
-          # 10. Google AI 专属池
+          # 9.5 YouTube 专属优化：屏蔽 UDP/443 (QUIC) 强制走 TCP，且网页与视频流统一走 for1 防地区分裂
+          domain(suffix: youtube.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com) && l4proto(udp) && dport(443) -> block
+          domain(suffix: youtube.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: youtubei.googleapis.com) -> for1
+
+          # 10. Google AI 专属池（现在 Chrome 访问这些域名才能真正命中！）
           domain(suffix: aistudio.google.com, suffix: google.com, suffix: google.dev, suffix: ai.google.dev) -> google_ai
           domain(suffix: gstatic.com, suffix: googleapis.com, suffix: googleusercontent.com, suffix: gemini.google.com) -> google_ai
           domain(suffix: makersuite.google.com, suffix: alkalimakersuite.googleapis.com, suffix: generativelanguage.googleapis.com, suffix: clients6.google.com) -> google_ai
           domain(suffix: chatgpt.com, suffix: openai.com, suffix: itch.io) -> google_ai
+
 
           # 11. 遥测屏蔽列表
           domain(suffix: xtrapath1.izatcloud.net, suffix: xtrapath2.izatcloud.net, suffix: xtrapath3.izatcloud.net, suffix: cloud.izatcloud.net) -> block

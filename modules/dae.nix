@@ -98,6 +98,17 @@ in
       # ⭐️ 核心節點池
       # =======================================================
       group { # 在这里替换你想要的策略，如 random, min, fixed(0), min_avg10
+
+         github_group {
+              policy: min_moving_avg
+              # 单独指定用 GitHub 作为健康检查目标，只保留真正能连通 GitHub 的节点
+              tcp_check_url: 'https://github.com'
+              tcp_check_http_method: HEAD
+              check_interval: 60s
+              check_tolerance: 150ms
+              filter: !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
+          }
+          
           for1 {
               policy: min_moving_avg
               filter: !name(regex: '4倍|6倍|剩余|到期|客服|支持AI')
@@ -169,7 +180,7 @@ in
           # 9. Discord & 开发工具（移除 google-chrome/chrome，避免截胡后续域名规则）
           domain(suffix: discord.gg, suffix: discord.com, suffix: discordapp.com, suffix: discordapp.net, suffix: discord.media) -> for1
           domain(suffix: github.com, suffix: gitlab.com, suffix: githubusercontent.com, suffix: mega.nz, suffix: winehq.org, suffix: grok.com) -> for1
-          domain(keyword: "github") -> for1
+          domain(keyword: "github") -> github_group
           domain(keyword: "pornhub") -> dl
           pname(git, ssh, curl, wget, discord, fi6s) -> for1
 

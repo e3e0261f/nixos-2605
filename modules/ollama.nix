@@ -27,7 +27,7 @@
       OLLAMA_LLM_LIBRARY = "vulkan"; # 確保 RX 5700 XT 穩走 Vulkan，不誤觸 ROCm
       OLLAMA_FLASH_ATTENTION = "1"; # 開啟閃電注意力加速
       OLLAMA_KV_CACHE_TYPE = "q4_0"; # 注意力記憶極致壓縮，8GB 顯存抗長對話核心參數
-      OLLAMA_CONTEXT_LENGTH = "8192"; # 鎖定黃金上下文長度，防止溢出到系統內存變卡
+      OLLAMA_CONTEXT_LENGTH = "65535"; # 鎖定黃金上下文長度，防止溢出到系統內存變卡
       OLLAMA_KEEP_ALIVE = "2m"; # 閒置兩分鐘自動釋放顯存
       OLLAMA_MAX_LOADED_MODELS = "1"; # 嚴格限制顯存裡永遠只留 1 個模型
       OLLAMA_NUM_PARALLEL = "1"; # 關閉並發，避免上下文翻倍佔用顯存

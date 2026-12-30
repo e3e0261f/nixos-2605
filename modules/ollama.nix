@@ -5,6 +5,19 @@
     HF_ENDPOINT = "https://hf-mirror.com";
   };
 
+    # 6. 本地自動化工作流工廠 n8n (預設 port 5678)
+  services.n8n = {
+    enable = true;
+    environment = {
+      # 允許 n8n 訪問本機的 Ollama 和 SearXNG
+      N8N_HOST = "127.0.0.1";
+      N8N_PORT = "5678";
+      WEBHOOK_URL = "http://127.0.0";
+      # 關閉遙測上報，保持純本地離線隱私
+      N8N_DIAGNOSTICS_ENABLED = "false";
+    };
+  };
+
   # 2. Ollama 服務設定（針對 RX 5700 XT 8GB 顯存深度優化）
   services.ollama = {
     enable = true;

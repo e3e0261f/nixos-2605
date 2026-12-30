@@ -1,1 +1,1 @@
-[ "Conf-Nix" ]
+[ "Nix-save" ]

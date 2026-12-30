@@ -168,20 +168,20 @@ let
     }
 
     get_ver_line() {
-      # 1. 精準正則提取本地 dae 版本號（相容不同輸出格式）
+      # 1. 提取本地 dae 版本號 (dae version 2.1.1 -> 2.1.1)
       local dae_cur="none"
       if command -v dae >/dev/null 2>&1; then
-        dae_cur=$(dae version 2>/dev/null | ${pkgs.gnugrep}/bin/grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)*(-[a-zA-Z0-9.]+)?' | head -n 1)
+        dae_cur=$(dae --version 2>&1 | ${pkgs.gnugrep}/bin/grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)*(-[a-zA-Z0-9.]+)?' | head -n 1)
         [ -z "$dae_cur" ] && dae_cur="?"
       fi
 
-      # 2. 精準正則提取本地 Hyprland 版本號
+      # 2. 提取本地 Hyprland 版本號
       local hypr_cur="none"
       local hypr_bin=""
       command -v Hyprland >/dev/null 2>&1 && hypr_bin="Hyprland"
       [ -z "$hypr_bin" ] && command -v hyprland >/dev/null 2>&1 && hypr_bin="hyprland"
       if [ -n "$hypr_bin" ]; then
-        hypr_cur=$($hypr_bin --version 2>/dev/null | ${pkgs.gnugrep}/bin/grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)*' | head -n 1)
+        hypr_cur=$($hypr_bin --version 2>&1 | ${pkgs.gnugrep}/bin/grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)*' | head -n 1)
         [ -z "$hypr_cur" ] && hypr_cur="?"
       fi
 
@@ -199,19 +199,20 @@ let
       dae_up="''${dae_up#v}"
       hypr_up="''${hypr_up#v}"
 
-      # 修復：只有當版本號不是 "?" 且兩者相等時才顯示 (latest)
+      # 3. 始終顯示「當前版 -> 最新版」，若已一致則在後方加上 ✓ 標記
       local dae_str="dae $dae_cur -> $dae_up"
       if [ "$dae_cur" != "?" ] && [ "$dae_cur" != "none" ] && [ "$dae_cur" = "$dae_up" ]; then
-        dae_str="dae $dae_cur (latest)"
+        dae_str="dae $dae_cur -> $dae_up (✓)"
       fi
 
       local hypr_str="hypr $hypr_cur -> $hypr_up"
       if [ "$hypr_cur" != "?" ] && [ "$hypr_cur" != "none" ] && [ "$hypr_cur" = "$hypr_up" ]; then
-        hypr_str="hypr $hypr_cur (latest)"
+        hypr_str="hypr $hypr_cur -> $hypr_up (✓)"
       fi
 
       echo "$dae_str | $hypr_str"
     }
+    
   '';
 
 in

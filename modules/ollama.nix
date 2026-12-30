@@ -21,6 +21,9 @@
       OLLAMA_KV_CACHE_TYPE = "q8_0"; # 大幅節省上下文記憶體佔用
       OLLAMA_CONTEXT_LENGTH = "8192";
       OLLAMA_KEEP_ALIVE = "2m"; # 閒置兩分鐘自動釋放記憶體
+            # --- 新增下面两行 ---
+      OLLAMA_MAX_LOADED_MODELS = "1"; # 严格限制显存里永远只留 1 个模型，防止切换模型时爆显存
+      OLLAMA_NUM_PARALLEL = "1";      # 避免并发请求把 8192 上下文翻倍占用显存
     };
   };
 
@@ -29,6 +32,15 @@
     enable = true;
     environment = {
       HF_ENDPOINT = "https://hf-mirror.com";
+      # --- 下面这些是你原本缺少的核心配置 ---
+      ENABLE_WEB_SEARCH = "true";
+      WEB_SEARCH_ENGINE = "searxng";
+      SEARXNG_QUERY_URL = "http://127.0.0<query>";
+      # 每次只抓 3 个最相关结果，保护你的 RX 5700 XT 8G 显存不溢出
+      WEB_SEARCH_RESULT_COUNT = "3";
+      # 每次喂给模型的切片调小、只取最精华的 2 段，速度翻倍且防乱码
+      RAG_EMBEDDING_CHUNK_SIZE = "500";
+      RAG_TOP_K = "2";
     };
   };
 

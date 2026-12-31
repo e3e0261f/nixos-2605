@@ -138,8 +138,8 @@ in
       routing {
           ipversion(6) -> block
 
-          # 1. 內網與系統基礎進程直連（⚠️ 絕對不能把 dae 寫在這裡，否則 dae 的 8.8.8.8 DNS 請求會裸奔過牆被投毒！）
-          dip(geoip:private) -> direct(must)
+          # 1. 內網與系統基礎進程直連（⚠️ 絕對不能写 direct(must)：意思是 “连 DNS 劫持也一起强制跳过！）
+          dip(geoip:private) -> direct
           pname(NetworkManager, nm-dispatcher, dhcpcd, systemd-resolved, systemd-networkd, wpa_supplicant, iwd, nix) -> direct(must)
 
           # 2. 国内 DNS 直連防回環；海外 DNS (8.8.8.8 / 1.1.1.1) 明確走代理防投毒

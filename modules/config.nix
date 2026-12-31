@@ -107,32 +107,51 @@
     });
   '';
 
-  # ⭐️ 睡眠與喚醒解耦（嚴格限定僅在睡眠/喚醒執行，絕不在關機時強拔驅動導致內核崩潰）
-  systemd.services.mt7925e-sleep-fix = {
-    description = "Cleanly unload mt7925e and eBPF/firewall hooks before sleep";
-    before = [ "sleep.target" ];
-    wantedBy = [ "sleep.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      # 睡前：先停網路掛鉤服務 -> 斷開 Wi-Fi -> 卸載驅動
-      ExecStart = pkgs.writeShellScript "mt7925e-pre-sleep" ''
-        ${pkgs.systemd}/bin/systemctl stop dae opensnitchd || true
-        ${pkgs.networkmanager}/bin/nmcli radio wifi off || true
-        ${pkgs.coreutils}/bin/sleep 1
-        ${pkgs.kmod}/bin/modprobe -r mt7925e || true
-      '';
-      # 喚醒後：載入驅動 -> 恢復 Wi-Fi -> 啟動防火牆與 eBPF 代理
-      ExecStop = pkgs.writeShellScript "mt7925e-post-wake" ''
-        ${pkgs.kmod}/bin/modprobe mt7925e || true
-        ${pkgs.coreutils}/bin/sleep 2
-        ${pkgs.networkmanager}/bin/nmcli radio wifi on || true
-        ${pkgs.systemd}/bin/systemctl restart NetworkManager || true
-        ${pkgs.coreutils}/bin/sleep 1
-        ${pkgs.systemd}/bin/systemctl start opensnitchd dae || true
-      '';
-    };
+  # # ⭐️ 睡眠與喚醒解耦（嚴格限定僅在睡眠/喚醒執行，絕不在關機時強拔驅動導致內核崩潰）
+  # systemd.services.mt7925e-sleep-fix = {
+  #   description = "Cleanly unload mt7925e and eBPF/firewall hooks before sleep";
+  #   before = [ "sleep.target" ];
+  #   wantedBy = [ "sleep.target" ];
+  #   serviceConfig = {
+  #     Type = "oneshot";
+  #     RemainAfterExit = true;
+  #     # 睡前：先停網路掛鉤服務 -> 斷開 Wi-Fi -> 卸載驅動
+  #     ExecStart = pkgs.writeShellScript "mt7925e-pre-sleep" ''
+  #       ${pkgs.systemd}/bin/systemctl stop dae opensnitchd || true
+  #       ${pkgs.networkmanager}/bin/nmcli radio wifi off || true
+  #       ${pkgs.coreutils}/bin/sleep 1
+  #       ${pkgs.kmod}/bin/modprobe -r mt7925e || true
+  #     '';
+  #     # 喚醒後：載入驅動 -> 恢復 Wi-Fi -> 啟動防火牆與 eBPF 代理
+  #     ExecStop = pkgs.writeShellScript "mt7925e-post-wake" ''
+  #       ${pkgs.kmod}/bin/modprobe mt7925e || true
+  #       ${pkgs.coreutils}/bin/sleep 2
+  #       ${pkgs.networkmanager}/bin/nmcli radio wifi on || true
+  #       ${pkgs.systemd}/bin/systemctl restart NetworkManager || true
+  #       ${pkgs.coreutils}/bin/sleep 1
+  #       ${pkgs.systemd}/bin/systemctl start opensnitchd dae || true
+  #     '';
+  #   };
+  # };
+
+  powerManagement = {
+    enable = true;
+    # 睡前：先关 Wi-Fi 射频再安全卸载 mt7925e，避免网卡带电进 S3 睡死
+    powerDownCommands = ''
+      ${pkgs.networkmanager}/bin/nmcli radio wifi off || true
+      ${pkgs.coreutils}/bin/sleep 0.5
+      ${pkgs.kmod}/bin/modprobe -r mt7925e || true
+    '';
+    # 醒来：重新扫描 PCIe、加载 mt7925e、再自动打开 Wi-Fi 射频
+    powerUpCommands = ''
+      echo 1 > /sys/bus/pci/rescan || true
+      ${pkgs.coreutils}/bin/sleep 1
+      ${pkgs.kmod}/bin/modprobe mt7925e || true
+      ${pkgs.coreutils}/bin/sleep 1
+      ${pkgs.networkmanager}/bin/nmcli radio wifi on || true
+    '';
   };
+
 
   services.blueman.enable = true;
   services.upower.enable = true;

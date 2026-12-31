@@ -85,8 +85,8 @@ let
       BUILD_TAG="Update"
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add -A 2>/dev/null || true
-        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9-\n')
-
+        # 修改点 1：过滤规则改为排除 modules/tag.nix
+        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^modules/tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9-\n')
         if [ -z "$CHANGED_FILES" ]; then
           BUILD_TAG="NoChange"
         else
@@ -100,13 +100,16 @@ let
           [ -z "$BUILD_TAG" ] && BUILD_TAG="Update"
         fi
       fi
-
+      # 修改点 2：输出文件路径（确保目录存在）
+      mkdir -p /etc/nixos/modules
       echo "[ \"$BUILD_TAG\" ]" > /etc/nixos/modules/tag.nix
       if [ -d /etc/nixos/.git ]; then
-        ${pkgs.git}/bin/git add /etc/nixos/tag.nix 2>/dev/null || true
+        # 修改点 3：git add 的路径同步改为 modules/tag.nix
+        ${pkgs.git}/bin/git add /etc/nixos/modules/tag.nix 2>/dev/null || true
       fi
     }
   '';
+
 
   versionCheckHelper = ''
     fetch_gh_latest() {

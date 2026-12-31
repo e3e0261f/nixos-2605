@@ -134,23 +134,56 @@
   #   };
   # };
 
+  # powerManagement = {
+  #   enable = true;
+  #   # 睡前：先关 Wi-Fi 射频再安全卸载 mt7925e，避免网卡带电进 S3 睡死
+  #   powerDownCommands = ''
+  #     ${pkgs.networkmanager}/bin/nmcli radio wifi off || true
+  #     ${pkgs.coreutils}/bin/sleep 0.5
+  #     ${pkgs.kmod}/bin/modprobe -r mt7925e || true
+  #   '';
+  #   # 醒来：重新扫描 PCIe、加载 mt7925e、再自动打开 Wi-Fi 射频
+  #   powerUpCommands = ''
+  #     echo 1 > /sys/bus/pci/rescan || true
+  #     ${pkgs.coreutils}/bin/sleep 1
+  #     ${pkgs.kmod}/bin/modprobe mt7925e || true
+  #     ${pkgs.coreutils}/bin/sleep 1
+  #     ${pkgs.networkmanager}/bin/nmcli radio wifi on || true
+  #   '';
+  # };
+  #
   powerManagement = {
     enable = true;
-    # 睡前：先关 Wi-Fi 射频再安全卸载 mt7925e，避免网卡带电进 S3 睡死
-    powerDownCommands = ''
-      ${pkgs.networkmanager}/bin/nmcli radio wifi off || true
-      ${pkgs.coreutils}/bin/sleep 0.5
-      ${pkgs.kmod}/bin/modprobe -r mt7925e || true
-    '';
-    # 醒来：重新扫描 PCIe、加载 mt7925e、再自动打开 Wi-Fi 射频
-    powerUpCommands = ''
-      echo 1 > /sys/bus/pci/rescan || true
-      ${pkgs.coreutils}/bin/sleep 1
-      ${pkgs.kmod}/bin/modprobe mt7925e || true
-      ${pkgs.coreutils}/bin/sleep 1
-      ${pkgs.networkmanager}/bin/nmcli radio wifi on || true
-    '';
   };
+
+  systemd.services.mt7925e-sleep-fix = {
+    description = "Unload mt7925e before sleep and reload after resume";
+    before = [ "sleep.target" ];
+    wantedBy = [ "sleep.target" ];
+    unitConfig = {
+      DefaultDependencies = false;
+      StopWhenUnneeded = true;
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      # 睡前：关 Wi-Fi 射频并安全卸载驱动
+      ExecStart = pkgs.writeShellScript "mt7925e-pre-sleep" ''
+        ${pkgs.networkmanager}/bin/nmcli radio wifi off || true
+        ${pkgs.coreutils}/bin/sleep 0.5
+        ${pkgs.kmod}/bin/modprobe -r mt7925e || true
+      '';
+      # 醒来：重新扫描 PCIe、加载驱动并恢复 Wi-Fi 射频
+      ExecStop = pkgs.writeShellScript "mt7925e-post-resume" ''
+        echo 1 > /sys/bus/pci/rescan || true
+        ${pkgs.coreutils}/bin/sleep 1
+        ${pkgs.kmod}/bin/modprobe mt7925e || true
+        ${pkgs.coreutils}/bin/sleep 1
+        ${pkgs.networkmanager}/bin/nmcli radio wifi on || true
+      '';
+    };
+  };
+
 
 
   services.blueman.enable = true;

@@ -49,8 +49,8 @@ in
           tls_implementation: utls
           utls_imitate: chrome_auto
           mptcp: false
-          bandwidth_max_tx: '50 mbps'
-          bandwidth_max_rx: '1 gbps'
+          # bandwidth_max_tx: '50 mbps'
+          # bandwidth_max_rx: '1 gbps'
       }
 
       subscription {
@@ -77,7 +77,7 @@ in
             qtype(https) -> reject
             qtype(aaaa) -> reject
             qname(geosite:cn, suffix: cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
-            fallback: gg_doh
+            fallback: ocf
           }
           response {
             fallback: accept

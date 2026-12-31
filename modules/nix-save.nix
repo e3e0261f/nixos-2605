@@ -101,7 +101,7 @@ let
         fi
       fi
 
-      echo "[ \"$BUILD_TAG\" ]" > /etc/nixos/tag.nix
+      echo "[ \"$BUILD_TAG\" ]" > /etc/nixos/modules/tag.nix
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add /etc/nixos/tag.nix 2>/dev/null || true
       fi

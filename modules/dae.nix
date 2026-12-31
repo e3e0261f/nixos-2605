@@ -187,11 +187,11 @@ in
           domain(keyword: "github") -> github_group
           pname(git, ssh) -> github_group
 
-          # 10. YouTube & Gettr 專屬媒體池（統一出口 + 屏蔽 QUIC 強制 TCP）
-          domain(suffix: youtube.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: gettr.com) && l4proto(udp) && dport(443) -> block
-          domain(suffix: youtube.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: youtube-nocookie.com, suffix: doubleclick.net, suffix: googlesyndication.com, suffix: googleadservices.com) -> media_group
+          # 10. YouTube / YouTube Kids & Gettr 專屬媒體池（統一出口 + 屏蔽 QUIC 強制 TCP）
+          domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: gettr.com) && l4proto(udp) && dport(443) -> block
+          domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: youtube-nocookie.com, suffix: jnn-pa.googleapis.com, suffix: youtubei.googleapis.com, suffix: doubleclick.net, suffix: googlesyndication.com, suffix: googleadservices.com) -> media_group
           domain(suffix: gettr.com, suffix: gettr.us, suffix: gettrapi.com) -> media_group
-
+          
           # 11. Google AI Studio & 大模型專屬池
           domain(suffix: aistudio.google.com, suffix: gemini.google.com, suffix: ai.google.dev, suffix: google.dev, suffix: labs.google) -> google_ai
           domain(suffix: makersuite.google.com, suffix: alkalimakersuite.googleapis.com, suffix: generativelanguage.googleapis.com, suffix: clients6.google.com) -> google_ai

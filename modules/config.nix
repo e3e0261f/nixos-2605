@@ -359,7 +359,8 @@
     "pcie_aspm.policy=performance"
     "swiotlb=262144"
   ];
-
+  # 放宽内核的反向路径校验
+  networking.firewall.checkReversePath = "loose"; # 如果仍不稳定，可直接改为 false
   # --- 1. 核心與驅動 ---
   services.gnome.gnome-keyring.enable = true;
   # boot.kernelPackages = pkgs.linuxPackages_zen;

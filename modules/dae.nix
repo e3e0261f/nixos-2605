@@ -115,7 +115,7 @@ in
               tcp_check_http_method: HEAD
               check_interval: 180s
               check_tolerance: 300ms
-              filter: name(regex: 'tw|TW|台灣|台湾|us|US|美國|美国|uk|UK|英國|英国|jp|JP|日本|my|MY|馬來|马来|kr|KR|韓國|韩国') && !name(regex: 'sg|SG|新加坡|hk|HK|香港|广州|廣州|2倍|3倍|4倍|5倍|6倍|8倍|10倍|2x|3x|4x|6x|2X|3X|4X|6X|剩余|到期|客服|支持AI|官网|遇到超时')
+              filter: name(regex: 'tw|TW|台灣|台湾|us|US|美國|美国|uk|UK|英國|英国|马来|kr|KR|韓國|韩国') && !name(regex: 'sg|SG|新加坡|hk|HK|香港|广州|廣州|2倍|3倍|4倍|5倍|6倍|8倍|10倍|2x|3x|4x|6x|2X|3X|4X|6X|剩余|到期|客服|支持AI|官网|遇到超时')
           }
 
           # 4. 日常通用池

@@ -57,6 +57,8 @@ in
           my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
           my_sub: 'https://w1.wenliandy.com/s/f6577aeae13cee0aae50085b1fd363d8'
           my_sub: 'https://birch.niva.fyi/s/9a7097e819fec6d7638728784dd91f3a'
+          my_sub: 'https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/clash_config.yaml'
+          my_sub: 'https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt'
           # my_sub: 'https://raw.githubusercontent.com/python-net-dev/anytls-vless-reality-hysteria2-tuic-ss/refs/heads/main/.github/links/clash.yaml'
       }
 
@@ -67,8 +69,7 @@ in
         upstream {
           ali: 'tcp+udp://223.5.5.5:53'
           tx: 'tcp+udp://119.29.29.29:53'
-          # 使用 tcp:// 走代理出去，既不被 GFW 污染，也不受節點 UDP 轉發不穩影響
-          gg: 'tcp://8.8.8.8:53'
+          gg: 'tcp+udp://8.8.8.8:53'
           clf: 'https://1.1.1.1/dns-query'
           ocf: 'tcp+udp://${bestOpennicIp}:53'
         }

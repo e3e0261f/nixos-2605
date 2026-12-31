@@ -136,6 +136,7 @@ in
       # =======================================================
       routing {
           ipversion(6) -> block
+          l4proto(udp) && dport(443) -> block
 
           # 1. 內網與系統基礎進程直連（⚠️ 絕對不能写 direct(must)：意思是 “连 DNS 劫持也一起强制跳过！）
           dip(geoip:private) -> direct

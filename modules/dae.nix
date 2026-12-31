@@ -54,7 +54,7 @@ in
       }
 
       subscription {
-          my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
+          # my_sub: 'https://103.23.88.108/link/CEYCDf96zE5dU6gY'
           my_sub: 'https://w1.wenliandy.com/s/f6577aeae13cee0aae50085b1fd363d8'
           # my_sub: 'https://birch.niva.fyi/s/9a7097e819fec6d7638728784dd91f3a'
           # my_sub: 'https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt'

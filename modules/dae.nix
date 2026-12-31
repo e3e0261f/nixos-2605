@@ -182,7 +182,7 @@ in
           pname(git, ssh) -> github_group
 
           # 10. YouTube / YouTube Kids & Gettr 專屬媒體池（統一出口 + 屏蔽 QUIC 強制 TCP）
-          domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: gettr.com) && l4proto(udp) && dport(443) -> block
+          # domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: gettr.com) && l4proto(udp) && dport(443) -> block
           domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: youtube-nocookie.com, suffix: jnn-pa.googleapis.com, suffix: youtubei.googleapis.com, suffix: doubleclick.net, suffix: googlesyndication.com, suffix: googleadservices.com) -> google_ai
           domain(suffix: gettr.com, suffix: gettr.us, suffix: gettrapi.com) -> google_ai
           

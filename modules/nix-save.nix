@@ -208,7 +208,7 @@ let
       dae_up="''${dae_up#v}"
       hypr_up="''${hypr_up#v}"
 
-      # 3. 始終顯示「當前版 -> 最新版」，若已一致則在後方加上 ✓ 標記
+      # 3. 始終顯示「當前版 -> 最新版」 ，若已一致則在後方加上 ✓ 標記
       local dae_str="dae $dae_cur -> $dae_up"
       if [ "$dae_cur" != "?" ] && [ "$dae_cur" != "none" ] && [ "$dae_cur" = "$dae_up" ]; then
         dae_str="dae $dae_cur -> $dae_up (✓)"

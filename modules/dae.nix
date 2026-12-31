@@ -149,6 +149,10 @@ in
           pname(.ollama-wrapped, ollama, ollama-cuda, ollama-rocm, ollama-vulkan) -> direct(must)
           domain(suffix: ollama.com, suffix: ollama.ai, suffix: cloudflarestorage.com) -> direct
 
+          # 放在第 4 節直連規則上面，保證 R 星所有域名與進程統一出口
+          pname(Launcher.exe, LauncherPatcher, SocialClubHelpe, RockstarService, PlayGTAV.exe, GTA5.exe) -> google_ai
+          domain(suffix: rockstargames.com, suffix: rsg.sc, suffix: take2games.com, suffix: akamaized.net) -> google_ai
+
           # 4. 其余下載與特定應用直連
           domain(suffix: hf-mirror.com) -> direct
           pname(aria2c) -> direct
@@ -170,9 +174,6 @@ in
           domain(suffix: z.luxury, suffix: rockey-repo.org, suffix: valve.net, suffix: cloudflare.com) -> direct
 
           # 7. 遊戲與特定代理規則
-          # 7. R 星與 GTA5 規則（統一出口，不要一半直連一半代理；pname 只寫 15 字符內的短名）
-          pname(Launcher.exe, LauncherPatcher, SocialClubHelpe, RockstarService, PlayGTAV.exe, GTA5.exe) -> google_ai
-          domain(suffix: rockstargames.com, suffix: rsg.sc, suffix: take2games.com, suffix: akamaized.net) -> google_ai
           domain(suffix: rockstargames.com, suffix: rsg.sc) -> for1
           pname(lotroclient64.exe, lotroclient.exe, LotroLauncher.exe, wine64-preloader) -> dl
           domain(suffix: lotro.com, suffix: standingstonegames.com, suffix: turbine.com) -> dl

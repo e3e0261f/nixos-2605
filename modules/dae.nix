@@ -68,6 +68,7 @@ in
           ali: 'tcp+udp://223.5.5.5:53'
           tx: 'tcp+udp://119.29.29.29:53'
           gg: 'tcp+udp://8.8.8.8:53'
+          gg_doh: 'https://dns.google/dns-query'
           clf: 'https://1.1.1.1/dns-query'
           ocf: 'tcp+udp://${bestOpennicIp}:53'
         }
@@ -76,7 +77,7 @@ in
             qtype(https) -> reject
             qtype(aaaa) -> reject
             qname(geosite:cn, suffix: cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
-            fallback: ocf
+            fallback: gg_doh
           }
           response {
             fallback: accept

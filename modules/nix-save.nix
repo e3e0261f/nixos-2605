@@ -85,26 +85,36 @@ let
       BUILD_TAG="Update"
       if [ -d /etc/nixos/.git ]; then
         ${pkgs.git}/bin/git add -A 2>/dev/null || true
-        # 修改点 1：过滤规则改为排除 modules/tag.nix
-        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -v '^modules/tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9-\n')
+        
+        # 1. 同时排除根目录和 modules 目录下的 tag.nix，避免自己统计自己
+        CHANGED_FILES=$(${pkgs.git}/bin/git diff --cached --name-only | grep -Ev '^(modules/)?tag\.nix$' | xargs -n 1 basename 2>/dev/null | sed 's/\.nix$//' | tr -cd 'a-zA-Z0-9._-\n')
+        
         if [ -z "$CHANGED_FILES" ]; then
           BUILD_TAG="NoChange"
         else
           FILE_COUNT=$(echo "$CHANGED_FILES" | wc -l)
           if [ "$FILE_COUNT" -eq 1 ]; then
-            BUILD_TAG=$(echo "$CHANGED_FILES" | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,9))}')
+            # 单个文件：首字母大写，保留最多 25 个字符（能完整显示绝大多数文件名）
+            BUILD_TAG=$(echo "$CHANGED_FILES" | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) substr($0,2,24)}')
           else
-            BUILD_TAG=$(echo "$CHANGED_FILES" | head -n 2 | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) tolower(substr($0,2,3))}' | paste -sd '-' - | cut -c 1-10)
+            # 多个文件：取前 2 个文件，每个保留最多 12 个字符，用 - 连接（例如 Configuration-Packages）
+            BUILD_TAG=$(echo "$CHANGED_FILES" | head -n 2 | ${pkgs.gawk}/bin/awk '{print toupper(substr($0,1,1)) substr($0,2,11)}' | paste -sd '-' - | cut -c 1-25)
           fi
+          
+          # 如果超过 2 个文件，在末尾加上数量提示，例如 +2
+          if [ "$FILE_COUNT" -gt 2 ]; then
+            EXTRA=$((FILE_COUNT - 2))
+            BUILD_TAG="$BUILD_TAG+$EXTRA"
+          fi
+          
           BUILD_TAG=$(echo "$BUILD_TAG" | sed 's/-$//')
           [ -z "$BUILD_TAG" ] && BUILD_TAG="Update"
         fi
       fi
-      # 修改点 2：输出文件路径（确保目录存在）
+      
       mkdir -p /etc/nixos/modules
       echo "[ \"$BUILD_TAG\" ]" > /etc/nixos/modules/tag.nix
       if [ -d /etc/nixos/.git ]; then
-        # 修改点 3：git add 的路径同步改为 modules/tag.nix
         ${pkgs.git}/bin/git add /etc/nixos/modules/tag.nix 2>/dev/null || true
       fi
     }

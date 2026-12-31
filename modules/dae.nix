@@ -170,7 +170,9 @@ in
           domain(suffix: z.luxury, suffix: rockey-repo.org, suffix: valve.net, suffix: cloudflare.com) -> direct
 
           # 7. 遊戲與特定代理規則
-          pname(Launcher.exe, LauncherPatcher.exe, SocialClubHelper.exe, PlayGTAV.exe) -> for1
+          # 7. R 星與 GTA5 規則（統一出口，不要一半直連一半代理；pname 只寫 15 字符內的短名）
+          pname(Launcher.exe, LauncherPatcher, SocialClubHelpe, RockstarService, PlayGTAV.exe, GTA5.exe) -> google_ai
+          domain(suffix: rockstargames.com, suffix: rsg.sc, suffix: take2games.com, suffix: akamaized.net) -> google_ai
           domain(suffix: rockstargames.com, suffix: rsg.sc) -> for1
           pname(lotroclient64.exe, lotroclient.exe, LotroLauncher.exe, wine64-preloader) -> dl
           domain(suffix: lotro.com, suffix: standingstonegames.com, suffix: turbine.com) -> dl

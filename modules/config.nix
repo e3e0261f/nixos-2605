@@ -283,6 +283,10 @@
     # 針對透過藍牙 UHID 掛載的 Wireless Controller 放行權限
     KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{name}=="Wireless Controller", MODE="0660", TAG+="uaccess"
     KERNEL=="hidraw*", ATTRS{idVendor}=="3151", MODE="0666", TAG+="uaccess"
+    # 禁用 EVGA X20 2.4G 鼠标接收器的 USB 自动挂起
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="3842", ATTR{idProduct}=="2402", TEST=="power/control", ATTR{power/control}="on"
+    # 顺便禁用 MonsGeek 2.4G 键盘接收器的自动挂起
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="3151", ATTR{idProduct}=="4011", TEST=="power/control", ATTR{power/control}="on"
   '';
 
   # 載入 BBR 核心模組
@@ -359,6 +363,7 @@
     "pcie_aspm.policy=performance"
     "swiotlb=262144"
   ];
+  
   # 放宽内核的反向路径校验
   networking.firewall.checkReversePath = false;
   # --- 1. 核心與驅動 ---

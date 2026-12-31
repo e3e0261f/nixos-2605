@@ -99,15 +99,6 @@ in
           }
 
           # 2. YouTube & Gettr 專屬高速媒體流池（改用極輕量 204 探針 + 180s/300ms 防播放途中切節點斷流）
-          media_group {
-              policy: min_moving_avg
-              tcp_check_url: 'http://www.gstatic.com/generate_204'
-              tcp_check_http_method: HEAD
-              check_interval: 180s
-              check_tolerance: 300ms
-              filter: !name(regex: '2倍|3倍|4倍|5倍|6倍|8倍|10倍|2x|3x|4x|6x|2X|3X|4X|6X|剩余|到期|客服|支持AI|官网|遇到超时')
-          }
-
           # 3. Google AI Studio 專屬池（排除 HK/SG/廣州防風控）
           google_ai {
               policy: min_moving_avg
@@ -192,8 +183,8 @@ in
 
           # 10. YouTube / YouTube Kids & Gettr 專屬媒體池（統一出口 + 屏蔽 QUIC 強制 TCP）
           domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: gettr.com) && l4proto(udp) && dport(443) -> block
-          domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: youtube-nocookie.com, suffix: jnn-pa.googleapis.com, suffix: youtubei.googleapis.com, suffix: doubleclick.net, suffix: googlesyndication.com, suffix: googleadservices.com) -> media_group
-          domain(suffix: gettr.com, suffix: gettr.us, suffix: gettrapi.com) -> media_group
+          domain(suffix: youtube.com, suffix: youtubekids.com, suffix: youtu.be, suffix: ytimg.com, suffix: googlevideo.com, suffix: ggpht.com, suffix: youtube-nocookie.com, suffix: jnn-pa.googleapis.com, suffix: youtubei.googleapis.com, suffix: doubleclick.net, suffix: googlesyndication.com, suffix: googleadservices.com) -> google_ai
+          domain(suffix: gettr.com, suffix: gettr.us, suffix: gettrapi.com) -> google_ai
           
           # 11. Google AI Studio & 大模型專屬池
           domain(suffix: aistudio.google.com, suffix: gemini.google.com, suffix: ai.google.dev, suffix: google.dev, suffix: labs.google) -> google_ai

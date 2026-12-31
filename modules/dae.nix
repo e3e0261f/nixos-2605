@@ -78,7 +78,7 @@ in
             qtype(https) -> reject
             qtype(aaaa) -> reject
             qname(geosite:cn, suffix: cn, geosite:steam@cn, suffix: steamcontent.com, suffix: steamserver.net, suffix: steampipe.akamaized.net) -> ali
-            fallback: gg
+            fallback: ocf
           }
           response {
             fallback: accept

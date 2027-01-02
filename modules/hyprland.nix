@@ -530,7 +530,6 @@
   hl.config({
     render = {
       cm_auto_hdr       = 1, -- 全屏检测到 HDR 内容自动切为 hdr（2 为 hdredid）
-      cm_fs_passthrough = 2,
     },
     quirks = {
       prefer_hdr        = 1, -- 关键：向游戏/客户端声明首选支持 HDR（如果导致异常可改 2 仅限 gamescope）

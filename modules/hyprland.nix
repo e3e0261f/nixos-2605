@@ -184,7 +184,12 @@
         hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
         hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
         hl.bind(mainMod .. " + H", hl.dsp.layout("togglesplit"))
-        hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
+        hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+        hl.bind("SUPER + F", hl.dsp.windows.fullscreen_state({
+            action = "toggle",
+            internal = "f",
+            client = "f"
+        }))
         hl.bind(mainMod .. " + ALT + F", hl.dsp.exec_cmd("hypr-remember-float"))
         hl.bind(mainMod .. " + SHIFT + CTRL + S", hl.dsp.exec_cmd("trans-gui"))
 

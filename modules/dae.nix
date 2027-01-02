@@ -151,7 +151,6 @@ in
           pname(aria2c) -> direct
           pname(gix, Counter-Strike, Team, tf_linux64) -> direct(must)
           pname(Wow.exe, Agent.exe, Battle.net.exe ) -> direct
-          domain(keyword: "akamaitechnologies") -> direct
           domain(suffix: albiononline.com) -> direct
           pname(Albion-Online, albion-online) -> direct
           domain(suffix: hoyoverse.com, suffix: mihoyo.com, suffix: yuanshen.com) -> direct
@@ -174,8 +173,9 @@ in
 
           # 8. Steam 分流
           domain(geosite: steam@cn) -> direct
-          domain(suffix: steamcontent.com, suffix: steampipe.akamaized.net, suffix: steam4shared.com) -> direct
+          domain(suffix: steamcontent.com, suffix: steampipe.akamaized.net, suffix: steam4shared.com) -> google_ai
           domain(suffix: steamstatic.com, suffix: steampowered.com, suffix: steamcommunity.com, suffix: steamusercontent.com, suffix: fastly.net) -> for1
+          domain(keyword: "akamaitechnologies") -> direct
 
           # 9. GitHub 專屬分流
           domain(suffix: github.com, suffix: githubusercontent.com, suffix: githubassets.com, suffix: ghcr.io, suffix: github.io) -> github_group

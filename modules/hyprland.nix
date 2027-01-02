@@ -500,51 +500,27 @@
 
 
   environment.etc."xdg/MYHYprLUa/MONITORS.lua".text = ''
-  local hdr_on = false
-
-  local function apply_monitor(use_hdr)
     hl.monitor({
       output              = "DP-1",
       mode                = "2560x1600@240",
+ --     position            = "0x0",
       scale               = 1.0,
       bitdepth            = 10,
-      cm                  = use_hdr and "hdr" or "srgb",
-      supports_wide_color = 1,
-      supports_hdr        = 1,
-      vrr                 = 3,
+      cm                  = "hdr",    -- 全局开启 HDR auto wide
+ --     supports_wide_color = 1,
+ --     supports_hdr        = 1,
+      vrr                 = 3,        -- 3: 全屏游戏或视频时自动开启 VRR（比 2 更适合观影防撕裂）
 
-      sdrbrightness       = 1.2,
-      sdrsaturation       = 1.0,
-      sdr_min_luminance   = 0.005,
-      sdr_max_luminance   = 250,
+ --     -- === 1. 日常 SDR 桌面补光与色彩补偿 ===
+      sdrbrightness       = 5.99,     -- 日常桌面补光倍率（范围 1.0~2.0，偏暗可调至 1.3~1.4）
+      sdrsaturation       = 2.00,     -- 补偿 HDR 模式下的轻微泛白（若觉得过艳可改回 1.0）
+      sdr_min_luminance   = 0.005,    -- 保持纯净黑位，防止暗部泛灰
 
-      min_luminance       = 0.005,
-      max_luminance       = 1000,
-      max_avg_luminance   = 400,
+ --     --=== 2. 高 nit HDR 观影峰值映射 ===
+      min_luminance       = 0.005,    -- 屏幕最低黑位亮度（OLED 可设为 0，Mini-LED 建议 0.005）
+      max_luminance       = 1000,     -- 屏幕峰值亮度（按你的显示器规格填写，如 HDR1000 填 1000，HDR600 填 600）
+ --     max_avg_luminance   = 400,      -- 屏幕全屏持续平均亮度（决定大面积高光场景是否触发过曝裁切）
     })
-  end
-
-  -- 初始应用配置
-  apply_monitor(hdr_on)
-
-  hl.config({
-    render = {
-      cm_auto_hdr       = 1, -- 全屏检测到 HDR 内容自动切为 hdr（2 为 hdredid）
-    },
-    quirks = {
-      prefer_hdr        = 1, -- 关键：向游戏/客户端声明首选支持 HDR（如果导致异常可改 2 仅限 gamescope）
-    },
-  })
-
-  -- 快捷键：SUPER + SHIFT + H 一键切换常驻 HDR / SDR
-  hl.bind("SUPER + SHIFT + H", function()
-    hdr_on = not hdr_on
-    apply_monitor(hdr_on)
-    hl.notification.create({
-      text = "DP-1 HDR: " .. (hdr_on and "ON" or "OFF"),
-      timeout = 2000,
-    })
-  end)
   '';
 
   environment.etc."xdg/MYHYprLUa/ENVIRONMENT.lua".text = ''
